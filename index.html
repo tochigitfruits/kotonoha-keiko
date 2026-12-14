@@ -162,6 +162,91 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9375rem}
 .choice.ng[aria-pressed]{box-shadow:inset 5px 0 0 var(--shu);border-color:var(--shu)}
 .qsub .han{font-size:1.4rem}
 
+.lpass{position:sticky;top:0;z-index:5;background:var(--paper);max-height:38vh;overflow-y:auto;border-bottom:2px solid var(--ink);margin:10px 0 8px;-webkit-overflow-scrolling:touch}
+.lpass .honbun{border:0;margin:0;padding:8px 0 4px}
+.honbun.han{line-height:2.3;font-size:1.4rem}
+.kt{display:inline-flex;flex-direction:column;vertical-align:middle;font-family:var(--gothic);font-size:.5em;line-height:1.15;letter-spacing:0;margin-right:1px}
+.kt i{font-style:normal;min-height:1.15em}
+.kt b{min-height:1.15em;font-weight:700;color:var(--shu)}
+.kj{white-space:nowrap}
+.tate .blank{color:var(--shu)}
+.item[aria-pressed=true]{box-shadow:inset 5px 0 0 var(--green)}
+.item[aria-pressed=true] .mj{color:var(--green);font-weight:700}
+
+/* かるた取り */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.motif{display:block;flex:none}
+.kg-mh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kg-deco{color:var(--sub)}
+.kg-sets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.kg-sets .opt.seg{margin-top:0;min-height:48px}
+.opt.kg-o{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:8px 14px}
+.opt.kg-o small{line-height:1.5}
+.opt[disabled]{opacity:.55;cursor:default}
+.opt[disabled] small{color:var(--ink)}
+.kg-best>li{padding:10px 4px;font-size:.9375rem}
+
+/* 遊ぶ画面：ヘッダーやタブを隠して画面いっぱいに使う */
+.kg{position:fixed;inset:0;z-index:30;background:var(--paper);display:flex;flex-direction:column;align-items:center;padding:0 12px 12px;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+.kg>*{width:100%;max-width:1180px}
+.kg [hidden]{display:none!important}
+.kg-bar,.kg-mid{flex:none;height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.875rem;color:var(--sub);font-variant-numeric:tabular-nums}
+.kg-bar .btn,.kg-mid .btn{min-height:44px;padding:6px 14px}
+.kg-score{color:var(--ink);font-weight:700;white-space:nowrap}
+.kg-prog{white-space:nowrap}
+.kg-mid{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.kg-mid .kg-next[hidden]{display:inline-flex!important;visibility:hidden}
+.kg-side{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;position:relative}
+.kg.duo .kg-side{padding:12px 0 0}
+.kg.duo .kg-side.far{transform:rotate(180deg)}
+
+/* 読み札の帯 */
+.kg-strip{flex:none;height:var(--ksh);background:var(--card);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:var(--r);padding:6px 12px;overflow:hidden;display:flex;flex-direction:column}
+.kg-sh{display:flex;align-items:baseline;gap:10px;font-size:.875rem;line-height:1.6;color:var(--sub);flex:none}
+.kg-sh b{font-family:var(--mincho);color:var(--ink);font-size:1rem}
+.kg-pts{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.kg-st{margin-left:auto;color:var(--ink);font-weight:700}
+.kg-sb{flex:1;min-height:0;display:flex;align-items:center}
+.kg-yomi{font-family:var(--mincho);font-weight:500;font-size:1.375rem;line-height:1.5;letter-spacing:.1em}
+.kg-yomi.wait{color:var(--sub);letter-spacing:.3em}
+.kg-yomi.listen{font-family:var(--gothic);font-size:1rem;letter-spacing:0;color:var(--sub)}
+.kg.duo .kg-yomi{font-size:1.1875rem}
+.kg-shown{display:flex;align-items:center;gap:10px;width:100%;color:var(--green)}
+.kg-pt{flex:1;min-width:0;color:var(--ink)}
+.kg-meta{font-size:.875rem;color:var(--sub);line-height:1.5}
+.kg-poem{font-family:var(--mincho);font-size:1rem;line-height:1.55}
+.kg-shown .kg-next{flex:none;padding:8px 14px}
+.kg.duo .kg-shown .motif{width:28px;height:28px}
+.kg.duo .kg-poem{font-size:.9375rem;line-height:1.5}
+
+/* 取り札 */
+.kg-fw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.kg-field{display:grid;grid-template-columns:repeat(var(--kc),var(--kw));grid-auto-rows:var(--kh);gap:8px;justify-content:center;align-content:center}
+.kf-s{width:var(--kw);height:var(--kh)}
+.kf{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:0;margin:0;
+  background:var(--card);border:max(3px,calc(var(--kw)*.055)) solid var(--green);border-radius:2px;touch-action:manipulation;color:var(--ink)}
+.kf.empty{background:transparent;border:1px solid var(--line)}
+.kf-t{writing-mode:vertical-rl;font-family:var(--mincho);font-weight:500;font-size:var(--kfs);line-height:1.32;letter-spacing:.04em;white-space:nowrap;height:calc(var(--kfs)*6.3);pointer-events:none}
+.kf-t>span{display:block}
+.kf-m{position:absolute;left:3px;right:3px;top:50%;transform:translateY(-50%);background:var(--card);border:1px solid currentColor;font-family:var(--gothic);font-size:13px;font-weight:700;line-height:1.5;padding:3px 0;text-align:center;letter-spacing:0;white-space:nowrap;overflow:hidden;pointer-events:none}
+.kf-m.got{color:var(--green);border-width:2px}
+.kf-m.lost{color:var(--sub)}
+.kf-m.ng{color:var(--shu);border-width:2px}
+.kf.got,.kf.lost{outline:3px solid var(--ai);outline-offset:2px}
+.kf.lost{outline-color:var(--sub)}
+.kf.ng{border-color:var(--shu)}
+.kf:active{transform:none}
+.kg-side.locked .kf{opacity:.4}
+.kg-lock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;margin:0;padding:8px 14px;background:var(--shu-weak);color:var(--shu);border:2px solid var(--shu);border-radius:var(--r);font-weight:700;white-space:nowrap;pointer-events:none}
+
+/* 終わりの画面 */
+.kg-rev li{grid-template-columns:30px 4.8em 1fr;align-items:start}
+.kg-rm{color:var(--green);padding-top:2px}
+.kg-rev .m small{display:block;font-weight:500;color:var(--sub)}
+.kg-rk{display:block;font-family:var(--mincho);font-weight:500;font-size:1.0625rem;line-height:1.6}
+.kg-rev small.kg-rs{font-family:var(--mincho);color:var(--ink);font-size:1rem}
+
 </style>
 </head>
 <body>
@@ -815,6 +900,350 @@ qs:[
 {q:'筆者の言いたいことは？',c:['すぐれた人材はいつもいるが、見抜く人が少ないので埋もれてしまう','名馬はめったに生まれないので大切にすべきだ','馬の世話は使用人に任せるべきではない','伯楽が多すぎると名馬がだめになる'],e:'馬にたとえて、人材を見いだせない世の中を嘆いている。'}]}
 ];
 
+// 追加の古語（番号は既存の語のあとに続く）
+const RAW_KOGO2=`うたてし~形~嫌だ、情けない
+おどろおどろし~形~大げさだ、気味が悪い
+かひなし~形~効果がない、むだだ~67
+くまなし~形~曇りや陰がない、行き届いている
+こころぐるし~形~気の毒だ、心配だ
+こころやすし~形~安心だ、気がおけない
+さうなし（双なし）~形~並ぶものがない
+しるし（著し）~形~はっきりしている、予想どおりだ
+すごし~形~ぞっとするほど寂しい、すばらしい
+たのもし~形~頼りになる、裕福だ
+つたなし~形~未熟だ、運が悪い
+なさけなし~形~思いやりがない、風流心がない
+ひがひがし~形~ひねくれている、見苦しい
+まさなし~形~よくない、みっともない
+むくつけし~形~気味が悪い、無骨だ
+めづらし~形~すばらしい、目新しい
+ゆくりなし~形~突然だ、思いがけない
+らうがはし~形~乱雑だ、騒がしい
+うるさし~形~わずらわしい。よく気がつく
+いまいまし~形~不吉だ、縁起が悪い
+むつまし~形~親しい、仲がよい
+らうらうじ~形~上品でかわいい、物慣れている
+いたし（甚し）~形~はなはだしい、すばらしい
+うとし~形~親しくない、よく知らない
+さとし~形~賢い、理解が早い
+ねたし~形~しゃくだ、憎らしい
+なやまし~形~気分が悪い、苦しい
+やすし（易し）~形~たやすい、簡単だ
+おぼろけなり~形動~並ひととおりだ。（打消を伴って）並々でない
+あやにくなり~形動~意地が悪い、あいにくだ
+かたくななり~形動~頑固だ、教養がない
+ことなり（異なり）~形動~格別だ、違っている
+さらなり~形動~言うまでもない
+ただなり~形動~普通だ、何もしない
+なかなかなり~形動~中途半端だ、かえってしないほうがよい
+ひたぶるなり~形動~ひたすらだ、いちずだ
+まほなり~形動~完全だ、よく整っている
+かたほなり~形動~不完全だ、未熟だ
+あらはなり~形動~丸見えだ、明白だ
+たまさかなり~形動~偶然だ、まれだ
+をかしげなり~形動~かわいらしい、趣がある
+あきらむ~動~明らかにする、心を晴らす
+あつかふ~動~世話をする、もてあます
+いそぐ~動~準備する、支度する
+うちとく~動~くつろぐ、油断する
+おくる（後る）~動~先立たれる、劣る
+おこす（遣す）~動~こちらへよこす
+かたらふ~動~親しく語り合う、男女が契る、説得する
+くどく~動~繰り返し言う、神仏に祈願する
+ことわる~動~判断する、筋道を立てて説明する
+さはる（障る）~動~差し支える、妨げられる
+すさぶ~動~気の向くままにする、慰み興じる
+たばかる~動~工夫する、だます
+たゆむ~動~油断する、怠る
+つつむ（慎む）~動~遠慮する、気がねする
+とぶらふ~動~訪問する、見舞う、弔う
+なづむ~動~行き悩む、こだわる
+ねぶ~動~大人びる、年をとる
+ふ（経）~動~時がたつ、通り過ぎる~9
+まどふ~動~迷う、あわてる~29
+まねぶ~動~まねる、そのまま伝える、学ぶ
+みゆ（見ゆ）~動~見える、姿を見せる、妻となる~47
+もてなす~動~ふるまう、取り扱う、世話をする
+やつす~動~目立たない姿にする、出家する
+やる（遣る）~動~行かせる、送る
+ゆるす~動~認める、解き放す、手放す
+ゐる（居る）~動~座る、じっとしている
+おきつ（掟つ）~動~指図する、決めておく
+かしこまる~動~恐縮する、わびる、正座する
+こうず（困ず）~動~疲れる、困る
+あふ（敢ふ）~動~耐える、最後までしきる~32
+さる（避る）~動~避ける、断る
+おとなふ~動~音を立てる、訪問する
+かなふ~動~思いどおりになる、ぴったり合う
+すまふ~動~抵抗する、辞退する
+そしる~動~悪く言う、非難する
+むすぶ（掬ぶ）~動~手ですくう
+もどく~動~非難する、まねる
+ゑむ~動~ほほえむ、花が咲く
+あなかしこ~副~決して（〜するな）。ああ恐れ多い
+いつしか~副~早く（〜したい）。いつのまにか
+おほかた~副~だいたい。（打消を伴って）まったく
+かまへて~副~必ず。（打消・禁止を伴って）決して
+さて~副~そのままで、そうして
+さばかり~副~それほど、たいそう
+せめて~副~無理に、切実に
+つくづくと~副~しんみりと、じっと
+なべて~副~一般に、並ひととおり
+はた~副~やはり、そうはいってもまた~20
+ひねもす~副~一日中
+やをら~副~そっと、静かに
+ゆめ〜な~副~決して〜するな
+わざと~副~わざわざ、特別に
+をりふし~副~ちょうどその時、時々
+いかが~副~どのように、どうして〜か
+なでふ~副~なんという。どうして
+いで~副~さあ、いやもう
+あからめ~名~よそ見、浮気
+いそぎ~名~準備、支度
+うしろみ~名~世話をすること、後見人
+かたち~名~容貌、顔かたち
+けはひ~名~雰囲気、様子
+こころざし~名~愛情、誠意、贈り物
+しな（品）~名~身分、品格
+すくせ（宿世）~名~前世からの因縁
+そら（空）~名~うわのそら、暗記していること
+たより~名~頼れるもの、縁故、機会、手紙
+つま~名~夫、妻。端
+なさけ~名~思いやり、風流を解する心、恋情
+にほひ~名~つややかな美しさ、香り
+はらから~名~兄弟姉妹
+ほだし~名~自由を妨げるもの、束縛
+ゆゑ（故）~名~理由、由緒、風情
+わざ~名~行い、仏事、こと
+ここち（心地）~名~気分、病気
+こと（言）~名~言葉、和歌、うわさ
+こころばへ~名~気立て、趣
+さが（性）~名~性質、運命
+しるべ~名~道案内、手引き
+すぢ（筋）~名~血筋、方面、道理
+つかさ~名~官職、役人、役所
+つごもり~名~月末
+もち（望）~名~陰暦十五日、満月
+とが（咎）~名~罪、欠点
+まらうと~名~客
+みやび~名~上品で優雅なこと
+よろこび~名~お礼、昇進の祝い`;
+
+// 追加の漢文重要語
+const RAW_KANGO2=`嘗~かつて~以前に、これまでに~曾经 céngjīng
+既~すでに~もう〜してしまって~既然 jìrán＝〜したからには
+方~まさに~ちょうど、今まさに~
+固~もとより~もともと、言うまでもなく~
+終・竟~つひに（終・竟）~結局、とうとう~
+忽~たちまち~急に、突然~忽然 hūrán
+徐~おもむろに~ゆっくりと~
+頗~すこぶる~かなり。少し~
+甚~はなはだ~非常に~
+殆~ほとんど~もう少しで、おそらく~
+益~ますます~いっそう~
+交~こもごも~かわるがわる~
+窃~ひそかに~こっそり、心の中で~
+具~つぶさに~詳しく~
+倶~ともに~一緒に~
+相~あひ~互いに。また相手に対して~
+寧~むしろ・いづくんぞ~いっそ／どうして~
+向~さきに~以前~
+少焉・少頃~しばらくして~少しの時間がたって~
+是~これ・ぜ~これ／正しいこと~是 shì は現代では「〜である」
+若~なんぢ・もし・ごとし・しく~お前／もし／〜のようだ／及ぶ~
+如~ごとし・もし・しく・ゆく~〜のようだ／もし／及ぶ／行く~
+之~の・これ・ゆく~〜の／これ／行く~的 de のはたらきは「之」に近い
+者~は・もの・こと~〜は／人やもの／〜すること~
+也~なり・や~〜である／〜か、〜よ~
+乎・哉・耶~か・や・かな~疑問・反語・詠嘆を表す~
+而~しかして・しかるに（置き字にもなる）~そして／しかし。読まないことも多い~而且 érqiě
+矣・焉~読まない置き字~断定や強調の語気を表す~`;
+
+// 作品~作者・編者（未詳は空）~時代~ジャンル
+const RAW_BUNGAKU=`万葉集~大伴家持ら（編）~奈良~現存最古の歌集
+古今和歌集~紀貫之ら（撰）~平安~最初の勅撰和歌集
+新古今和歌集~藤原定家ら（撰）~鎌倉~第八の勅撰和歌集
+竹取物語~~平安~現存最古の作り物語
+伊勢物語~~平安~歌物語（在原業平らしき男の一代記）
+大和物語~~平安~歌物語（多くの人物の歌語り）
+うつほ物語~~平安~最初の長編の作り物語
+落窪物語~~平安~継子いじめの作り物語
+源氏物語~紫式部~平安~長編の作り物語
+堤中納言物語~~平安~短編物語集
+土佐日記~紀貫之~平安~最初の仮名日記
+蜻蛉日記~藤原道綱母~平安~女流日記（夫兼家との結婚生活）
+和泉式部日記~和泉式部~平安~女流日記（敦道親王との恋）
+紫式部日記~紫式部~平安~女流日記（中宮彰子に仕えた記録）
+更級日記~菅原孝標女~平安~女流日記（物語にあこがれた一生の回想）
+枕草子~清少納言~平安~随筆（をかしの文学）
+方丈記~鴨長明~鎌倉~随筆（無常観）
+徒然草~兼好法師~鎌倉~随筆（鎌倉時代末期）
+大鏡~~平安~歴史物語（紀伝体、道長の栄華を批判的に）
+栄花物語~赤染衛門とされる~平安~歴史物語（編年体、道長の栄華を賛美）
+今昔物語集~~平安~説話集（「今は昔」で始まる）
+宇治拾遺物語~~鎌倉~説話集（世俗説話が中心）
+古今著聞集~橘成季~鎌倉~説話集（分類編集された世俗説話）
+沙石集~無住~鎌倉~仏教説話集（無住の編）
+発心集~鴨長明~鎌倉~仏教説話集（長明の編）
+十訓抄~~鎌倉~教訓説話集（十の徳目）
+平家物語~~鎌倉~軍記物語（琵琶法師が語った）
+太平記~~室町~軍記物語（南北朝の争乱）
+無名草子~藤原俊成女とされる~鎌倉~最初の物語評論
+無名抄~鴨長明~鎌倉~歌論書
+十六夜日記~阿仏尼~鎌倉~紀行日記（訴訟のため鎌倉へ下る）
+とはずがたり~後深草院二条~鎌倉~女流日記（宮廷生活と出家後の旅）
+風姿花伝~世阿弥~室町~能楽論
+奥の細道~松尾芭蕉~江戸~俳諧紀行
+去来抄~向井去来~江戸~俳論書（蕉門）
+日本永代蔵~井原西鶴~江戸~浮世草子（町人物）
+雨月物語~上田秋成~江戸~読本（怪異小説）
+玉勝間~本居宣長~江戸~随筆（国学者）
+源氏物語玉の小櫛~本居宣長~江戸~源氏物語の注釈・評論（もののあはれ）
+折たく柴の記~新井白石~江戸~自伝`;
+
+// 追加の長文。漢文は kun（訓点つき）から白文を作る
+LONG.push(
+{id:'yumi',sub:'kobun',t:'徒然草　ある人、弓射ることを習ふに',src:'兼好法師　第九十二段',sec:130,
+text:['ある人、弓射ることを習ふに、諸矢をたばさみて的に向かふ。師のいはく、「初心の人、二つの矢を持つことなかれ。後の矢を頼みて、初めの矢になほざりの心あり。毎度ただ得失なく、この一矢に定むべしと思へ」と言ふ。わづかに二つの矢、師の前にて一つをおろかにせんと思はんや。懈怠の心、みづから知らずといへども、師これを知る。この戒め、万事にわたるべし。'],
+yaku:'ある人が弓を射ることを習うときに、二本の矢を手にはさんで的に向かった。師が言うには「初心者は二本の矢を持ってはならない。あとの矢をあてにして、はじめの矢にいいかげんな気持ちが生じる。毎回ただ当たり外れを考えず、この一本で決めようと思え」と。たった二本の矢で、師の前で一本をおろそかにしようと思うだろうか、いや思うまい。怠け心は、自分では気づかなくても、師はこれを知っている。この戒めは、すべてのことに通じるはずだ。',
+qs:[
+{q:'「諸矢をたばさみて」の意味は？',c:['二本の矢を手にはさみ持って','多くの矢を背に負って','矢をすべて射つくして','矢を束ねて地面に置いて'],e:'「諸矢」は二本一組の矢。'},
+{q:'「なほざりの心」の意味は？',c:['いいかげんな気持ち','落ち着いた気持ち','やり直そうという気持ち','あせる気持ち'],e:'「なほざり」はいいかげん、おろそか。'},
+{q:'「おろかにせんと思はんや」の意味は？',c:['おろそかにしようと思うだろうか、いや思わない','おろそかにしてしまうだろう','愚かだと思われたくない','おろそかにしたいと思う'],e:'「おろかなり」はいいかげんだ。「や」は反語。'},
+{q:'「懈怠の心、みづから知らずといへども、師これを知る」の内容は？',c:['怠け心は、本人が気づかなくても師には見えている','怠け心は、本人だけが知っていればよい','師は弟子の怠け心に気づかないふりをする','怠け心を知らないのは師のほうである'],e:'「懈怠」は怠けること。「〜といへども」は逆接。'},
+{q:'「この戒め、万事にわたるべし」の意味は？',c:['この教訓はすべてのことに通じるはずだ','この教訓は弓の道だけのものだ','この教訓を多くの人に渡すべきだ','この教訓を破ってはならない'],e:'「わたる」は広く及ぶ。「べし」は当然の推量。'}]},
+{id:'gion',sub:'kobun',t:'平家物語　祇園精舎',src:'平家物語　冒頭',sec:80,
+text:['祇園精舎の鐘の声、諸行無常の響きあり。沙羅双樹の花の色、盛者必衰のことわりをあらはす。おごれる人も久しからず、ただ春の夜の夢のごとし。たけき者もつひには滅びぬ、ひとへに風の前の塵に同じ。'],
+yaku:'祇園精舎の鐘の音には、すべてのものは移り変わるという響きがある。沙羅双樹の花の色は、栄える者も必ず衰えるという道理を表している。おごり高ぶっている人も長くは続かず、まるで春の夜の夢のようだ。勢いの盛んな者も結局は滅びてしまう。まったく風の前の塵と同じである。',
+qs:[
+{q:'「諸行無常」の意味は？',c:['すべてのものは移り変わり、とどまらない','すべての修行はむだである','人の行いには必ず報いがある','世の中は少しも変わらない'],e:'仏教の考え方。この作品全体の主題。'},
+{q:'「ことわり」の意味は？',c:['道理','断ること','言い訳','異なること'],e:'「ことわり」は物事の筋道、道理。'},
+{q:'「おごれる人」の「る」は？',c:['存続の助動詞「り」の連体形','受身の助動詞「る」の終止形','自発の助動詞「る」の連体形','動詞の活用語尾'],e:'四段「おごる」の已然形「おごれ」に付く。「おごっている人」。'},
+{q:'「つひには滅びぬ」の「ぬ」は？',c:['完了の助動詞「ぬ」の終止形','打消の助動詞「ず」の連体形','ナ変動詞の活用語尾','断定の助動詞の一部'],e:'上二段「滅ぶ」の連用形「滅び」に付き、ここで文が切れる。'},
+{q:'「春の夜の夢」「風の前の塵」がたとえているのは？',c:['はかなく、すぐに消えてしまうこと','美しく、心に残ること','小さくて目立たないこと','季節が移り変わること'],e:'二つの文が対句になっている。'}]},
+{id:'oku',sub:'kobun',t:'奥の細道　旅立ち',src:'松尾芭蕉　冒頭',sec:110,
+text:['月日は百代の過客にして、行きかふ年もまた旅人なり。舟の上に生涯を浮かべ、馬の口とらへて老いを迎ふる者は、日々旅にして旅をすみかとす。古人も多く旅に死せるあり。予もいづれの年よりか、片雲の風に誘はれて、漂泊の思ひやまず。'],
+yaku:'月日は永遠の旅人であり、過ぎては来る年もまた旅人である。舟の上で一生を送る船頭や、馬のくつわを取って老いを迎える馬子は、毎日が旅であって旅を住まいとしている。昔の人も多く旅の途中で亡くなっている。私もいつの年からか、ちぎれ雲が風に誘われるように、さすらいたいという思いがやまない。',
+qs:[
+{q:'「百代の過客」の意味は？',c:['永遠の旅人','百人の客','百年前の旅人','過ぎ去った時代'],e:'「百代」は永遠、「過客」は旅人。李白の文章をふまえる。'},
+{q:'「舟の上に生涯を浮かべ」る者と「馬の口とらへて老いを迎ふる者」はそれぞれ誰か？',c:['船頭と馬子','漁師と武士','商人と農民','旅の僧と歌人'],e:'旅を仕事とする人々。'},
+{q:'「旅に死せるあり」の「る」は？',c:['完了の助動詞「り」の連体形','受身の助動詞「る」の連体形','尊敬の助動詞「る」の連体形','自発の助動詞「る」の連体形'],e:'サ変「死す」の未然形「死せ」に付く。下に「人」が省略されている。'},
+{q:'「風に誘はれて」の「れ」は？',c:['受身','自発','可能','尊敬'],e:'「風に」と動作主が示されている。'},
+{q:'「漂泊の思ひやまず」の意味は？',c:['あてもなく旅をしたいという思いがやまない','旅をやめたいという思いが消えない','故郷に帰りたい思いがつのる','海を渡りたいと思いつづける'],e:'「漂泊」はさすらうこと。'}]},
+{id:'sarashina',sub:'kobun',t:'更級日記　あこがれ',src:'菅原孝標女　冒頭',sec:170,
+text:['あづまぢの道の果てよりも、なほ奥つ方に生ひ出でたる人、いかばかりかはあやしかりけむを、いかに思ひ始めけることにか、世の中に物語といふもののあんなるを、いかで見ばやと思ひつつ、つれづれなる昼間、宵居などに、姉、継母などやうの人々の、その物語、かの物語、光源氏のあるやうなど、ところどころ語るを聞くに、いとどゆかしさまされど、わが思ふままに、そらにいかでかおぼえ語らむ。'],
+yaku:'東国へ向かう道の果てよりも、さらに奥の方で育った私は、どんなにか田舎じみていただろうに、どうして思い始めたのか、世の中に物語というものがあるそうだが、それをなんとかして見たいと思い続け、することのない昼間や夜の語らいのときなどに、姉や継母といった人々が、あの物語この物語、光源氏の様子などをところどころ語るのを聞くと、ますます読みたい気持ちがつのるけれど、私の望みどおりに、どうして暗記していて語ってくれようか、語ってはくれない。',
+qs:[
+{q:'「あづまぢの道の果てよりも、なほ奥つ方」とはどこか？',c:['東国の、道の果てよりさらに奥の地方','京の都の奥まった所','西国の果ての島','都に近い山里'],e:'作者は父の任国である上総（今の千葉県）で育った。'},
+{q:'「いかばかりかはあやしかりけむ」の意味は？',c:['どんなにか田舎じみていただろう','どれほど不思議な子だっただろう','どれほど怪しまれただろう','どんなに身分が低かっただろう'],e:'「あやし」はここでは見苦しい、田舎びている。「けむ」は過去推量。'},
+{q:'「あんなるを」の文法の説明は？',c:['「あるなる」の撥音便で、「なる」は伝聞','「あるなる」の撥音便で、「なる」は断定','「あらぬなる」が変化した形で、打消','形容動詞「あんなり」の連体形'],e:'ラ変の連体形＋伝聞「なり」は「あんなり」となることが多い。「あるそうだ」。'},
+{q:'「いかで見ばや」の意味は？',c:['なんとかして見たい','どうして見ようか、いや見ない','どうやって見たのか','どうしても見せたい'],e:'「いかで」＋願望で「なんとかして」。「ばや」は自分の願望。'},
+{q:'「いとどゆかしさまされど」の意味は？',c:['ますます読みたい気持ちが強くなるけれど','たいそう懐かしさがつのるけれど','とても奥ゆかしく感じるけれど','いっそう悲しみが増すけれど'],e:'「いとど」はますます。「ゆかしさ」は見たい、知りたい気持ち。'},
+{q:'「そらにいかでかおぼえ語らむ」の意味は？',c:['どうして暗記していて語ってくれようか、語ってはくれない','空を見上げながら語ってくれるだろう','うそを交えて語るにちがいない','なんとかして暗記して語ろう'],e:'「そらに」は暗記して。「いかでか〜む」は反語。'}]},
+{id:'akuta',sub:'kobun',t:'伊勢物語　芥川',src:'伊勢物語　第六段',sec:200,
+text:['昔、男ありけり。女のえ得まじかりけるを、年を経てよばひわたりけるを、からうじて盗み出でて、いと暗きに来けり。芥川といふ河を率て行きければ、草の上に置きたりける露を、「かれは何ぞ」となむ男に問ひける。','行く先多く、夜もふけにければ、鬼ある所とも知らで、神さへいといみじう鳴り、雨もいたう降りければ、あばらなる蔵に、女をば奥に押し入れて、男、弓、胡簶を負ひて戸口にをり。はや夜も明けなむと思ひつつゐたりけるに、鬼はや一口に食ひてけり。「あなや」と言ひけれど、神鳴る騒ぎに、え聞かざりけり。やうやう夜も明けゆくに、見れば率て来し女もなし。足ずりをして泣けどもかひなし。','　白玉か何ぞと人の問ひし時露と答へて消えなましものを'],
+yaku:'昔、男がいた。とても手に入れられそうになかった女に、何年も求婚し続けていたが、やっとのことで盗み出して、たいそう暗い中を逃げてきた。芥川という川のほとりを連れて行くと、女は草の上の露を見て「あれは何ですか」と男に尋ねた。行く先は遠く、夜も更けたので、鬼のいる所とも知らず、雷までひどく鳴り、雨も激しく降ったので、荒れた蔵に女を奥へ押し入れ、男は弓と胡簶を背負って戸口にいた。早く夜が明けてほしいと思いながら座っていたところ、鬼がたちまち女を一口に食べてしまった。女は「あれえ」と言ったが、雷の音で聞こえなかった。しだいに夜が明けていくので見ると、連れてきた女もいない。地団駄を踏んで泣いたがどうしようもない。「あれは白玉ですか、何ですかとあの人が尋ねたとき、露ですと答えて、私もそのまま露のように消えてしまえばよかったのに」。',
+qs:[
+{q:'「女のえ得まじかりけるを」の意味は？',c:['手に入れられそうになかった女を','手に入れてはならなかった女を','手に入れたくなかった女を','すでに手に入れていた女を'],e:'「え〜まじ」で不可能の推量。「の」は同格。'},
+{q:'「よばひわたりけるを」の意味は？',c:['求婚し続けていたが','名を呼び続けていたが','川を渡って通っていたが','訪ねるのをやめていたが'],e:'「よばふ」は求婚する。「〜わたる」は〜し続ける。'},
+{q:'女が「かれは何ぞ」と尋ねたのは何か？',c:['草の上の露','遠くの鬼の火','雷の光','川の流れ'],e:'露も知らないほど、屋敷の奥で大切に育てられた女であることがわかる。'},
+{q:'「はや夜も明けなむ」の「なむ」は？',c:['他への願望の終助詞（明けてほしい）','強意「ぬ」＋推量「む」','係助詞','ナ変動詞の一部＋「む」'],e:'下二段「明く」は未然形と連用形が同じ形。「早く明けてほしい」という男の気持ち。'},
+{q:'「え聞かざりけり」の意味は？',c:['聞くことができなかった','聞こうとしなかった','聞かなかったふりをした','聞いてはならなかった'],e:'「え〜ず」は不可能。'},
+{q:'歌の「消えなましものを」の意味は？',c:['消えてしまえばよかったのに','きっと消えてしまうだろう','消えないでいてほしい','消えてしまったのだろうか'],e:'「な」は強意、「まし」は反実仮想、「ものを」は逆接の詠嘆。'}]},
+{id:'gojippo',sub:'kanbun',t:'五十歩百歩',src:'孟子',sec:140,
+kun:['孟子対{ヘテ}曰{ハク}、「王好{ム|レ}戦{ヒヲ}。請{フ}以{テ|レ}戦{ヒヲ}喩{ヘン}。塡然{トシテ}鼓{シ|レ}之{ニ}、兵刃既{ニ}接{ス}。棄{テ|レ}甲{ヲ}曳{キテ|レ}兵{ヲ}而走{ル}。或{イハ}百歩{ニシテ}而後{ニ}止{マリ}、或{イハ}五十歩{ニシテ}而後{ニ}止{マル}。以{テ|二}五十歩{ヲ|一}笑{ハバ|二}百歩{ヲ|一}、則{チ}何如{ト}。」','曰{ハク}、「不可{ナリ}。直{ダ}不{ルノミ|二}百歩{ナラ|一}耳。是{レモ}亦走{ル}也{ト}。」'],
+kaki:'孟子対へて曰はく、「王戦ひを好む。請ふ戦ひを以て喩へん。塡然として之に鼓し、兵刃既に接す。甲を棄て兵を曳きて走る。或いは百歩にして後に止まり、或いは五十歩にして後に止まる。五十歩を以て百歩を笑はば、則ち何如」と。曰はく、「不可なり。直だ百歩ならざるのみ。是れも亦走るなり」と。',
+yaku:'孟子がお答えして言った。「王は戦いがお好きです。どうか戦いでたとえさせてください。ドンドンと太鼓を打ち鳴らし、武器の刃がすでに交わりました。そのとき、よろいを捨て武器を引きずって逃げた者がいます。ある者は百歩逃げて止まり、ある者は五十歩逃げて止まりました。五十歩逃げた者が百歩逃げた者を笑ったら、どうでしょうか」。王は言った。「それはいけない。ただ百歩でなかっただけだ。これもまた逃げたのだ」。',
+qs:[
+{q:'「対曰」の意味は？',c:['（目上の人に）お答えして言った','向かい合って言った','反対して言った','二人そろって言った'],e:'「対」は「こたふ」。目上の人の問いに答えるときに使う。'},
+{q:'「請以戦喩」の意味は？',c:['どうか戦いでたとえさせてください','どうか戦いをおやめください','どうか戦いに勝たせてください','どうか戦いの話はなさらないでください'],e:'「請ふ〜ん」は自分の行動への許しを願う形。'},
+{q:'「棄甲曳兵而走」の「兵」の意味は？',c:['武器','兵士','戦争','軍隊の長'],e:'漢文の「兵」はまず武器。「走」は逃げる。'},
+{q:'「直不百歩耳」の意味は？',c:['ただ百歩でなかっただけだ','決して百歩ではない','まっすぐ百歩は進めない','百歩に足りないことはない'],e:'「直だ〜のみ」は限定。'},
+{q:'このたとえで孟子が言いたいことは？',c:['程度の差はあっても、本質は同じである','五十歩で止まった者のほうが勇敢である','百歩逃げた者のほうが賢い','戦いはすべきではない'],e:'王の政治も隣国と大差がない、と気づかせようとしている。'}]},
+{id:'suiko',sub:'kanbun',t:'推敲',src:'唐詩紀事',sec:130,
+kun:['賈島赴{キテ|レ}挙{ニ}至{リ|レ}京{ニ}、騎{リテ|レ}驢{ニ}賦{シ|レ}詩{ヲ}、得{タリ|二}僧{ハ}推{ス}月下{ノ}門之{ノ}句{ヲ|一}。欲{ス|二}改{メテ|レ}推{ヲ}作{サント|一レ}敲{ト}。引{キテ|レ}手{ヲ}作{スモ|二}推敲之{ノ}勢{ヒヲ|一}、未{ダ〈ズ〉|レ}決{セ}。不{ズ|レ}覚{エ}衝{タル|二}大尹韓愈{ニ|一}。乃{チ}具{ニ}言{フ}。愈曰{ハク}、「敲{ノ}字佳{シト}矣。」遂{ニ}並{ベテ|レ}轡{ヲ}論{ズルコト|レ}詩{ヲ}久{シウス|レ}之{ヲ}。'],
+kaki:'賈島挙に赴きて京に至り、驢に騎りて詩を賦し、「僧は推す月下の門」の句を得たり。推を改めて敲と作さんと欲す。手を引きて推敲の勢ひを作すも、未だ決せず。覚えず大尹韓愈に衝たる。乃ち具に言ふ。愈曰はく、「敲の字佳し」と。遂に轡を並べて詩を論ずること之を久しうす。',
+yaku:'賈島は科挙を受けるために都に来て、ろばに乗りながら詩を作り、「僧は推す月下の門」という句を思いついた。「推す」を改めて「敲く」にしようかと考えた。手を動かして推したり敲いたりするしぐさをしてみたが、まだ決まらなかった。気づかないうちに都の長官の韓愈の行列に突き当たってしまった。そこで詳しくわけを話した。韓愈は「敲の字がよい」と言った。そのまま二人は馬を並べて、長い間詩について語り合った。',
+qs:[
+{q:'「欲改推作敲」の意味は？',c:['「推」の字を改めて「敲」にしようと思った','「敲」の字を改めて「推」にしようと思った','「推」も「敲」もやめようと思った','門を作り直そうと思った'],e:'「欲す」は〜しようと思う。「作す」は〜とする。'},
+{q:'「未決」の意味は？',c:['まだ決まらなかった','決して決めない','すでに決めていた','決めるべきではない'],e:'「未」は再読文字「いまだ〜ず」。'},
+{q:'「不覚衝大尹韓愈」の意味は？',c:['気づかないうちに長官の韓愈の行列に突き当たった','韓愈のことを覚えていなかった','わざと韓愈の行列に近づいた','韓愈に会う夢を見た'],e:'「覚えず」は思わず、気づかずに。'},
+{q:'「具言」の意味は？',c:['詳しくわけを話した','道具について話した','一緒に声をそろえて言った','大声で言い返した'],e:'「具」は「つぶさに」。詳しく。'},
+{q:'韓愈はどうしたか？',c:['「敲」がよいと言い、馬を並べて長く詩を語り合った','「推」がよいと言い、賈島を罰した','どちらもよくないと言って立ち去った','何も言わずに通り過ぎた'],e:'文章の字句を練ることを「推敲」というもとになった話。'}]}
+);
+// 既存の漢文長文の訓点
+const KUN={
+shushu:['宋人{ニ}有{リ|二}耕{ス|レ}田{ヲ}者{|一}。田中{ニ}有{リ|レ}株。兎走{リテ}触{レ|レ}株{ニ}、折{リテ|レ}頸{ヲ}而死{ス}。因{リテ}釈{テテ|二}其{ノ}耒{ヲ|一}而守{リ|レ}株{ヲ}、冀{フ|二}復{タ}得{ンコトヲ|一レ}兎{ヲ}。兎不{ズシテ|レ}可{カラ|二}復{タ}得{|一}、而身{ハ}為{レリ|二}宋国{ノ}笑{ヒト|一}。'],
+koi:['虎求{メテ|二}百獣{ヲ|一}而食{ラヒ|レ}之{ヲ}、得{タリ|レ}狐{ヲ}。狐曰{ハク}、「子無{カレ|二}敢{ヘテ}食{ラフコト|一レ}我{ヲ}也。天帝使{ム|三}我{ヲシテ}長{タラ|二}百獣{ニ|一}。今子食{ラハバ|レ}我{ヲ}、是{レ}逆{ラフ|二}天帝{ノ}命{ニ|一}也。子以{テ|レ}我{ヲ}為{サバ|レ}不{ズト|レ}信{ナラ}、吾為{ニ|レ}子{ノ}先行{セン}。子随{ヒテ|二}我{ガ}後{ニ|一}観{ヨ}。百獣之{ノ}見{テ|レ}我{ヲ}而敢{ヘテ}不{ランヤ|レ}走{ラ}乎。」','虎以{テ}為{ス|レ}然{リト}。故{ニ}遂{ニ}与{|レ}之行{ク}。獣見{テ|レ}之{ヲ}皆走{ル}。虎不{ル|レ}知{ラ|二}獣{ノ}畏{レテ|レ}己{ヲ}而走{ルヲ|一}也。以{テ}為{ス|レ}畏{ルト|レ}狐{ヲ}也。'],
+gyofu:['趙且{ニ〈ス〉|レ}伐{タント|レ}燕{ヲ}。蘇代為{ニ|レ}燕{ノ}謂{ヒテ|二}恵王{ニ|一}曰{ハク}、「今者臣来{タリテ}過{グ|二}易水{ヲ|一}。蚌方{ニ}出{デテ}曝{ス}。而{シテ}鷸啄{ム|二}其{ノ}肉{ヲ|一}。蚌合{シテ}而箝{ム|二}其{ノ}喙{ヲ|一}。鷸曰{ハク}、『今日不{ズ|レ}雨{フラ}、明日不{ズンバ|レ}雨{フラ}、即{チ}有{ラント|二}死蚌{|一}。』蚌{モ}亦謂{ヒテ|レ}鷸{ニ}曰{ハク}、『今日不{ズ|レ}出{デ}、明日不{ズンバ|レ}出{デ}、即{チ}有{ラント|二}死鷸{|一}。』両者不{ズ|レ}肯{ゼ|二}相{ヒ}舎{ツルヲ|一}。漁者得{テ}而并{セ}擒{フ|レ}之{ヲ}。」'],
+dasoku:['楚{ニ}有{リ|二}祠{ル}者{|一}。賜{フ|二}其{ノ}舎人{ニ}卮酒{ヲ|一}。舎人相{ヒ}謂{ヒテ}曰{ハク}、「数人飲{マバ|レ}之{ヲ}不{ズ|レ}足{ラ}、一人飲{マバ|レ}之{ヲ}有{リ|レ}余{リ}。請{フ}画{キテ|レ}地{ニ}為{リ|レ}蛇{ヲ}、先{ヅ}成{ル}者飲{マント|レ}酒{ヲ}。」','一人蛇先{ヅ}成{ル}。引{キテ|レ}酒{ヲ}且{ニ〈ス〉|レ}飲{マント|レ}之{ヲ}。乃{チ}左手{モテ}持{チ|レ}卮{ヲ}、右手{モテ}画{キテ|レ}蛇{ヲ}曰{ハク}、「吾能{ク}為{ル|二}之{ガ}足{ヲ|一}。」未{ダ〈ルニ〉|レ}成{ラ}、一人之{ノ}蛇成{ル}。奪{ヒテ|二}其{ノ}卮{ヲ|一}曰{ハク}、「蛇固{ヨリ}無{シ|レ}足。子安{クンゾ}能{ク}為{ラント|二}之{ガ}足{ヲ|一}。」遂{ニ}飲{ム|二}其{ノ}酒{ヲ|一}。為{ル|二}蛇{ノ}足{ヲ|一}者、終{ニ}亡{フ|二}其{ノ}酒{ヲ|一}。'],
+chosan:['宋{ニ}有{リ|二}狙公{ナル}者{|一}。愛{シ|レ}狙{ヲ}、養{ヒテ|レ}之{ヲ}成{ス|レ}群{ヲ}。能{ク}解{シ|二}狙之{ノ}意{ヲ|一}、狙{モ}亦得{タリ|二}公之{ノ}心{ヲ|一}。損{ジテ|二}其{ノ}家口{ヲ|一}、充{タス|二}狙之{ノ}欲{ヲ|一}。俄{カニシテ}而匱{シ}焉。将{ニ〈ス〉|レ}限{ラント|二}其{ノ}食{ヲ|一}。恐{ルル|下}衆狙之{ノ}不{ランコトヲ|上レ}馴{レ|二}於己{ニ|一}也、先{ヅ}誑{キテ|レ}之{ヲ}曰{ハク}、「与{フルニ|二}若{ニ}芧{ヲ|一}、朝{ニ}三{ニシテ}而暮{レニ}四{ニセン}、足{ルカ}乎。」衆狙皆起{チテ}而怒{ル}。俄{カニシテ}而曰{ハク}、「与{フルニ|二}若{ニ}芧{ヲ|一}、朝{ニ}四{ニシテ}而暮{レニ}三{ニセン}、足{ルカ}乎。」衆狙皆伏{シテ}而喜{ブ}。'],
+zassetsu:['世{ニ}有{リテ|二}伯楽{|一}、然{ル}後{ニ}有{リ|二}千里{ノ}馬{|一}。千里{ノ}馬{ハ}常{ニ}有{レドモ}、而伯楽{ハ}不{ズ|二}常{ニハ}有{ラ|一}。故{ニ}雖{モ|レ}有{リト|二}名馬{|一}、祇{ダ}辱{メラレ|二}於奴隷人之{ノ}手{ニ|一}、駢死{シテ|二}於槽櫪之{ノ}間{ニ|一}、不{ル|下}以{テ|二}千里{ヲ|一}称{セラレ|上}也。']
+};
+const stripKun=s=>s.replace(/\{[^}]*\}/g,'');
+for(const L of LONG){if(L.sub!=='kanbun')continue;if(KUN[L.id])L.kun=KUN[L.id];if(!L.text)L.text=L.kun.map(stripKun)}
+
+// 重点の歌（初期値。画面で選び直せる）
+const MAJOR_DEFAULT=[1,2,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,22,23,24,26,28,29,30,33,35,36,40,41,42,47,48,50,53,55,56,57,60,61,62,66,77,83,87,89,96,97,100];
+// 句切れ（説の分かれる歌は入れていない）
+const KUGIRE={3:'句切れなし',4:'句切れなし',5:'句切れなし',6:'句切れなし',7:'句切れなし',33:'句切れなし',77:'句切れなし',
+8:'三句切れ|「しかぞ住む」で切れる',9:'二句切れ|「移りにけりな」で切れる',11:'四句切れ|「人には告げよ」で切れる',12:'三句切れ|「吹きとぢよ」で切れる',17:'二句切れ|「神代も聞かず」で切れる',23:'三句切れ|「悲しけれ」で切れる',24:'二句切れ|「幣もとりあへず」で切れる',28:'三句切れ|「まさりける」で切れる',29:'二句切れ|「折らばや折らむ」で切れる',35:'二句切れ|「心も知らず」で切れる',40:'二句切れ|「色に出でにけり」で切れる',41:'三句切れ|「立ちにけり」で切れる',42:'初句切れ|「契りきな」で切れる',83:'二句切れ|「道こそなけれ」で切れる'};
+// 追加の注。番号|表現~説明~種類~修辞の分類
+const RAW_NOTES2=`2|天の香具山~体言止め。余情を残す~r~体言止め
+3|ながながし夜~長々しい夜（形容詞の終止形が体言に続く古い言い方）~g
+4|白妙の~「富士」にかかる枕詞。雪の白さも表す~r~枕詞
+4|降りつつ~降り続いている（つつ＝反復・継続。言いさして余情を残す）~g
+6|かささぎの渡せる橋~七夕の伝説の橋。宮中の階段をそれに見立てたとする説もある~r~見立て
+7|ふりさけ見れば~仰ぎ見ると（已然形＋ば＝〜すると）~g
+9|わが身世にふるながめせしまに~上の句と順序を入れ替えた倒置法~r~倒置法
+10|逢坂の関~体言止め~r~体言止め
+10|行くも帰るも／知るも知らぬも~対句~r~対句
+11|海人の釣舟~体言止め。釣舟に呼びかけている~r~体言止め
+12|天つ風~風に呼びかける擬人法~r~擬人法
+12|吹きとぢよ~吹き閉ざせ（命令形）~g
+14|陸奥のしのぶもぢずり~「乱れ」を導く序詞~r~序詞
+14|乱れ・そめ~「もぢずり」の縁語~r~縁語
+15|君がため~あなたのために（が＝連体修飾の格助詞。「の」にあたる）~g
+16|いなばの山の峰に生ふる~「まつ」を導く序詞~r~序詞
+17|竜田川~川を人のように見て「くくる」と言う擬人法~r~擬人法
+18|住の江の岸に寄る波~同じ音の「よる」を導く序詞~r~序詞
+19|難波潟短き蘆の~「ふしの間」を導く序詞~r~序詞
+19|ふし・よ~「蘆」の縁語（節・世）~r~縁語
+20|難波なる~難波にある（なり＝存在）~g
+22|嵐~「荒らし」との掛詞。「山」と「風」を合わせると「嵐」の字になる~r~掛詞
+24|紅葉の錦~紅葉を錦の織物に見立てる~r~見立て
+26|峰のもみぢ葉~紅葉に呼びかける擬人法~r~擬人法
+28|冬ぞ…まさりける~係り結び（ぞ→連体形）~g
+29|白菊の花~体言止め~r~体言止め
+29|置きまどはせる~置いて見分けにくくしている（る＝存続「り」連体形）~g
+33|花の散るらむ~花が散っているのだろう（の＝主格）~g
+33|しづ心なく花の散る~花を人のように見る擬人法~r~擬人法
+35|花ぞ…にほひける~係り結び（ぞ→連体形）~g
+36|月宿るらむ~月を人のように見る擬人法~r~擬人法
+40|色に出でにけりわが恋は~主語「わが恋は」をあとに置く倒置法~r~倒置法
+41|人知れずこそ思ひそめしか~上の句と順序を入れ替えた倒置法~r~倒置法
+42|末の松山波越さじとは~初句に返る倒置法。「波が越す」は心変わりのたとえ~r~倒置法
+47|しげれる~茂っている（る＝存続「り」連体形）~g
+48|風をいたみ岩うつ波の~「くだけて」を導く序詞~r~序詞
+50|思ひけるかな~思うようになったなあ（ける＝気づきの詠嘆）~g
+53|明くる~「夜が明くる」と「門を開くる」の掛詞~r~掛詞
+55|音・絶え・流れ・聞こえ~「滝」の縁語~r~縁語
+55|なりぬれど~なってしまったが（ぬれ＝完了「ぬ」已然形）~g
+56|逢ふこともがな~逢うことがあればなあ（もがな＝願望）~g
+57|めぐり・雲隠れ~「月」の縁語~r~縁語
+60|天の橋立~体言止め~r~体言止め
+60|ふみ・橋~「踏み」は「橋」の縁語~r~縁語
+62|逢坂の関~「逢ふ」を掛ける掛詞。中国の函谷関の故事をふまえる~r~掛詞
+66|山桜~山桜に呼びかける擬人法~r~擬人法
+77|瀬をはやみ岩にせかるる滝川の~「われても末に逢はむ」を導く序詞~r~序詞
+83|鹿ぞ鳴くなる~係り結び（ぞ→連体形）~g
+87|秋の夕暮~体言止め~r~体言止め
+89|絶え・ながらへ・弱り~「緒」の縁語~r~縁語
+96|花さそふ嵐~嵐を人のように見る擬人法~r~擬人法
+97|まつほの浦の夕なぎに焼くや藻塩の~「こがれ」を導く序詞~r~序詞
+97|焼く・藻塩・こがれ~縁語~r~縁語
+100|昔なりけり~昔であることよ（けり＝詠嘆）~g`;
+
 /* ---------- 音（すべてその場で合成する。音源ファイルは使わない） ---------- */
 let AC=null,master=null,rev=null,seBus=null;
 const bgm={mode:null,bus:null,timer:null,next:0,st:null};
@@ -908,18 +1337,46 @@ function chime(){ // 稽古を終えたときの「シャラーン」
 }
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(bgm.mode||S.se)AC.resume()});
 
+/* ---------- 歌の読み上げ（端末の音声合成） ---------- */
+// 歴史的仮名遣いの読みを、声に出すときの発音に直す
+const YOMI_KEEP=[['ほす',0],['ふり',0],['ぢふみ',1],['だふみ',1],['るはし',1],['のはし',1],['ふけ',0],['のはら',1],['ささはら',2],['ひと',0],['にふる',1],['いまはたお',2],['ぎくのはな',3],['るのひに',2],['ふき',0],['るふなびと',1],['たくひの',2],['ひさし',0],['ほか',0],['のはま',1],['はつせ',0],['はやみ',0],['ひま',0],['まだひぬ',2],['まきのは',3],['ふく',0],['まつほ',2],['しほひ',2],['ちはや',1]];
+const YOMI_FIX=[['てふ','ちょう'],['けふ','きょう'],['あふ','おう'],['まがふ','まごう'],['あはむと','あわんと'],['こむと','こんと']];
+const YOMI_N=['ねむ','とどめむ','こむ','らむ','せむ','なむ','たたむ','ばれむ'];
+function yomiConv(ph){
+  for(const [a,b] of YOMI_FIX)ph=ph.split(a).join(b);
+  for(const e of YOMI_N)if(ph.endsWith(e)){ph=ph.slice(0,-1)+'ん';break}
+  const keep=new Set();for(const [w,i] of YOMI_KEEP){let at=ph.indexOf(w);while(at>=0){keep.add(at+i);at=ph.indexOf(w,at+1)}}
+  const H={は:'わ',ひ:'い',ふ:'う',へ:'え',ほ:'お'},O={ゐ:'い',ゑ:'え',を:'お',ぢ:'じ',づ:'ず'};
+  return [...ph].map((c,i)=>O[c]||(i>0&&H[c]&&!keep.has(i)?H[c]:c)).join('');
+}
+const yomiKami=p=>p.y.slice(0,3).map(yomiConv).join('、');
+const yomiShimo=p=>p.y.slice(3).map(yomiConv).join('、');
+const TTS={ok:typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined',voice:null};
+function ttsVoice(){if(!TTS.ok)return null;try{const vs=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));TTS.voice=vs.find(v=>v.localService)||vs[0]||null}catch(e){}return TTS.voice}
+if(TTS.ok){ttsVoice();try{speechSynthesis.addEventListener('voiceschanged',ttsVoice)}catch(e){}}
+// text を読み上げる。読み上げを始められたら true。終わったら onend を呼ぶ
+function speak(text,onend,rate){
+  if(!TTS.ok||S.yomi===false)return false;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=rate||.78;u.pitch=.9;const v=TTS.voice||ttsVoice();if(v)u.voice=v;if(onend)u.onend=onend;speechSynthesis.speak(u);return true}catch(e){return false}
+}
+function speakStop(){if(TTS.ok)try{speechSynthesis.cancel()}catch(e){}}
+
 /* ---------- データの整形 ---------- */
 const rows=raw=>raw.split('\n').map(l=>l.split('~'));
 const POEMS=RAW_POEMS.split('\n').map((l,i)=>{const [a,k,y,t,n]=l.split('|');
   return {n:i+1,a,k:k.split(' '),y:y.split(' '),t,notes:(n||'').split(';').filter(Boolean).map(s=>{const [e,m,ty]=s.split('~');return {e,m,ty}})}});
 (()=>{const norm=POEMS.map(p=>p.y.join('').replace(/^を/,'お'));
   POEMS.forEach((p,i)=>{let n=1;while(norm.some((z,j)=>j!==i&&z.startsWith(norm[i].slice(0,n))))n++;p.kimari=p.y.join('').slice(0,n)})})();
-const KOGO=rows(RAW_KOGO).map(([w,pos,m,p])=>({w,pos,m,p:p?+p:0}));
+RAW_NOTES2.split('\n').forEach(l=>{const at=l.indexOf('|'),[e,m,ty,cat]=l.slice(at+1).split('~');POEMS[l.slice(0,at)-1].notes.push({e,m,ty,cat})});
+const noteCat=nt=>nt.cat||(/枕詞/.test(nt.m)?'枕詞':/序詞/.test(nt.m)?'序詞':/掛詞|掛ける|」と「/.test(nt.m)?'掛詞':/倒置/.test(nt.m)?'倒置法':/見立て/.test(nt.m)?'見立て':/縁語/.test(nt.m)?'縁語':'');
+const SHUJI=['枕詞','掛詞','序詞','縁語','体言止め','倒置法','擬人法','見立て','対句'],SHUJI_NG={29:['倒置法'],11:['擬人法'],9:['体言止め']};
+const KOGO=rows(RAW_KOGO+'\n'+RAW_KOGO2).map(([w,pos,m,p])=>({w,pos,m,p:p?+p:0}));
 const JODO=rows(RAW_JODO).map(([w,s,m,tip])=>({w,s,m,tip}));
 const SHIKI=rows(RAW_SHIKI).map(([ku,tg,ans,ng,exp,p])=>({ku,tg,ans,ng:ng.split('/'),exp,p:+p}));
 const KEIGO=rows(RAW_KEIGO).map(([w,kind,m])=>({w,kind,m}));
 const KUHO=rows(RAW_KUHO).map(([f,r,m,cat,ex,kaki,yaku,zh])=>({f,r,m,cat,ex,kaki,yaku,zh}));
-const KANGO=rows(RAW_KANGO).map(([w,r,m,zh])=>({w,r,m,zh}));
+const KANGO=rows(RAW_KANGO+'\n'+RAW_KANGO2).map(([w,r,m,zh])=>({w,r,m,zh}));
+const BUNGAKU=rows(RAW_BUNGAKU).map(([w,au,era,g])=>({w,au,era,g}));
 const MEIBUN=rows(RAW_MEIBUN).map(([t,src,han,kaki,yaku,py,tip])=>({t,src,han:han.split('／'),kaki:kaki.split('／'),yaku,py:py?py.split('／'):null,tip}));
 const POS={形:'形容詞',形動:'形容動詞',動:'動詞',副:'副詞・呼応',名:'名詞'};
 const KAN=['一','二','三','四','五','六','七','八','九','十'];
@@ -948,21 +1405,27 @@ function streak(){let c=0,d=TODAY;const set=new Set(S.days);if(!set.has(d))d--;w
 /* ---------- 問題のまとまり ---------- */
 const DECKS={},ORDER={hyaku:[],kogo:[],bunpo:[],kanbun:[]};
 function deck(tab,id,title,sub,ids,list){DECKS[id]={id,tab,title,sub,ids,list};ORDER[tab].push(id)}
-const poemIds=p=>['h'+p.n+'a','h'+p.n+'b','h'+p.n+'c',...p.notes.map((_,i)=>'h'+p.n+'n'+i)];
+if(!Array.isArray(S.major))S.major=MAJOR_DEFAULT.slice();
+const isMajor=n=>S.major.includes(n);
+const poemIds=p=>{const h='h'+p.n,base=[h+'a',h+'b',h+'c',h+'f'];return isMajor(p.n)?base.concat([h+'s',h+'t',h+'u'],KUGIRE[p.n]?[h+'q']:[],p.notes.map((_,i)=>h+'n'+i)):base};
 for(let g=0;g<10;g++){const ps=POEMS.slice(g*10,g*10+10);
   deck('hyaku','hy'+g,`第${KAN[g]}組`,`${g*10+1}番から${g*10+10}番`,ps.flatMap(poemIds))}
-for(let g=0;g*20<KOGO.length;g++){const a=g*20,b=(g===9)?KOGO.length:Math.min(a+20,KOGO.length);if(g>9)break;
-  deck('kogo','kg'+g,`単語 ${a+1}〜${b}`,`${KOGO[a].w} から ${KOGO[b-1].w} まで`,KOGO.slice(a,b).map((_,i)=>'k'+(a+i)).concat(KOGO.slice(a,b).map((_,i)=>'K'+(a+i))),()=>kogoTable(a,b))}
+for(let g=0,a=0;a<KOGO.length;g++){let b=Math.min(a+20,KOGO.length);if(KOGO.length-b<10)b=KOGO.length;const a0=a,b0=b;
+  deck('kogo','kg'+g,`単語 ${a0+1}〜${b0}`,`${KOGO[a0].w} から ${KOGO[b0-1].w} まで`,KOGO.slice(a0,b0).map((_,i)=>'k'+(a0+i)).concat(KOGO.slice(a0,b0).map((_,i)=>'K'+(a0+i))),()=>kogoTable(a0,b0));a=b}
 deck('bunpo','jodo','助動詞','接続と意味',JODO.flatMap((_,i)=>['j'+i+'s','j'+i+'m']),jodoTable);
 deck('bunpo','shiki','識別','ぬ・ね・なり・なむ・らむ ほか。百人一首の句で見分ける',SHIKI.map((_,i)=>'s'+i),shikiTable);
 deck('bunpo','keigo','敬語','尊敬・謙譲・丁寧と訳し方',KEIGO.map((_,i)=>'e'+i),keigoTable);
+deck('bunpo','bungaku','文学史','作品の作者、時代とジャンル',BUNGAKU.flatMap((b,i)=>b.au?['B'+i+'a','B'+i+'j']:['B'+i+'j']),bungakuTable);
 [['再読文字',['再読文字']],['否定のいろいろ',['否定','二重否定','部分否定','全部否定']],['疑問と反語',['疑問','反語']],['使役・受身・比較',['使役','受身','比較','選択']],['限定・仮定・詠嘆 ほか',['限定','累加','抑揚','仮定','願望','詠嘆']]].forEach(([t,cats],g)=>{
   const idx=KUHO.map((k,i)=>cats.includes(k.cat)?i:-1).filter(i=>i>=0);
   deck('kanbun','ku'+g,t,`句法 ${idx.length}`,idx.flatMap(i=>['c'+i+'r','c'+i+'m','c'+i+'y']),()=>kuhoTable(idx))});
-deck('kanbun','kango0','重要語 前半','読みと意味',KANGO.slice(0,25).map((_,i)=>'w'+i),()=>kangoTable(0,25));
-deck('kanbun','kango1','重要語 後半','読みと意味',KANGO.slice(25).map((_,i)=>'w'+(25+i)),()=>kangoTable(25,KANGO.length));
+deck('kanbun','kango0','重要語 一','読みと意味',KANGO.slice(0,25).map((_,i)=>'w'+i),()=>kangoTable(0,25));
+deck('kanbun','kango1','重要語 二','読みと意味',KANGO.slice(25,49).map((_,i)=>'w'+(25+i)),()=>kangoTable(25,49));
+deck('kanbun','kango2','重要語 三','副詞と、読み分ける字',KANGO.slice(49).map((_,i)=>'w'+(49+i)),()=>kangoTable(49,KANGO.length));
 const ALL=Object.values(DECKS).flatMap(d=>d.ids);
-const elig=id=>{let m=id.match(/^h(\d+)(b|c|n)/);if(m)return !!S.items['h'+m[1]+'a'];if(id[0]==='K')return !!S.items['k'+id.slice(1)];m=id.match(/^(c\d+)y$/);return !m||!!S.items[m[1]+'m']};
+function rebuildHyaku(){for(let g=0;g<10;g++)DECKS['hy'+g].ids=POEMS.slice(g*10,g*10+10).flatMap(poemIds);ALL.length=0;ALL.push(...Object.values(DECKS).flatMap(d=>d.ids))}
+const majorIds=()=>S.major.slice().sort((a,b)=>a-b).flatMap(n=>poemIds(POEMS[n-1]));
+const elig=id=>{let m=id.match(/^h(\d+)(b|c|n|f|s|t|u|q)/);if(m)return !!S.items['h'+m[1]+'a'];if(id[0]==='K')return !!S.items['k'+id.slice(1)];m=id.match(/^(c\d+)y$/);return !m||!!S.items[m[1]+'m']};
 const mastered=id=>box(id)>=3;
 function stat(ids){let done=0,due=0;for(const id of ids){if(mastered(id))done++;const it=S.items[id];if(it&&it.d<=TODAY)due++}return {done,due,total:ids.length}}
 
@@ -1007,7 +1470,7 @@ const zh=s=>s?`<p class="zh">${s}</p>`:'';
 function makeQ(id){
   if(id[0]==='L'){const p=POEMS[id.slice(1)-1];
     return {id,kind:'learn',head:`新しい歌　${p.n}番`,body:fuda(tate(p,FULL,false,true)),exp:`<p>${p.t}</p>${noteList(p)}`}}
-  if(id[0]==='h'){const m=id.match(/^h(\d+)(a|b|c|n(\d+))$/),p=POEMS[m[1]-1];
+  if(id[0]==='h'){const m=id.match(/^h(\d+)(a|b|c|f|s|t|u|q|n(\d+))$/),p=POEMS[m[1]-1];
     if(m[2]==='a'){const sh=x=>x.k[3]+'　'+x.k[4];
       const near=POEMS.filter(x=>x!==p&&x.y[3][0]===p.y[3][0]).map(sh),far=POEMS.filter(x=>x!==p).map(sh);
       const ds=[...shuffle(near).slice(0,2)];for(const x of shuffle(far)){if(ds.length>=3)break;if(!ds.includes(x))ds.push(x)}
@@ -1018,11 +1481,24 @@ function makeQ(id){
       const ds=[...shuffle(near).slice(0,2)];for(const x of shuffle(far)){if(ds.length>=3)break;if(!ds.includes(x))ds.push(x)}
       const all=shuffle([km(p),...ds]);
       return {id,kind:'choice',w:1.8,head:'百人一首　下の句から',body:fuda(tate(p,[3,4])),ask:'上の句は？',mincho:true,choices:all,ans:all.indexOf(km(p)),label:p.k[3]+' '+p.k[4]+'（上の句）',ansText:km(p),exp:poemExp(p)}}
+    if(m[2]==='f'){const j=rnd(5),len=p.y[j].length,oth=POEMS.filter(x=>x!==p&&x.k[j]!==p.k[j]);
+      const ds=[];for(const x of shuffle(oth.filter(x=>x.y[j][0]===p.y[j][0])).concat(shuffle(oth.filter(x=>x.y[j].length===len)),shuffle(oth))){if(ds.length>=3)break;if(!ds.includes(x.k[j]))ds.push(x.k[j])}
+      const all=shuffle([p.k[j],...ds]);
+      return {id,kind:'choice',w:1.8,head:'百人一首　穴埋め',body:fuda(`<div class="tate">${p.k.map((s,i)=>`<span class="ku${i>2?' shimo':''}${i===j?' blank':''}">${i===j?'〔　　　〕':s}</span>`).join('')}</div>`),ask:'〔　〕に入る句は？',mincho:true,choices:all,ans:all.indexOf(p.k[j]),label:p.k[j===0?1:0]+'…（穴埋め）',ansText:p.k[j],exp:poemExp(p)}}
+    if(m[2]==='s')return Object.assign({id,kind:'choice',w:1.6,head:'百人一首　作者',body:fuda(tate(p,FULL,true)),ask:'この歌の作者は？',label:p.k[0]+'…（作者）',ansText:p.a,exp:poemExp(p)},options(p.a,POEMS.map(x=>x.a)));
+    if(m[2]==='t'||m[2]==='u'){const mo=typeof motifOf==='function'?motifOf:()=>'',oth=POEMS.filter(x=>x!==p),near=shuffle(oth.filter(x=>mo(x)===mo(p))).concat(shuffle(oth)).filter((x,i,arr)=>arr.indexOf(x)===i).slice(0,3);
+      const km=x=>x.k[0]+'　'+x.k[1]+'　'+x.k[2],f=m[2]==='t'?x=>x.t:km,all=shuffle([p,...near]).map(f);
+      return m[2]==='t'?{id,kind:'choice',w:2.6,head:'百人一首　現代語訳',body:fuda(tate(p,FULL,true)),ask:'この歌の意味は？',choices:all,ans:all.indexOf(p.t),label:p.k[0]+'…（現代語訳）',ansText:p.t,exp:poemExp(p)}
+        :{id,kind:'choice',w:2.2,head:'百人一首　訳から歌',sub:`<span style="font-family:var(--gothic);font-size:1rem">${p.t}</span>`,ask:'この訳にあたる歌は？',mincho:true,choices:all,ans:all.indexOf(km(p)),label:p.k[0]+'…（訳から歌）',ansText:km(p),exp:poemExp(p)}}
+    if(m[2]==='q'){const [ans,why]=KUGIRE[p.n].split('|'),all=['初句切れ','二句切れ','三句切れ','四句切れ','句切れなし'];
+      return {id,kind:'choice',w:1.6,head:'百人一首　句切れ',body:fuda(tate(p,FULL,true)),ask:'この歌は何句切れ？',choices:all,ans:all.indexOf(ans),label:p.k[0]+'…（句切れ）',ansText:ans,exp:`<p><b>${ans}</b>${why?'　'+why:'　最後まで切れずに続く'}</p>`+poemExp(p)}}
     if(m[2]==='c'){const two=POEMS.some(x=>x!==p&&x.y[0]===p.y[0]);
       return {id,kind:'recall',w:2.2,head:`百人一首　通しで唱える`,body:fuda(tate(p,two?[0,1]:[0])),ask:'最後まで唱えてから、答えを見る',yes:'言えた',no:'つかえた',label:p.k[0]+'…（通し）',ansText:poemLine(p),exp:fuda(tate(p,FULL,false,true))+`<p class="yaku">${p.t}</p>`}}
     const nt=p.notes[+m[3]],base={id,w:1.8,head:`百人一首　${p.n}番のことば`,body:fuda(tate(p,FULL,true)),label:`${p.n}番「${nt.e}」`,ansText:nt.m,exp:`<p><b>${nt.e}</b>　${nt.m}</p><p>${p.t}</p>`};
     if(nt.ty==='w'){const pool=POEMS.flatMap(x=>x.notes.filter(n=>n.ty==='w').map(n=>n.m)).concat(KOGO.map(k=>k.m));
       return Object.assign(base,{kind:'choice',ask:`「${nt.e}」の意味は？`},options(nt.m,pool))}
+    if(nt.ty==='r'&&noteCat(nt)){const c=noteCat(nt),own=p.notes.filter(x=>x.ty==='r').map(noteCat).concat(SHUJI_NG[p.n]||[]);
+      return Object.assign(base,{kind:'choice',w:1.6,head:`百人一首　${p.n}番の修辞`,ask:`「${nt.e}」に使われている修辞は？`,ansText:c,exp:`<p><b>${c}</b></p>`+base.exp},options(c,SHUJI.filter(x=>x===c||!own.includes(x))))}
     return Object.assign(base,{kind:'recall',ask:nt.ty==='r'?`「${nt.e}」の修辞を説明してから、答えを見る`:`「${nt.e}」の文法と訳を説明してから、答えを見る`,yes:'説明できた',no:'あやしい'})}
   const i=parseInt(id.slice(1));
   if(id[0]==='k'||id[0]==='K'){const k=KOGO[i],p=k.p&&POEMS[k.p-1],terms=s=>s.split(/[、。／（）]/).filter(Boolean);
@@ -1031,6 +1507,9 @@ function makeQ(id){
     const ex=`<p><b>${k.w}</b>　${k.m}</p>`+(p?`<p class="note">百人一首 ${p.n}番に出る</p><p class="w">${poemLine(p)}</p>`:'');
     if(id[0]==='K')return Object.assign({id,kind:'choice',w:1.2,head:`古語　${POS[k.pos]}　意味から`,sub:k.m,ask:'この意味の古語は？',mincho:true,label:k.m+'（語を答える）',ansText:k.w,exp:ex},options(k.w,cand.map(x=>x.w)));
     return Object.assign({id,kind:'choice',w:1,head:`古語　${POS[k.pos]}`,word:k.w,ask:'意味は？',label:k.w,ansText:k.m,exp:ex},options(k.m,cand.map(x=>x.m)))}
+  if(id[0]==='B'){const b=BUNGAKU[i],isA=id.endsWith('a'),f=x=>`${x.era}時代　${x.g}`;
+    return Object.assign({id,kind:'choice',w:1.3,head:'文学史',word:b.w,ask:isA?'作者・編者は？':'時代とジャンルは？',label:b.w+(isA?'の作者':'の時代とジャンル'),ansText:isA?b.au:f(b),
+      exp:`<p><b>${b.w}</b>　${b.au||'作者未詳'}</p><p>${f(b)}</p>`},options(isA?b.au:f(b),isA?BUNGAKU.filter(x=>x.au).map(x=>x.au):BUNGAKU.map(f)))}
   if(id[0]==='j'){const j=JODO[i],isS=id.endsWith('s');
     return Object.assign({id,kind:'choice',w:1,head:'助動詞',word:j.w,ask:isS?'何形に付く？（接続）':'意味は？',label:j.w+(isS?'の接続':'の意味'),ansText:isS?j.s:j.m,
       exp:`<p><b>${j.w}</b>　${j.s}に付く</p><p>${j.m}</p>${j.tip?`<p class="note">${j.tip}</p>`:''}`},options(isS?j.s:j.m,JODO.map(x=>isS?x.s:x.m)))}
@@ -1063,7 +1542,8 @@ function chrome(){
   document.getElementById('tempoBtn').innerHTML=`時間 <b>${TEMPI[S.tempo].n}</b>`;
   document.getElementById('soundBtn').innerHTML=`音 <b>${S.bgm&&S.se?'あり':S.bgm?'BGMのみ':S.se?'効果音のみ':'なし'}</b>`;
 }
-function render(focus){chrome();const v=cur();view.innerHTML=VIEWS[v.name](v.arg);if(focus){window.scrollTo(0,0);view.focus({preventScroll:true})}if(v.name==='quiz')startTimer();clearInterval(lqTimer);if(v.name==='long'&&!LQ.done){const el=document.getElementById('ltime'),tick=()=>{if(el.isConnected)el.textContent='経過 '+mmss((performance.now()-LQ.t0)/1000)};tick();lqTimer=setInterval(tick,1000)}}
+const HOOKS={leave:[],after:{}};
+function render(focus){HOOKS.leave.forEach(f=>f());chrome();const v=cur();view.innerHTML=VIEWS[v.name](v.arg);if(focus){window.scrollTo(0,0);view.focus({preventScroll:true})}if(HOOKS.after[v.name])HOOKS.after[v.name](v.arg);if(v.name==='quiz')startTimer();clearInterval(lqTimer);if(v.name==='long'&&!LQ.done){const el=document.getElementById('ltime'),tick=()=>{if(el&&el.isConnected)el.textContent='経過 '+mmss(lqElapsed()/1000)};tick();lqTimer=setInterval(tick,1000)}}
 const backBtn=t=>`<button class="back" data-act="back">${t||'戻る'}</button>`;
 
 const VIEWS={
@@ -1080,6 +1560,7 @@ home(){
     <p class="note" id="lenl" style="margin-top:12px">一回の問題数</p>
     <div class="row" role="radiogroup" aria-labelledby="lenl">${[10,20,30].map(v=>`<button class="opt seg" role="radio" aria-checked="${(S.len||20)===v}" data-act="len" data-v="${v}"><b>${v}問</b></button>`).join('')}</div>
     <ul class="list" style="margin-top:10px">${Object.keys(SUBJ).map(s=>{const pl=subjectPlan(s);return `<li><button class="item" data-act="subject" data-s="${s}"><span class="t"><b>${SUBJ[s].t}</b><small>復習 ${pl.due}、新しい問題 ${pl.fresh}${pl.ahead?`、先取りの復習 ${pl.ahead}`:''}</small></span><span class="go">始める</span></button></li>`}).join('')}
+      <li><button class="item" data-act="karuta-menu"><span class="t"><b>かるた取り</b><small>読まれた歌の札を取る。ひとり、コンピュータ相手、ふたり対戦</small></span><span class="go">遊ぶ</span></button></li>
       <li><button class="item" data-act="longlist" data-s="kobun"><span class="t"><b>古文の長文</b><small>${LONG.filter(x=>x.sub==='kobun').length}編。時間を計って読む</small></span><span class="go">選ぶ</span></button></li>
       <li><button class="item" data-act="longlist" data-s="kanbun"><span class="t"><b>漢文の長文</b><small>${LONG.filter(x=>x.sub==='kanbun').length}編。時間を計って読む</small></span><span class="go">選ぶ</span></button></li></ul>
     ${slow?`<div class="stack" style="margin-top:14px"><button class="btn" data-act="slow">時間内に答えられなかった ${slow} 問をさらう</button></div>`:''}
@@ -1099,17 +1580,19 @@ home(){
   ${seen?`<p style="margin-top:28px"><button class="back" data-act="reset">記録を消してはじめからやり直す</button></p>`:''}`;
 },
 hyaku(){
-  return `<p class="lead">百首を十組に分けて覚える</p><p class="note">はじめての歌は読んでから、上の句で下の句を答えます。答えられた歌は、次から初句だけで通して唱えます。歌に出てくる古語と文法も同じ組で確かめます。</p>
+  return `<p class="lead">百首を十組に分けて覚える</p><p class="note">どの歌も、上の句と下の句の組み合わせ、穴埋め、通しの暗唱を出します。重点の歌（いま ${S.major.length} 首）は、作者、現代語訳、修辞、文法、句切れまで出します。</p>
   <ul class="list" style="margin-top:12px">${ORDER.hyaku.map((id,g)=>{const ps=POEMS.slice(g*10,g*10+10);
     const m=ps.map(p=>mastered('h'+p.n+'c')?'b':box('h'+p.n+'a')>=1?'a':'');
     return `<li><button class="item" data-act="deck" data-id="${id}"><span class="t"><b>${DECKS[id].title}</b><small>${DECKS[id].sub}</small></span><span class="marks" role="img" aria-label="通しで言える ${m.filter(x=>x==='b').length}首、下の句が分かる ${m.filter(x=>x==='a').length}首">${m.map(x=>`<i class="mk ${x}"></i>`).join('')}</span></button></li>`}).join('')}</ul>
+  <h2 class="sec">重点の歌</h2><ul class="list"><li><button class="item" data-act="major-start"><span class="t"><b>重点の歌だけを稽古する</b><small>${S.major.length} 首。作者、現代語訳、修辞、文法、句切れまで</small></span><span class="n">${(s=>s.done+' / '+s.total)(stat(majorIds()))}</span></button></li><li><button class="item" data-act="major-edit"><span class="t"><b>重点の歌を選び直す</b><small>学校の範囲に合わせて一首ずつ入れ替える</small></span><span class="go">選ぶ</span></button></li></ul>
+  <h2 class="sec">かるた取り</h2><ul class="list"><li><button class="item" data-act="karuta-menu"><span class="t"><b>かるた取り</b><small>読まれた歌の札を取る。ひとり、コンピュータ相手、ふたり対戦</small></span><span class="go">遊ぶ</span></button></li></ul>
   <p class="note" style="margin-top:10px">印は一首ずつ。半分塗りは下の句が分かる歌、全部塗りは通しで言える歌。</p>`;
 },
 kogo(){
   const li=id=>{const d=DECKS[id],s=stat(d.ids);return `<li><button class="item" data-act="deck" data-id="${id}"><span class="t"><b>${d.title}</b><small>${d.sub}</small></span><span class="n">${s.done} / ${s.total}</span></button></li>`};
   return `<p class="lead">古語と文法</p><p class="note">百人一首に出る語には歌の番号が付いています。歌を覚えていれば、語の意味は歌から引き出せます。</p>
   <h2 class="sec">単語</h2><ul class="list">${ORDER.kogo.map(li).join('')}</ul>
-  <h2 class="sec">文法</h2><ul class="list">${ORDER.bunpo.map(li).join('')}</ul>
+  <h2 class="sec">文法と文学史</h2><ul class="list">${ORDER.bunpo.map(li).join('')}</ul>
   <h2 class="sec">長文</h2>${longRows('kobun')}`;
 },
 kanbun(){
@@ -1124,7 +1607,7 @@ deck(id){
   const d=DECKS[id],s=stat(d.ids),isH=d.tab==='hyaku';
   let body;
   if(isH){const g=+id.slice(2);body=`<ul class="list">${POEMS.slice(g*10,g*10+10).map(p=>{const st=mastered('h'+p.n+'c')?'通しで言える':box('h'+p.n+'a')>=1?'下の句が分かる':box('h'+p.n+'a')===0?'稽古中':'';
-    return `<li><button class="item" data-act="poem" data-n="${p.n}"><span class="n">${p.n}</span><span class="t"><b style="font-family:var(--mincho)">${p.k[0]}　${p.k[1]}</b><small>${p.a}</small></span><span class="n">${st}</span></button></li>`}).join('')}</ul>`}
+    return `<li><button class="item" data-act="poem" data-n="${p.n}"><span class="n">${p.n}</span><span class="t"><b style="font-family:var(--mincho)">${p.k[0]}　${p.k[1]}</b><small>${p.a}${isMajor(p.n)?'　重点':''}</small></span><span class="n">${st}</span></button></li>`}).join('')}</ul>`}
   else body=d.list();
   return `${backBtn()}<p class="lead">${d.title}</p><p class="note">${d.sub}　身についた ${s.done} / ${s.total}${s.due?`　復習 ${s.due} 問`:''}</p>
   <div class="row" style="margin:14px 0 20px"><button class="btn pri" data-act="start" data-id="${id}">この${isH?'組':'まとまり'}を稽古する</button></div>${body}`;
@@ -1134,22 +1617,33 @@ poem(n){
   return `${backBtn()}<div class="pmeta"><span class="pno">${p.n}番　${p.a}</span><span class="note">決まり字　${p.kimari}</span></div>
   ${fuda(tate(p,FULL))}
   <p class="yomi">${p.y.join("　")}</p>
+  ${TTS.ok?`<div class="row" style="margin-top:8px"><button class="btn quiet" data-act="yomu" data-n="${p.n}">声で読み上げる</button></div>`:''}
   <p class="yaku">${p.t}</p>${noteList(p)}
+  <div class="row" style="margin-top:16px"><button class="btn quiet" data-act="major-toggle" data-n="${n}" data-re="1" aria-pressed="${isMajor(n)}">${isMajor(n)?'重点の歌に入っている（外す）':'重点の歌に入れる'}</button></div>
   <div class="row" style="margin-top:24px">${n>1?`<button class="btn quiet" data-act="poem-jump" data-n="${n-1}">前の歌</button>`:''}${n<100?`<button class="btn quiet" data-act="poem-jump" data-n="${n+1}">次の歌</button>`:''}</div>`;
 },
-longlist(sub){return `${backBtn()}<p class="lead">${sub==='kobun'?'古文':'漢文'}の長文</p><p class="note">本文を読んで設問に答え、最後にまとめて答え合わせをします。制限時間を決めていると目標時間が出ます。</p>${longRows(sub)}`},
+longlist(sub){return `${backBtn()}<p class="lead">${sub==='kobun'?'古文':'漢文'}の長文</p><p class="note">本文を見ながら一問ずつ答え、そのつど答え合わせをします。制限時間を決めていると目標時間が出ます。</p>${longRows(sub)}`},
 long(id){
-  const L=LQ.L,kan=L.sub==='kanbun',ts=longTarget(L),done=LQ.done;
-  const ok=done?L.qs.filter((q,i)=>LQ.sel[i]===0).length:0;
-  return `${backBtn()}<p class="lead">${L.t}</p><p class="note">${L.src}${ts?`　目標 ${mmss(ts)}`:''}${done?'':'　<span id="ltime"></span>'}</p>
-  ${done?`<p class="score">${ok}<small>/ ${L.qs.length} 問 正解</small></p><p>かかった時間 ${mmss(LQ.ms/1000)}${ts?(LQ.ms/1000<=ts?'。目標時間内です。':`。目標を ${mmss(LQ.ms/1000-ts)} 超えました。`):''}${LQ.kaki&&kan?'　書き下し文を見て解きました。':''}</p>`:''}
-  <div class="honbun${kan?' han':''}">${L.text.map(p=>`<p>${p}</p>`).join('')}</div>
-  ${kan&&!done?(LQ.kaki?`<p class="kaki">${L.kaki}</p>`:`<div class="row"><button class="btn quiet" data-act="lkaki">書き下し文を見る</button></div>`):''}
-  ${L.qs.map((q,qi)=>`<fieldset class="lq"><legend>問${qi+1}　${q.q}</legend><div class="choices">${LQ.ord[qi].map(ci=>{let cls='',tag='';if(done){if(ci===0){cls=' ok';tag='　〔正解〕'}else if(ci===LQ.sel[qi]){cls=' ng';tag='　〔選んだ答え〕'}}
-    return `<button class="choice${cls}" data-act="lsel" data-q="${qi}" data-c="${ci}" aria-pressed="${LQ.sel[qi]===ci}"${done?' disabled':''}><span>${q.c[ci]}${tag}</span></button>`}).join('')}</div>${done?`<div class="exp" style="margin-top:10px"><p>${LQ.sel[qi]<0?'未回答。':''}${q.e}</p></div>`:''}</fieldset>`).join('')}
-  ${done?`${kan?`<h2 class="sec">書き下し文</h2><p class="kaki">${L.kaki}</p>`:''}<h2 class="sec">現代語訳</h2><p>${L.yaku}</p>
-    <div class="row" style="margin-top:24px"><button class="btn" data-act="long" data-id="${L.id}">もう一度解く</button><button class="btn pri" data-act="back">戻る</button></div>`
-   :`<div class="qfoot"><button class="btn pri big" data-act="lsubmit">答え合わせをする</button></div>`}`;
+  const L=LQ.L,kan=L.sub==='kanbun',ts=longTarget(L),done=LQ.done,n=L.qs.length;
+  const honbun=`<div class="honbun${kan?' han':''}">${(kan&&!LQ.haku?L.kun.map(kunten):L.text).map(p=>`<p>${p}</p>`).join('')}</div>`;
+  const tools=kan?`<div class="row" style="margin-bottom:6px">${LQ.kaki||done?'':`<button class="btn quiet" data-act="lkaki">書き下し文を見る</button>`}<button class="btn quiet" data-act="lhaku">${LQ.haku?'訓点を付ける':'白文にする'}</button></div>${LQ.kaki&&!done?`<p class="kaki">${L.kaki}</p>`:''}`:'';
+  const head=`${backBtn()}<p class="lead">${L.t}</p><p class="note">${L.src}${ts?`　目標 ${mmss(ts)}`:''}${done?'':'　<span id="ltime"></span>'}</p>`;
+  if(done){const ok=L.qs.filter((q,i)=>LQ.sel[i]===0).length;
+    return `${head}<p class="score">${ok}<small>/ ${n} 問 正解</small></p><p>解くのにかかった時間 ${mmss(LQ.ms/1000)}${ts?(LQ.ms/1000<=ts?'。目標時間内です。':`。目標を ${mmss(LQ.ms/1000-ts)} 超えました。`):''}${LQ.kaki&&kan?'　書き下し文を見て解きました。':''}</p>
+    ${honbun}${tools}${kan?`<h2 class="sec">書き下し文</h2><p class="kaki">${L.kaki}</p>`:''}<h2 class="sec">現代語訳</h2><p>${L.yaku}</p>
+    <h2 class="sec">設問のふりかえり</h2><ul class="res">${L.qs.map((q,i)=>`<li><span class="m ${LQ.sel[i]===0?'ok':'ng'}">${LQ.sel[i]===0?'正解':'誤り'}</span><span>${q.q}<small>${q.c[0]}</small></span></li>`).join('')}</ul>
+    <div class="row" style="margin-top:24px"><button class="btn" data-act="long" data-id="${L.id}">もう一度解く</button><button class="btn pri" data-act="back">戻る</button></div>`}
+  const qi=LQ.i,q=L.qs[qi],ans=LQ.sel[qi]>=0;
+  return `${head}<div class="lpass">${honbun}</div>${kan?`<p class="note">小さい字は、上が送り仮名、下の赤字が返り点。〈 〉は再読文字の二度目の読み。</p>`:''}${tools}
+  <p class="qhead" style="margin-top:14px">問 ${qi+1} / ${n}</p><p class="qask" style="margin-top:0">${q.q}</p>
+  <div class="choices">${LQ.ord[qi].map((ci,k)=>{let cls='',tag='';if(ans){if(ci===0){cls=' ok';tag='　〔正解〕'}else if(ci===LQ.sel[qi]){cls=' ng';tag='　〔選んだ答え〕'}}
+    return `<button class="choice${cls}" data-act="lsel" data-c="${ci}"${ans?' disabled':''}><kbd>${k+1}</kbd><span>${q.c[ci]}${tag}</span></button>`}).join('')}</div>
+  ${ans?`<p class="verdict ${LQ.sel[qi]===0?'ok':'ng'}" role="status">${LQ.sel[qi]===0?'正解':'不正解'}</p><div class="exp"><p>${q.e}</p></div><div class="qfoot"><button class="btn pri big" data-act="lnext" id="nextBtn">${qi+1<n?'次の問いへ':'結果を見る'}</button></div>`:''}`;
+},
+major(){
+  return `${backBtn()}<p class="lead">重点の歌を選ぶ</p><p class="note">押すたびに入れ替わります。いま <b id="mjn">${S.major.length}</b> 首。はじめに入っている50首は、よく取り上げられる歌を私のほうで選んだものです。学校の範囲がわかったら、それに合わせて直してください。</p>
+  <div class="row" style="margin:10px 0"><button class="btn quiet" data-act="major-reset">はじめの50首に戻す</button></div>
+  <ul class="list">${POEMS.map(p=>`<li><button class="item" data-act="major-toggle" data-n="${p.n}" aria-pressed="${isMajor(p.n)}"><span class="n">${p.n}</span><span class="t"><b style="font-family:var(--mincho)">${p.k[0]}　${p.k[1]}</b><small>${p.a}</small></span><span class="n mj">${isMajor(p.n)?'重点':'—'}</span></button></li>`).join('')}</ul>`;
 },
 meibun(){
   return `${backBtn()}<p class="lead">漢詩と名文</p>${MEIBUN.map(m=>`<section class="piece"><h3>${m.t}<small>${m.src}</small></h3>
@@ -1191,15 +1685,19 @@ function kogoTable(a,b){return `<table class="tbl"><tbody>${KOGO.slice(a,b).map(
 function jodoTable(){return `<p class="note" style="margin-bottom:8px">接続ごとに並べてあります。未然形に付くのは「る・らる・す・さす・しむ・ず・じ・む・まし・まほし」、連用形に付くのは「き・けり・つ・ぬ・たり・けむ・たし」。声に出して一息で言えるようにします。</p>
 <table class="tbl"><tbody>${JODO.map(j=>`<tr><th>${j.w}</th><td>${j.m}<small>${j.s}に付く${j.tip?'。'+j.tip:''}</small></td></tr>`).join('')}</tbody></table>`}
 function shikiTable(){return `<table class="tbl"><tbody>${SHIKI.map(s=>`<tr><th>${s.tg}</th><td>${s.ku}<small>${s.ans}。${s.exp}（${s.p}番）</small></td></tr>`).join('')}</tbody></table>`}
+function bungakuTable(){return `<table class="tbl"><tbody>${BUNGAKU.map(b=>`<tr><th>${b.w}</th><td>${b.au||'作者未詳'}<small>${b.era}時代　${b.g}</small></td></tr>`).join('')}</tbody></table>`}
 function keigoTable(){return `<table class="tbl"><tbody>${KEIGO.map(e=>`<tr><th>${e.w}</th><td>${e.m}<small>${e.kind}語</small></td></tr>`).join('')}</tbody></table>`}
 function kuhoTable(idx){return `<table class="tbl"><tbody>${idx.map(i=>{const c=KUHO[i];return `<tr><th>${c.f}</th><td>${c.r}　${c.m}<small>${c.ex}　${c.kaki}</small>${c.zh?`<small class="zh">${c.zh}</small>`:''}</td></tr>`}).join('')}</tbody></table>`}
 function kangoTable(a,b){return `<table class="tbl"><tbody>${KANGO.slice(a,b).map(w=>`<tr><th>${w.w}</th><td>${w.r}　${w.m}${w.zh?`<small class="zh">${w.zh}</small>`:''}</td></tr>`).join('')}</tbody></table>`}
 
 /* ---------- 稽古の進行 ---------- */
 let raf=0,LQ=null,lqTimer=0;
+const kunten=s=>s.replace(/(.)\{([^|}]*)\|?([^}]*)\}([、。」』]*)/g,(m,ch,o,k,pu)=>`<span class="kj">${ch}<span class="kt"><i>${o}</i><b>${k}</b></span>${pu}</span>`);
+const lqElapsed=()=>LQ.acc+(LQ.sel[LQ.i]>=0||LQ.done?0:performance.now()-LQ.tq);
 const longTarget=L=>L.sec*({adagio:0,andante:1.5,allegro:1,presto:.75}[S.tempo]);
 function longRows(sub){S.long=S.long||{};return `<ul class="list">${LONG.filter(x=>x.sub===sub).map(L=>{const r=S.long[L.id];return `<li><button class="item" data-act="long" data-id="${L.id}"><span class="t"><b>${L.t}</b><small>${L.src}　設問 ${L.qs.length}</small></span><span class="n">${r?`前回 ${r.c}/${r.n}　${mmss(r.ms/1000)}`:''}</span></button></li>`}).join('')}</ul>`}
 function bgmMode(){const v=cur();
+  if(v.name==='karuta')return null;
   if(v.name==='long')return LQ.L.sub==='kanbun'?'kan':'wa';
   if(v.name==='longlist')return v.arg==='kanbun'?'kan':'wa';
   if((v.name==='quiz'||v.name==='result')&&Q&&Q.sub)return Q.sub==='kanbun'?'kan':'wa';
@@ -1227,24 +1725,27 @@ const ACT={
   subject:d=>{begin(subjectPlan(d.s).list,SUBJ[d.s].t,()=>subjectPlan(d.s).list,d.s)},
   len:d=>{S.len=+d.v;save();render(false);const b=view.querySelector(`[data-act=len][data-v="${d.v}"]`);if(b)b.focus()},
   longlist:d=>go('longlist',d.s),
-  long:d=>{const L=LONG.find(x=>x.id===d.id);LQ={L,ord:L.qs.map(()=>shuffle([0,1,2,3])),sel:L.qs.map(()=>-1),t0:performance.now(),done:false,kaki:false,ms:0};if(cur().name==='long')render(true);else go('long',d.id)},
+  'major-edit':()=>go('major'),
+  'major-start':()=>{const n=S.len||20,f=()=>pick(majorIds(),n,Math.min(10,n));begin(f(),'重点の歌',f,'wa')},
+  'major-toggle':d=>{const n=+d.n,i=S.major.indexOf(n);if(i>=0)S.major.splice(i,1);else S.major.push(n);save();rebuildHyaku();
+    if(d.re){render(false);return}
+    const b=view.querySelector(`[data-act=major-toggle][data-n="${n}"]`);if(b){b.setAttribute('aria-pressed',isMajor(n));b.querySelector('.mj').textContent=isMajor(n)?'重点':'—'}
+    const c=document.getElementById('mjn');if(c)c.textContent=S.major.length},
+  'major-reset':()=>{S.major=MAJOR_DEFAULT.slice();save();rebuildHyaku();render(false)},
+  long:d=>{const L=LONG.find(x=>x.id===d.id);LQ={L,ord:L.qs.map(()=>shuffle([0,1,2,3])),sel:L.qs.map(()=>-1),i:0,acc:0,tq:performance.now(),done:false,kaki:false,haku:false,ms:0};if(cur().name==='long')render(true);else go('long',d.id)},
+  yomu:d=>{const p=POEMS[d.n-1],was=S.yomi;S.yomi=true;speak(yomiKami(p)+'。'+yomiShimo(p));S.yomi=was},
   lkaki:()=>{LQ.kaki=true;render(false)},
-  lsel:d=>{if(LQ.done)return;LQ.sel[+d.q]=+d.c;view.querySelectorAll(`[data-act=lsel][data-q="${d.q}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===d.c))},
-  lsubmit:()=>{LQ.done=true;LQ.ms=performance.now()-LQ.t0;S.long=S.long||{};S.long[LQ.L.id]={c:LQ.L.qs.filter((q,i)=>LQ.sel[i]===0).length,n:LQ.L.qs.length,ms:Math.round(LQ.ms),d:TODAY};if(S.days[S.days.length-1]!==TODAY)S.days.push(TODAY);save();render(true);chime()},
-  slow:()=>{const ids=shuffle(ALL.filter(id=>S.items[id]&&S.items[id].s)).slice(0,15);if(!TEMPI[S.tempo].sec){S.tempo='andante';save()}begin(ids,'時間内に答えられなかった問題',null,'wa')},
-  choose:d=>{if(Q.answered)return;Q.tAns=performance.now();Q.chosen=+d.i;settle(Q.chosen===Q.cur.ans)},
-  reveal:()=>{Q.tAns=performance.now();Q.revealed=true;render(false)},
-  self:d=>settle(d.ok==='1'),
-  next:()=>{Q.i++;if(Q.i>=Q.list.length){stack.pop();stack.push({name:'result'});render(true);chime()}else{load();render(true)}},
-  quit:()=>{if(Q.results.length){stack.pop();stack.push({name:'result'});render(true)}else{Q=null;back()}},
-  again:()=>{const f=Q.again,t=Q.title;stack.pop();const l=f();if(l.length)begin(l,t,f);else render(true)},
-  finish:()=>{Q=null;back()},
+  lhaku:()=>{LQ.haku=!LQ.haku;render(false)},
+  lsel:d=>{if(LQ.done||LQ.sel[LQ.i]>=0)return;LQ.acc+=performance.now()-LQ.tq;LQ.sel[LQ.i]=+d.c;se(+d.c===0);render(false);const nb=document.getElementById('nextBtn');if(nb)nb.focus({preventScroll:true});const v=view.querySelector('.verdict');if(v)v.scrollIntoView({block:'center'})},
+  lnext:()=>{const L=LQ.L;if(LQ.i+1<L.qs.length){LQ.i++;LQ.tq=performance.now();render(false);return}
+    LQ.done=true;LQ.ms=LQ.acc;S.long=S.long||{};S.long[L.id]={c:L.qs.filter((q,i)=>LQ.sel[i]===0).length,n:L.qs.length,ms:Math.round(LQ.ms),d:TODAY};if(S.days[S.days.length-1]!==TODAY)S.days.push(TODAY);save();render(true);chime()},
   'sound-open':d=>openDlg(`<h2 id="dt">音</h2><p class="note">BGMは和風、漢文の稽古中は中国風に替わります。</p>
     <button class="opt" role="switch" aria-checked="${S.bgm}" data-act="tg" data-k="bgm"><b>BGM</b><small>${S.bgm?'あり':'なし'}</small></button>
     <button class="opt" role="switch" aria-checked="${S.se}" data-act="tg" data-k="se"><b>効果音</b><small>${S.se?'あり':'なし'}</small></button>
+    ${TTS.ok?`<button class="opt" role="switch" aria-checked="${S.yomi!==false}" data-act="tg" data-k="yomi"><b>かるたの読み上げ</b><small>${S.yomi!==false?'あり':'なし'}</small></button>`:''}
     <p class="note" style="margin-top:14px" id="vl">BGMの大きさ</p><div class="row" role="radiogroup" aria-labelledby="vl">${[[.5,'小'],[1,'中'],[1.7,'大']].map(([v,l])=>`<button class="opt" style="flex:1;margin-top:4px;justify-content:center" role="radio" aria-checked="${(S.vol||1)===v}" data-act="vol" data-v="${v}"><b>${l}</b></button>`).join('')}</div>
     <div class="row" style="margin-top:16px"><button class="btn pri" data-act="dlg-close">閉じる</button></div>`,d&&d.f),
-  tg:d=>{S[d.k]=!S[d.k];save();chrome();ACT['sound-open']({f:`[data-k=${d.k}]`})},
+  tg:d=>{if(d.k==='yomi')S.yomi=S.yomi===false;else S[d.k]=!S[d.k];save();chrome();ACT['sound-open']({f:`[data-k=${d.k}]`})},
   vol:d=>{S.vol=+d.v;save();if(bgm.bus)bgm.bus.gain.setTargetAtTime(bgmVol(),AC.currentTime,.2);ACT['sound-open']({f:`[data-v="${d.v}"]`})},
   'tempo-open':()=>openDlg(`<h2 id="dt">制限時間を選ぶ</h2><p class="note">1問にかけてよい時間の目安です。歌や文法の問題は読む量に合わせて長めに計ります。</p>
     <div role="radiogroup" aria-labelledby="dt">${Object.entries(TEMPI).map(([k,t])=>`<button class="opt" role="radio" aria-checked="${k===S.tempo}" data-act="tempo" data-k="${k}"><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>`),
@@ -1259,12 +1760,253 @@ function closeDlg(){dlg.hidden=true;dlg.innerHTML='';if(lastFocus&&lastFocus.isC
 document.addEventListener('click',e=>{if(e.target===dlg){closeDlg();return}const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f)f(el.dataset);setBgm(bgmMode())});
 document.addEventListener('keydown',e=>{
   if(!dlg.hidden){if(e.key==='Escape')closeDlg();else if(e.key==='Tab'){const b=[...dlg.querySelectorAll('button')];if(e.shiftKey&&document.activeElement===b[0]){e.preventDefault();b[b.length-1].focus()}else if(!e.shiftKey&&document.activeElement===b[b.length-1]){e.preventDefault();b[0].focus()}}return}
-  if(cur().name!=='quiz'||e.metaKey||e.ctrlKey||e.altKey)return;const q=Q.cur;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(cur().name==='long'&&!LQ.done){const a=LQ.sel[LQ.i]>=0;if(!a&&/^[1-4]$/.test(e.key)){e.preventDefault();ACT.lsel({c:String(LQ.ord[LQ.i][+e.key-1])})}else if(a&&e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();ACT.lnext()}return}
+  if(cur().name!=='quiz')return;const q=Q.cur;
   if(q.kind==='choice'&&!Q.answered&&/^[1-4]$/.test(e.key)&&+e.key<=q.choices.length){e.preventDefault();ACT.choose({i:+e.key-1})}
   else if(q.kind==='recall'&&Q.revealed&&!Q.answered&&(e.key==='1'||e.key==='2')){e.preventDefault();ACT.self({ok:e.key==='1'?'1':'0'})}
   else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){if(Q.answered||q.kind==='learn'){e.preventDefault();ACT.next()}else if(q.kind==='recall'&&!Q.revealed){e.preventDefault();ACT.reveal()}}
 });
+HOOKS.leave.push(()=>speakStop());
 render(false);
+
+/* ---------- かるた取り ---------- */
+/* 小さな印（すべて自作の単色の図形。currentColor で塗る） */
+const MOTIF=(()=>{
+  const S2='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const petal='M16 15C12.6 12.2 11.6 7.6 13.7 4.7L16 6.6L18.3 4.7C20.4 7.6 19.4 12.2 16 15Z';
+  // 紅葉：五つの裂片に小さな切れ込み
+  const maple=(()=>{const c=[16,15],L=[[0,12.5],[52,12.5],[-52,12.5],[108,9.5],[-108,9.5]].sort((a,b)=>a[0]-b[0]),pt=(a,r)=>{const t=(a-90)*Math.PI/180;return (c[0]+r*Math.cos(t)).toFixed(2)+' '+(c[1]+r*Math.sin(t)).toFixed(2)};
+    const out=[];L.forEach(([a,R],i)=>{const w=R>10?20:17;out.push(pt(a-w,R*.62),pt(a-w*.6,R*.72),pt(a-w*.35,R*.68),pt(a,R),pt(a+w*.35,R*.68),pt(a+w*.6,R*.72),pt(a+w,R*.62));const nx=L[i+1];if(nx)out.push(pt((a+nx[0])/2,R>10&&nx[1]>10?5.8:5))});
+    out.push(pt(150,3.6),pt(-150,3.6));return 'M'+out.join('L')+'Z'})();
+  const spoke=a=>`<g transform="rotate(${a} 16 16)"><path d="M16 16V4M16 9.5L12.6 6.6M16 9.5L19.4 6.6"/></g>`;
+  return {
+    moon:['月',`<path fill="currentColor" d="M13.64 4.24A12 12 0 1 0 27.76 18.36A10 10 0 0 1 13.64 4.24Z"/>`],
+    sakura:['桜',`<g fill="currentColor">${[0,72,144,216,288].map(a=>`<path transform="rotate(${a} 16 16.5)" d="${petal}"/>`).join('')}</g>`],
+    maple:['紅葉',`<path fill="currentColor" d="${maple}"/><path ${S2} d="M16 18L17 28"/>`],
+    snow:['雪',`<g ${S2} stroke-width="1.8">${[0,60,120,180,240,300].map(spoke).join('')}</g>`],
+    wave:['波',`<g ${S2}><path d="M3 12.5Q6.25 8 9.5 12.5T16 12.5T22.5 12.5T29 12.5"/><path d="M3 19Q6.25 14.5 9.5 19T16 19T22.5 19T29 19"/><path d="M6.25 25.5Q9.5 21 12.75 25.5T19.25 25.5T25.75 25.5"/></g>`],
+    mountain:['山',`<g ${S2}><path d="M2.5 26L12 10.5L17.5 18L21.5 13L29.5 26Z"/><path d="M9.2 15L12 17L14.6 14.2"/></g>`],
+    bird:['鳥',`<path fill="currentColor" d="M3 12.5C8 10.8 12.4 13 16 18C19.6 13 24 10.8 29 12.5C24 13.4 19.8 16.4 16 22.5C12.2 16.4 8 13.4 3 12.5Z"/>`],
+    dew:['露',`<g ${S2}><path d="M16 4C13.2 10 8.5 14.6 8.5 20A7.5 7.5 0 0 0 23.5 20C23.5 14.6 18.8 10 16 4Z"/><path d="M12.4 20.2A3.6 3.6 0 0 0 15.4 24"/></g>`],
+    wind:['風',`<g ${S2}><path d="M3 11.5H19A3.5 3.5 0 1 0 15.5 8"/><path d="M3 17.5H24A3.5 3.5 0 1 1 20.5 21"/><path d="M3 23.5H13"/></g>`],
+    pine:['松',`<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 30C13 26 16 22.5 15 18C14.4 15 17 12 19 9.5"/><g fill="currentColor"><ellipse cx="20" cy="8" rx="7" ry="2.6"/><ellipse cx="9.5" cy="15.5" rx="7" ry="2.6"/><ellipse cx="21.5" cy="20" rx="8" ry="2.8"/></g>`],
+    love:['結び文',`<g ${S2} stroke-width="1.8"><path d="M5.5 24.5L13.8 16.2M18.2 11.8L26.5 3.5M7.5 26.5L15.8 18.2M20.2 13.8L28.5 5.5M5.5 24.5L7.5 26.5M26.5 3.5L28.5 5.5"/></g><path fill="currentColor" d="M16 11.6L20.4 16L16 20.4L11.6 16Z"/><g ${S2} stroke-width="1.6"><path d="M14.5 20.5Q13 25 9.5 27.5M17.5 20.5Q19.5 24.5 22.5 25.5"/></g>`]
+  };
+})();
+function motifOf(p){
+  const s=p.k.join(''),has=re=>re.test(s);
+  if(has(/紅葉|もみぢ/))return 'maple';
+  if(has(/月/))return 'moon';
+  if(has(/花|桜/))return 'sakura';
+  if(has(/雪|霜/))return 'snow';
+  if(has(/鹿|鳥|ほととぎす|かささぎ|千鳥|鴫/))return 'bird';
+  if(has(/波|海|川|舟|浦|わたの原|滝|淵/))return 'wave';
+  if(has(/露|雨|霧|涙/))return 'dew';
+  if(has(/風|嵐|雲/))return 'wind';
+  if(has(/松/))return 'pine';
+  if(has(/山|峰|嶺/))return 'mountain';
+  return 'love';
+}
+function motifSvg(p,size){const m=MOTIF[typeof p==='string'?p:motifOf(p)];size=size||32;
+  return `<svg class="motif" viewBox="0 0 32 32" width="${size}" height="${size}" role="img" aria-label="${m[0]}の印" focusable="false">${m[1]}</svg>`}
+
+/* 進行の状態。テストでは KG.speed を上げて時間を縮める */
+const KG={speed:1,g:null,timers:new Set(),ticks:0};
+const KG_CH=260,KG_PAUSE=520,KG_READY=1000,KG_SHOW=1800,KG_LOCK=1500,KG_OTE=700;
+const KG_STR={weak:['弱い',2500,5000],mid:['ふつう',1200,2500],strong:['強い',400,1000]};
+const KG_MODE={solo:['ひとりで','相手なし。取るまでの時間とお手つきを計る'],cpu:['コンピュータと','コンピュータと取り合う'],duo:['ふたりで','一台の画面を向かい合って囲む']};
+const KG_GAP=8,KG_PAD=12,KG_BAR=56,KG_MID=56,KG_A=.68;
+function kt(fn,ms){const id=setTimeout(()=>{KG.timers.delete(id);fn()},ms/KG.speed);KG.timers.add(id);return id}
+function ktClear(id){if(id){clearTimeout(id);KG.timers.delete(id)}}
+function kgStopAll(){KG.timers.forEach(clearTimeout);KG.timers.clear();speakStop();window.removeEventListener('resize',kgResize)}
+
+const kgLearned=()=>POEMS.filter(p=>S.items['h'+p.n+'a']);
+const kgCanListen=()=>TTS.ok&&S.yomi!==false;
+function kgOpt(){S.karuta=S.karuta||{};S.karuta.best=S.karuta.best||{};S.karuta.best.solo=S.karuta.best.solo||{};S.karuta.best.cpu=S.karuta.best.cpu||{};
+  const o=S.karuta.opt=Object.assign({mode:'solo',str:'mid',pool:'',set:0,num:10,text:true},S.karuta.opt||{});
+  if(!o.pool||(o.pool==='learned'&&kgLearned().length<8))o.pool=kgLearned().length>=8?'learned':'set';
+  return o}
+function kgPool(o){return o.pool==='learned'?kgLearned():o.pool==='all'?POEMS.slice():POEMS.slice(o.set*10,o.set*10+10)}
+function kgNums(len){const a=[10,20,50].filter(v=>v<len);if(len<=50)a.push(len);return a}
+function kgPoolName(o){return o.pool==='learned'?'覚えた歌':o.pool==='all'?'百首':`第${KAN[o.set]}組`}
+
+/* 札の並びの大きさを画面から決める */
+function kgFit(W,H,F){let best=null;
+  for(let c=1;c<=F;c++){const r=Math.ceil(F/c);if(c*r-F>=c)continue;const w=Math.min((W-(c-1)*KG_GAP)/c,((H-(r-1)*KG_GAP)/r)*KG_A);if(!best||w>best.w)best={c,r,w}}
+  return best}
+function kgArea(duo){const vw=document.documentElement.clientWidth||innerWidth,vh=innerHeight;
+  const sh=duo?(vw<600?96:100):(vw<600?140:108),W=Math.min(vw,1180)-2*KG_PAD;
+  const H=duo?(vh-KG_MID)/2-sh-KG_PAD*2:vh-KG_BAR-sh-KG_PAD*3;
+  return {vw,sh,W,H:Math.max(120,H)}}
+function kgSlots(mode,poolLen){const duo=mode==='duo',a=kgArea(duo),capV=duo?(a.vw<600?8:12):(a.vw<600?12:24),minW=duo?66:76;
+  let F=Math.min(capV,poolLen);while(F>4&&kgFit(a.W,a.H,F).w<minW)F--;return F}
+function kgSize(){const g=KG.g,a=kgArea(g.mode==='duo'),f=kgFit(a.W,a.H,g.F),w=Math.floor(Math.min(f.w,150)),h=Math.floor(w/KG_A);
+  const fs=Math.max(13,Math.floor(Math.min((w-10)/3.9,(h-14)/6.4)));
+  return {c:f.c,w,h,fs,sh:a.sh}}
+function kgStyle(){const z=kgSize();return `--kc:${z.c};--kw:${z.w}px;--kh:${z.h}px;--kfs:${z.fs}px;--ksh:${z.sh}px`}
+function kgResize(){const el=document.getElementById('kg');if(el&&KG.g)el.setAttribute('style',kgStyle())}
+
+/* ゲームを用意する */
+function kgNew(){
+  const o=kgOpt(),pool=shuffle(kgPool(o)),num=Math.min(o.num,pool.length),F=kgSlots(o.mode,pool.length);
+  const reads=pool.slice(0,num).map(p=>p.n),extra=pool.slice(num).map(p=>p.n);
+  const sides=o.mode==='duo'?['far','near']:['near'];
+  const g={mode:o.mode,str:o.str,num,F,text:o.text||!kgCanListen(),poolName:kgPoolName(o),
+    readSet:new Set(reads),reserve:reads.slice(),extra,taken:new Set(),done:0,cur:0,state:'idle',
+    sides,slots:{},lock:{},score:{near:0,far:0,cpu:0},ote:{near:0,far:0},log:[],finished:false,tRev:0,tCpu:0,tNext:0};
+  const first=[];while(first.length<F&&(g.reserve.length||g.extra.length))first.push(g.reserve.length?g.reserve.shift():g.extra.shift());
+  sides.forEach(s=>{const sh=shuffle(first);g.slots[s]=Array.from({length:F},(_,i)=>sh[i]||0);g.lock[s]=0});
+  KG.g=g;return g}
+function kgRefill(n){const g=KG.g;const nx=g.reserve.length?g.reserve.shift():g.extra.length?g.extra.shift():0;
+  g.sides.forEach(s=>{const i=g.slots[s].indexOf(n);if(i>=0){g.slots[s][i]=nx;kgPaintSlot(s,i)}})}
+
+/* 表示 */
+function kgCols(p){const t=[...(p.y[3]+p.y[4])];return [t.slice(0,5),t.slice(5,10),t.slice(10)].map(a=>a.join(''))}
+function kgCard(n){if(!n)return '<div class="kf empty" aria-hidden="true"></div>';const p=POEMS[n-1];
+  return `<button class="kf" data-n="${n}" aria-label="${p.y[3]}　${p.y[4]}"><span class="kf-t">${kgCols(p).map(c=>`<span>${c}</span>`).join('')}</span><span class="kf-m" hidden></span></button>`}
+function kgPaintSlot(side,i){const el=document.querySelector(`#kg [data-side=${side}] .kf-s[data-i="${i}"]`);if(el)el.innerHTML=kgCard(KG.g.slots[side][i])}
+const kgWho=s=>({near:'手前',far:'向こう',cpu:'コンピュータ'}[s]);
+function kgStrip(side){const duo=KG.g.mode==='duo';
+  return `<div class="kg-strip">${duo?`<div class="kg-sh"><b>${kgWho(side)}</b><span class="kg-pts">${KG.g.score[side]}枚</span><span class="kg-st"></span></div>`:''}<div class="kg-sb"><p class="kg-yomi">…</p></div></div>`}
+function kgSide(side){const g=KG.g;
+  return `<section class="kg-side ${side}" data-side="${side}" aria-label="${g.mode==='duo'?kgWho(side)+'の札':'札'}">${kgStrip(side)}
+  <div class="kg-fw"><div class="kg-field">${g.slots[side].map((n,i)=>`<div class="kf-s" data-i="${i}">${kgCard(n)}</div>`).join('')}</div><p class="kg-lock" hidden>お手つき　少しのあいだ取れません</p></div></section>`}
+function kgScoreText(){const g=KG.g;
+  if(g.mode==='solo')return `取った ${g.score.near}　お手つき ${g.ote.near}`;
+  if(g.mode==='cpu')return `あなた ${g.score.near}　コンピュータ ${g.score.cpu}`;
+  return ''}
+function kgProg(){const g=KG.g;return `${Math.min(g.done+(g.state==='shown'?0:1),g.num)} / ${g.num}首`}
+function kgPlay(){const g=KG.g;
+  if(g.mode==='duo')return `<div class="kg duo" id="kg" style="${kgStyle()}">${kgSide('far')}
+    <div class="kg-mid"><button class="btn quiet" data-act="karuta-quit">やめる</button><span class="kg-prog">${kgProg()}</span><button class="btn pri kg-next" data-act="karuta-next" hidden>次の歌へ</button></div>
+    ${kgSide('near')}<p class="vh" aria-live="polite" id="kg-say"></p></div>`;
+  return `<div class="kg ${g.mode}" id="kg" style="${kgStyle()}"><div class="kg-bar"><button class="btn quiet" data-act="karuta-quit">やめる</button><span class="kg-prog">${kgProg()}</span><span class="kg-score">${kgScoreText()}</span></div>
+    ${kgSide('near')}<p class="vh" aria-live="polite" id="kg-say"></p></div>`}
+function kgQ(sel){return document.querySelectorAll('#kg '+sel)}
+function kgSay(t){const el=document.getElementById('kg-say');if(el)el.textContent=t}
+function kgHead(){kgQ('.kg-prog').forEach(e=>e.textContent=kgProg());kgQ('.kg-score').forEach(e=>e.textContent=kgScoreText());
+  KG.g.sides.forEach(s=>{const e=document.querySelector(`#kg [data-side=${s}] .kg-pts`);if(e)e.textContent=KG.g.score[s]+'枚'})}
+function kgBody(side,html){const e=document.querySelector(`#kg [data-side=${side}] .kg-sb`);if(e)e.innerHTML=html}
+function kgStat(side,t){const e=document.querySelector(`#kg [data-side=${side}] .kg-st`);if(e)e.textContent=t}
+
+/* 一首の進行：間 → 読み → 取る → 歌を見せる */
+function kgReady(){const g=KG.g;if(g.finished)return;
+  const cand=g.sides.length&&g.slots[g.sides[0]].filter(n=>n&&g.readSet.has(n)&&!g.taken.has(n));
+  if(!g.cur||g.taken.has(g.cur))g.cur=cand[rnd(cand.length)];
+  g.state='ready';g.sides.forEach(s=>{kgBody(s,'<p class="kg-yomi wait">…</p>');kgStat(s,'')});kgQ('.kg-next').forEach(b=>b.hidden=true);kgHead();
+  g.tNext=kt(kgRead,KG_READY)}
+function kgRead(){const g=KG.g,p=POEMS[g.cur-1];g.state='reading';g.t0=performance.now();
+  const at=[];let t=0;p.y.slice(0,3).forEach((ph,i)=>{for(const _ of ph){at.push(t);t+=KG_CH}if(i<2)t+=KG_PAUSE});g.at=at;
+  const kami=p.y.slice(0,3).join('　');
+  speak(yomiKami(p));
+  if(!g.text)g.sides.forEach(s=>kgBody(s,'<p class="kg-yomi listen">読み上げを聞いて取る</p>'));
+  else{g.sides.forEach(s=>kgBody(s,'<p class="kg-yomi"><span class="kg-y"></span></p>'));
+    // 句の切れ目に全角空白を入れて一字ずつ出す
+    const shown=[];let k=0;p.y.slice(0,3).forEach((ph,i)=>{for(const _ of ph){k++;shown.push(k+i)}});
+    let i=0;const step=()=>{if(g.state!=='reading'||KG.g!==g)return;KG.ticks++;const txt=kami.slice(0,shown[i]);kgQ('.kg-y').forEach(e=>e.textContent=txt);i++;
+      if(i<at.length)g.tRev=kt(step,at[i]-at[i-1])};step()}
+  if(g.mode==='cpu'){const s=KG_STR[g.str],k=Math.min(p.kimari.length,at.length)-1;g.cpuAt=at[k]+KG_CH+s[1]+Math.random()*(s[2]-s[1]);g.tCpu=kt(()=>kgWin('cpu',g.cur),g.cpuAt)}}
+function kgTap(side,n,el){const g=KG.g;if(!g||g.state!=='reading'||g.finished)return;
+  if(g.mode!=='solo'&&g.lock[side]>performance.now())return;
+  if(n===g.cur){kgWin(side,n);return}
+  g.ote[side]++;const rec=g.log.find(r=>r.n===g.cur);if(!rec)g.log.push({n:g.cur,ote:1});else rec.ote++;
+  se(false);kgMark(el,'お手つき','ng',KG_OTE);kgSay('お手つき');
+  if(g.mode==='solo'){kgHead();return}
+  g.lock[side]=performance.now()+KG_LOCK/KG.speed;const sec=document.querySelector(`#kg [data-side=${side}]`),lk=sec&&sec.querySelector('.kg-lock');
+  if(sec)sec.classList.add('locked');if(lk)lk.hidden=false;kgStat(side,'お手つき');
+  kt(()=>{if(sec)sec.classList.remove('locked');if(lk)lk.hidden=true;if(KG.g===g&&g.state==='reading')kgStat(side,'')},KG_LOCK)}
+function kgMark(el,txt,cls,ms){if(!el)return;const m=el.querySelector('.kf-m');if(!m)return;m.textContent=txt;m.className='kf-m '+cls;m.hidden=false;el.classList.add(cls);
+  if(ms)kt(()=>{if(el.isConnected){m.hidden=true;el.classList.remove(cls)}},ms)}
+function kgWin(side,n){const g=KG.g;if(g.state!=='reading'||n!==g.cur)return;
+  g.state='shown';ktClear(g.tRev);ktClear(g.tCpu);speakStop();
+  const ms=performance.now()-g.t0,p=POEMS[n-1];g.taken.add(n);g.done++;g.score[side]++;
+  let rec=g.log.find(r=>r.n===n);if(!rec)g.log.push(rec={n,ote:0});rec.by=side;rec.ms=ms*KG.speed;
+  se(side!=='cpu');
+  g.sides.forEach(s=>{const el=document.querySelector(`#kg [data-side=${s}] .kf[data-n="${n}"]`);
+    const mine=s===side,txt=g.mode==='duo'?(mine?'取った':kgWho(side)):(side==='cpu'?'相手':'取った');kgMark(el,txt,mine?'got':'lost')});
+  const sec=(ms*KG.speed/1000).toFixed(1);
+  g.sides.forEach(s=>{const st=g.mode==='solo'?`${sec}秒で取った`:side==='cpu'?'コンピュータが取った':g.mode==='cpu'?`あなたが取った　${sec}秒`:s===side?'取った':`${kgWho(side)}が取った`;
+    kgBody(s,`<div class="kg-shown">${motifSvg(p,36)}<div class="kg-pt"><p class="kg-meta">${g.mode==='duo'?'':st+'　'}${p.n}番　${esc(p.a)}</p><p class="kg-poem">${p.k.join('　')}</p></div>${g.mode==='duo'?'':'<button class="btn pri kg-next" data-act="karuta-next">次へ</button>'}</div>`);
+    if(g.mode==='duo')kgStat(s,st)});
+  kgQ('.kg-next').forEach(b=>b.hidden=false);kgSay(g.mode==='duo'?`${kgWho(side)}が取った`:side==='cpu'?'コンピュータが取った':'取った');
+  kgHead();g.tNext=kt(kgNext,KG_SHOW)}
+function kgNext(){const g=KG.g;if(!g||g.state!=='shown')return;ktClear(g.tNext);
+  kgRefill(g.cur);if(g.done>=g.num){kgFinish();return}kgReady()}
+function kgFinish(){const g=KG.g;g.finished=true;g.state='end';kgStopAll();
+  const B=S.karuta.best;
+  if(g.mode==='solo'){const avg=g.log.filter(r=>r.by).reduce((a,r)=>a+r.ms,0)/g.num,b=B.solo[g.num];g.avg=avg;g.prev=b?b.avg:0;
+    g.record=!!b&&avg<b.avg;if(!b||avg<b.avg)B.solo[g.num]={avg:Math.round(avg),ote:g.ote.near,d:TODAY}}
+  if(g.mode==='cpu'){const b=B.cpu[g.str]||(B.cpu[g.str]={w:0,p:0});b.p++;if(g.score.near>g.score.cpu)b.w++}
+  if(g.mode!=='duo'&&S.days[S.days.length-1]!==TODAY)S.days.push(TODAY);
+  save();render(true);chime()}
+
+/* ふりかえり */
+function kgReview(g){const L=g.log;let list;
+  if(g.mode==='solo'){const slow=L.filter(r=>r.by).sort((a,b)=>b.ms-a.ms).slice(0,Math.min(5,Math.ceil(g.num/2)));list=L.filter(r=>r.ote||slow.includes(r))}
+  else if(g.mode==='cpu'){list=L.filter(r=>r.ote||r.by==='cpu');if(list.length<5){const slow=L.filter(r=>r.by==='near'&&!r.ote).sort((a,b)=>b.ms-a.ms).slice(0,5-list.length);list=list.concat(slow)}}
+  else list=L.filter(r=>r.ote);
+  list=list.slice().sort((a,b)=>(b.ote?1:0)-(a.ote?1:0)||(b.by==='cpu')-(a.by==='cpu')||(b.ms||0)-(a.ms||0));
+  if(!list.length)return '';
+  const tag=r=>r.ote?['ng','お手つき']:r.by==='cpu'?['ng','取られた']:['late','遅め'];
+  return `<h2 class="sec">見直す歌</h2><ul class="res kg-rev">${list.map(r=>{const p=POEMS[r.n-1],t=tag(r);
+    return `<li><span class="kg-rm">${motifSvg(p,30)}</span><span class="m ${t[0]}">${t[1]}${r.ms&&g.mode!=='duo'&&r.by!=='cpu'?`<small>${(r.ms/1000).toFixed(1)}秒</small>`:''}</span><span><b class="kg-rk">${p.k.slice(0,3).join('　')}</b><small class="kg-rs">${p.k[3]}　${p.k[4]}</small><small>${p.n}番　${esc(p.a)}</small></span></li>`}).join('')}</ul>`}
+function kgResult(){const g=KG.g,o=kgOpt();
+  const head=`<p class="note">かるた取り　${KG_MODE[g.mode][0]}${g.mode==='cpu'?`（${KG_STR[g.str][0]}）`:''}　${g.poolName}から${g.num}首</p>`;
+  let body;
+  if(g.mode==='solo'){
+    body=`<p class="score">${g.score.near}<small>枚 取った</small></p><p>1枚あたり平均 ${(g.avg/1000).toFixed(1)}秒。お手つき ${g.ote.near}回。${g.record?`これまでの最高（平均 ${(g.prev/1000).toFixed(1)}秒）より速くなりました。`:g.prev?`これまでの最高は平均 ${(g.prev/1000).toFixed(1)}秒。`:''}</p>`}
+  else if(g.mode==='cpu'){const a=g.score.near,c=g.score.cpu;
+    body=`<p class="score">${a>c?'あなたの勝ち':a<c?'コンピュータの勝ち':'引き分け'}</p><p>あなた ${a}枚、コンピュータ ${c}枚。お手つき ${g.ote.near}回。</p>`}
+  else{const a=g.score.near,b=g.score.far;
+    body=`<p class="score">${a>b?'手前の勝ち':a<b?'向こうの勝ち':'引き分け'}</p><p>手前 ${a}枚（お手つき ${g.ote.near}回）、向こう ${b}枚（お手つき ${g.ote.far}回）。</p>`}
+  return `${head}${body}${kgReview(g)}<div class="row" style="margin-top:24px"><button class="btn pri" data-act="karuta-again">同じ設定でもう一度</button><button class="btn" data-act="back">設定に戻る</button></div>`}
+
+/* メニュー */
+VIEWS.karutaMenu=()=>{const o=kgOpt(),nL=kgLearned().length,pool=kgPool(o),nums=kgNums(pool.length),num=nums.includes(o.num)?o.num:nums[nums.length-1];o.num=num;
+  const radio=(act,v,on,b,s,dis)=>`<button class="opt kg-o" role="radio" aria-checked="${on}" data-act="${act}" data-v="${v}"${dis?' disabled aria-disabled="true"':''}><b>${b}</b>${s?`<small>${s}</small>`:''}</button>`;
+  const seg=(act,v,on,t,lab)=>`<button class="opt seg" role="radio" aria-checked="${on}" data-act="${act}" data-v="${v}"${lab?` aria-label="${lab}"`:''}><b>${t}</b></button>`;
+  const B=S.karuta.best,rec=[...Object.keys(B.solo).sort((a,b)=>a-b).map(k=>`ひとりで ${k}首　平均 ${(B.solo[k].avg/1000).toFixed(1)}秒`),
+    ...Object.keys(KG_STR).filter(k=>B.cpu[k]).map(k=>`コンピュータ（${KG_STR[k][0]}）　${B.cpu[k].p}戦 ${B.cpu[k].w}勝`)];
+  const listen=kgCanListen();
+  return `${backBtn()}<div class="kg-mh"><p class="lead">かるた取り</p><span class="kg-deco">${motifSvg('moon',40)}</span></div>
+  <p class="note">上の句が読まれたら、その歌の下の句が書かれた札を取ります。札はひらがなだけで書いてあります。</p>
+  <h2 class="sec" id="kgl1">遊び方</h2><div role="radiogroup" aria-labelledby="kgl1">${Object.keys(KG_MODE).map(k=>radio('karuta-mode',k,o.mode===k,KG_MODE[k][0],KG_MODE[k][1])).join('')}</div>
+  ${o.mode==='cpu'?`<p class="note" id="kgl2" style="margin-top:12px">コンピュータの強さ</p><div class="row" role="radiogroup" aria-labelledby="kgl2">${Object.keys(KG_STR).map(k=>seg('karuta-str',k,o.str===k,KG_STR[k][0])).join('')}</div>`:''}
+  <h2 class="sec" id="kgl3">使う歌</h2><div role="radiogroup" aria-labelledby="kgl3">
+    ${radio('karuta-pool','learned',o.pool==='learned',`覚えた歌から`,nL>=8?`いま ${nL}首`:`8首以上覚えると選べます。いまは ${nL}首`,nL<8)}
+    ${radio('karuta-pool','set',o.pool==='set',`組を選ぶ`,'十首ずつ')}
+    ${radio('karuta-pool','all',o.pool==='all',`百首すべて`,'')}</div>
+  ${o.pool==='set'?`<div class="kg-sets" role="radiogroup" aria-label="組">${KAN.map((t,i)=>seg('karuta-set',i,o.set===i,t,`第${t}組 ${i*10+1}番から${i*10+10}番`)).join('')}</div><p class="note">第${KAN[o.set]}組　${o.set*10+1}番から${o.set*10+10}番</p>`:''}
+  <h2 class="sec" id="kgl4">読む歌の数</h2><div class="row" role="radiogroup" aria-labelledby="kgl4">${nums.map(v=>seg('karuta-num',v,num===v,v+'首')).join('')}</div>
+  <h2 class="sec">読み上げ</h2>
+  ${listen?`<button class="opt" role="switch" aria-checked="${o.text}" data-act="karuta-text"><b>上の句の文字を出す</b><small>${o.text?'出す':'出さない。声だけを聞いて取る'}</small></button>`
+    :`<p class="note">${TTS.ok?'読み上げが「なし」になっているので':'この端末では読み上げが使えないので'}、上の句を文字で一字ずつ出します。</p>`}
+  ${rec.length?`<h2 class="sec">これまでの記録</h2><ul class="list kg-best">${rec.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
+  <div class="qfoot"><button class="btn pri big" data-act="karuta-start">始める</button></div>`};
+VIEWS.karuta=()=>{if(!KG.g)return `${backBtn()}<p>かるたの用意ができていません。</p>`;return KG.g.finished?kgResult():kgPlay()};
+
+/* 操作 */
+function kgSet(k,v,sel){const o=kgOpt();o[k]=v;save();render(false);const b=view.querySelector(sel);if(b)b.focus({preventScroll:true})}
+Object.assign(ACT,{
+  'karuta-menu':()=>go('karutaMenu'),
+  'karuta-mode':d=>kgSet('mode',d.v,`[data-act=karuta-mode][data-v=${d.v}]`),
+  'karuta-str':d=>kgSet('str',d.v,`[data-act=karuta-str][data-v=${d.v}]`),
+  'karuta-pool':d=>kgSet('pool',d.v,`[data-act=karuta-pool][data-v=${d.v}]`),
+  'karuta-set':d=>kgSet('set',+d.v,`[data-act=karuta-set][data-v="${d.v}"]`),
+  'karuta-num':d=>kgSet('num',+d.v,`[data-act=karuta-num][data-v="${d.v}"]`),
+  'karuta-text':()=>kgSet('text',!kgOpt().text,'[data-act=karuta-text]'),
+  'karuta-start':()=>{kgNew();go('karuta')},
+  'karuta-again':()=>{kgNew();render(true)},
+  'karuta-quit':()=>{kgStopAll();if(KG.g)KG.g.state='idle';back()},
+  'karuta-next':()=>kgNext()
+});
+HOOKS.leave.push(()=>{if(KG.g&&!KG.g.finished){const g=KG.g;kgStopAll();if(g.state!=='shown')g.state='idle';else{g.state='idle';kgRefill(g.cur);if(g.done>=g.num)g.finished=true}}else kgStopAll()});
+HOOKS.after.karuta=()=>{const g=KG.g,root=document.getElementById('kg');if(!g||g.finished||!root)return;
+  root.addEventListener('pointerdown',e=>{const c=e.target.closest('button.kf[data-n]');if(!c)return;e.preventDefault();kgTap(c.closest('[data-side]').dataset.side,+c.dataset.n,c)});
+  root.addEventListener('click',e=>{const c=e.target.closest('button.kf[data-n]');if(c&&e.detail===0)kgTap(c.closest('[data-side]').dataset.side,+c.dataset.n,c)});
+  window.addEventListener('resize',kgResize);
+  kgReady()};
 
 </script>
 </body>
