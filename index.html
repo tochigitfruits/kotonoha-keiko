@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ことのは稽古帖</title>
 <meta name="description" content="古語・漢文・百人一首を毎日少しずつ覚える高校生向けの学習アプリ。">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="稽古帖">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -111,13 +114,7 @@ h2.sec{font-family:var(--mincho);font-size:1.125rem;font-weight:700;letter-spaci
 /* 歌の頁 */
 .pmeta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
 .pno{font-family:var(--mincho);font-weight:700;font-size:1.125rem}
-.haku{display:grid;gap:4px;margin:16px 0 6px;font-family:var(--mincho);font-size:1.125rem}
-.bar{display:grid;grid-template-columns:repeat(8,1fr);border-left:2px solid var(--ink);border-right:1px solid var(--line)}
-.bar span{text-align:center;padding:4px 0;color:var(--ink)}
-.bar span.rest{color:var(--line)}
-.bar span:nth-child(odd){box-shadow:inset 1px 0 0 var(--line)}
-.bar span:first-child{box-shadow:none}
-.bar span.on{background:var(--green);color:var(--on-green)}
+.yomi{font-family:var(--mincho);color:var(--sub);margin:14px 0 0;line-height:1.9}
 dl.notes{margin:0}
 dl.notes dt{font-family:var(--mincho);font-weight:700;margin-top:10px}
 dl.notes dd{margin:0;color:var(--ink)}
@@ -154,6 +151,17 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9375rem}
 .back{background:none;border:0;padding:0;min-height:44px;color:var(--sub);font-size:.875rem;text-decoration:underline;text-underline-offset:4px}
 .warn{color:var(--shu);font-size:.875rem}
 
+.opt.seg{flex:1;margin-top:4px;justify-content:center;min-height:48px}
+.honbun{font-family:var(--mincho);font-size:1.125rem;line-height:2.1;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 0 6px;margin:14px 0}
+.honbun p{margin:0 0 .5em}
+.honbun.han{font-size:1.3rem;letter-spacing:.08em}
+.lq{border:0;padding:0;margin:26px 0 0;min-width:0}
+.lq legend{font-weight:700;padding:0;margin-bottom:8px}
+.choice[aria-pressed=true]{border-color:var(--ai);box-shadow:inset 6px 0 0 var(--ai)}
+.choice.ok[aria-pressed],.choice.ok{box-shadow:inset 5px 0 0 var(--green);border-color:var(--green)}
+.choice.ng[aria-pressed]{box-shadow:inset 5px 0 0 var(--shu);border-color:var(--shu)}
+.qsub .han{font-size:1.4rem}
+
 </style>
 </head>
 <body>
@@ -161,7 +169,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9375rem}
   <h1 class="brand">ことのは稽古帖</h1>
   <div class="tools">
     <button class="tool" id="tempoBtn" data-act="tempo-open" aria-haspopup="dialog"></button>
-    <button class="tool" id="soundBtn" data-act="sound" aria-pressed="true"></button>
+    <button class="tool" id="soundBtn" data-act="sound-open" aria-haspopup="dialog"></button>
   </div>
 </header>
 <nav class="tabs" id="tabs" aria-label="科目"></nav>
@@ -668,6 +676,238 @@ const RAW_MEIBUN=`春暁~孟浩然・五言絶句~春眠不覚暁／処処聞啼
 之を知る者は~論語~知之者不如好之者、好之者不如楽之者。~之を知る者は之を好む者に如かず、之を好む者は之を楽しむ者に如かず。~知っているだけの人は好きな人に及ばない。好きな人は楽しんでいる人に及ばない。~~「A不如B」の比較。楽しむ人がいちばん強い
 矛盾~韓非子~楚人有鬻盾与矛者。／誉之曰、吾盾之堅、莫能陥也。／又誉其矛曰、吾矛之利、於物無不陥也。／或曰、以子之矛、陥子之盾、何如。／其人弗能応也。~楚人に盾と矛とを鬻ぐ者有り。／之を誉めて曰はく、吾が盾の堅きこと、能く陥すもの莫きなりと。／又其の矛を誉めて曰はく、吾が矛の利なること、物に於いて陥さざる無きなりと。／或るひと曰はく、子の矛を以て、子の盾を陥さば、何如と。／其の人応ふること能はざるなり。~楚の国に盾と矛を売る人がいた。盾をほめて「私の盾の堅さは、突き通せるものがない」と言い、また矛をほめて「私の矛の鋭さは、どんな物でも突き通さないものはない」と言った。ある人が「あなたの矛であなたの盾を突いたらどうなるか」と言うと、その人は答えられなかった。~~莫能（否定）・無不（二重否定）・何如（疑問）・弗能（不可能）がそろう`;
 
+// 長文。c の先頭が正解。sec は目標時間（秒）
+const LONG=[
+{id:'taketori',sub:'kobun',t:'竹取物語　かぐや姫の生ひ立ち',src:'竹取物語',sec:100,
+text:['今は昔、竹取の翁といふものありけり。野山にまじりて竹を取りつつ、よろづのことに使ひけり。名をば、さぬきの造となむいひける。その竹の中に、もと光る竹なむ一筋ありける。あやしがりて、寄りて見るに、筒の中光りたり。それを見れば、三寸ばかりなる人、いとうつくしうてゐたり。'],
+yaku:'今となっては昔のことだが、竹取の翁という者がいた。野山に分け入って竹を取っては、いろいろなことに使っていた。名を、さぬきの造といった。その竹の中に、根もとの光る竹が一本あった。不思議に思って近寄って見ると、筒の中が光っている。それを見ると、三寸ほどの人が、とてもかわいらしい様子で座っていた。',
+qs:[
+{q:'「よろづのことに使ひけり」の意味は？',c:['いろいろなことに使っていた','すべて売って暮らしていた','多くの人を使っていた','何にも使わなかった'],e:'「よろづ」は「さまざま、すべて」。'},
+{q:'「さぬきの造となむいひける」の文末が「ける」なのはなぜ？',c:['係助詞「なむ」の結びで連体形になるから','下に体言が続くから','過去の助動詞「き」の連体形だから','詠嘆を強めるため已然形にしたから'],e:'ぞ・なむ・や・か は連体形で結ぶ。「ける」は「けり」の連体形。'},
+{q:'「あやしがりて」の意味は？',c:['不思議に思って','怪しい者だと疑って','みすぼらしいと思って','恐ろしくなって'],e:'「あやし」は不思議だ。「〜がる」は「〜と思う、〜のように振る舞う」。'},
+{q:'「いとうつくしうてゐたり」の訳は？',c:['とてもかわいらしい様子で座っていた','とても美しく光り輝いていた','たいそう立派な姿で立っていた','とても小さくて見えなかった'],e:'「うつくし」はかわいらしい。「ゐる」は座る。「うつくしう」は「うつくしく」のウ音便。'}]},
+{id:'tosa',sub:'kobun',t:'土佐日記　門出',src:'紀貫之',sec:70,
+text:['男もすなる日記といふものを、女もしてみむとてするなり。それの年の十二月の二十日余り一日の日の戌の時に、門出す。そのよし、いささかにものに書きつく。'],
+yaku:'男も書くと聞いている日記というものを、女の私もしてみようと思って書くのである。ある年の十二月二十一日の午後八時ごろに出発する。その様子を少しばかり書きつける。',
+qs:[
+{q:'「男もすなる」の「なる」は？',c:['伝聞の助動詞（サ変の終止形「す」に付く）','断定の助動詞（連体形に付く）','四段動詞「なる」','形容動詞の活用語尾'],e:'終止形に付く「なり」は伝聞・推定。「書くそうだ」の意。'},
+{q:'「女もしてみむとてするなり」の「なり」は？',c:['断定の助動詞（連体形「する」に付く）','伝聞の助動詞','耳で聞いての推定の助動詞','四段動詞「なる」'],e:'連体形に付く「なり」は断定。冒頭一文で二つの「なり」を書き分けている。'},
+{q:'「してみむ」の「む」の意味は？',c:['意志','推量','婉曲','勧誘'],e:'主語が自分（一人称）なので意志。「してみよう」。'},
+{q:'この冒頭からわかる書き手の設定は？',c:['女性が、男が書くという日記を自分も書いてみるという設定','男性が、女の日記をまねて書くという設定','女性が、男から日記の書き方を習うという設定','男女が交互に書きつぐという設定'],e:'作者は男性の紀貫之だが、女性に仮託して仮名で書いた。'}]},
+{id:'ninnaji',sub:'kobun',t:'徒然草　仁和寺にある法師',src:'兼好法師　第五十二段',sec:160,
+text:['仁和寺にある法師、年寄るまで石清水を拝まざりければ、心うく覚えて、あるとき思ひ立ちて、ただひとり、徒歩より詣でけり。極楽寺・高良などを拝みて、かばかりと心得て帰りにけり。','さて、かたへの人にあひて、「年ごろ思ひつること、果たしはべりぬ。聞きしにも過ぎて尊くこそおはしけれ。そも、参りたる人ごとに山へ登りしは、何事かありけん、ゆかしかりしかど、神へ参るこそ本意なれと思ひて、山までは見ず」とぞ言ひける。','少しのことにも、先達はあらまほしきことなり。'],
+yaku:'仁和寺にいる法師が、年をとるまで石清水八幡宮を拝んだことがなかったので、残念に思って、あるとき思い立って、ただひとり歩いてお参りした。極楽寺や高良社などを拝んで、これだけのものと思い込んで帰ってしまった。さて、仲間に向かって「長年思っていたことを果たしました。聞いていた以上に尊くいらっしゃいました。それにしても、参拝の人がみな山へ登っていたのは、何があったのでしょうか。知りたかったけれど、神へお参りするのが本来の目的だと思って、山までは見ませんでした」と言った。ちょっとしたことにも、案内者はいてほしいものである。',
+qs:[
+{q:'「心うく覚えて」の意味は？',c:['残念に思って','心細く思って','気味悪く思って','面倒に思って'],e:'「心憂し」はつらい、残念だ。'},
+{q:'「徒歩より詣でけり」の「徒歩より」は？',c:['歩いて','歩く人より先に','ひとりきりで','急いで'],e:'「かち」は徒歩。「より」は手段を表す格助詞。'},
+{q:'「年ごろ思ひつること」の意味は？',c:['長年思っていたこと','年をとってから思いついたこと','今年になって思ったこと','年相応に考えたこと'],e:'「年ごろ」は長年、数年来。'},
+{q:'「ゆかしかりしかど」の意味は？',c:['知りたかったけれど','懐かしかったけれど','行きたくなかったけれど','奥ゆかしく感じたけれど'],e:'「ゆかし」は見たい、聞きたい、知りたい。「しか」は過去「き」の已然形。'},
+{q:'法師の失敗は何か？',c:['山の上にある石清水の本殿を拝まず、ふもとの寺社だけ拝んで帰った','道に迷って石清水にたどり着けなかった','人につられて山に登り、神を拝み忘れた','参拝の作法をまちがえて笑われた'],e:'極楽寺・高良はふもとの付属の寺社。本殿は山上にある。'},
+{q:'「先達はあらまほしきことなり」の意味は？',c:['その道の案内者はいてほしいものだ','先を行く者は立派であるべきだ','先輩の言うことには従うべきだ','先祖を大切にしたいものだ'],e:'「先達」は案内者、指導者。「あらまほし」はあってほしい。'}]},
+{id:'kinobori',sub:'kobun',t:'徒然草　高名の木登り',src:'兼好法師　第百九段',sec:160,
+text:['高名の木登りといひし男、人をおきてて、高き木に登せて梢を切らせしに、いと危ふく見えしほどは言ふこともなくて、降るるときに、軒長ばかりになりて、「過ちすな。心して降りよ」と言葉をかけはべりしを、「かばかりになりては、飛び降るとも降りなん。いかにかく言ふぞ」と申しはべりしかば、「そのことに候ふ。目くるめき、枝危ふきほどは、己が恐れはべれば申さず。過ちは、やすき所になりて、必ずつかまつることに候ふ」と言ふ。','あやしき下臈なれども、聖人の戒めにかなへり。鞠も、難き所を蹴出だして後、やすく思へば、必ず落つとはべるやらん。'],
+yaku:'名高い木登りといわれた男が、人に指図して高い木に登らせ、梢を切らせたとき、たいそう危なく見えた間は何も言わず、降りるときに軒の高さほどになって「けがをするな。気をつけて降りよ」と声をかけたので、「これくらいになれば、飛び降りても降りられるだろう。どうしてそう言うのか」と申したところ、「そのことでございます。目がくらみ、枝が危ない間は、本人が恐れていますので申しません。失敗は、たやすい所になって必ずいたすものでございます」と言う。身分の低い者だが、聖人の戒めに一致している。蹴鞠も、難しい所を蹴り出したあと、たやすいと思うと必ず落ちると申すようです。',
+qs:[
+{q:'「人をおきてて」の意味は？',c:['人に指図して','人を置き去りにして','人を起こして','人に掟を教えて'],e:'「おきつ（掟つ）」は指図する、命令する。'},
+{q:'木登りが声をかけたのはいつか？',c:['軒の高さほどまで降りてきたとき','いちばん高い所にいるとき','登り始めたとき','地面に降りたあと'],e:'「軒長ばかりになりて」。危なく見える間は何も言わなかった。'},
+{q:'「飛び降るとも降りなん」の「なん」は？',c:['強意の「ぬ」未然形＋推量の「む」','他への願望の終助詞','係助詞「なむ」','ナ変動詞の活用語尾＋「む」'],e:'上二段「降る」は未然形と連用形が同じ形なので文脈で決める。「降りてほしい」では通じず、「きっと降りられるだろう」の意。'},
+{q:'木登りの考えは？',c:['失敗は、危ない所ではなく、もう安心だと思う所で起こる','高い所ほど失敗が多い','人は言われないと注意しない','低い所では教える必要がない'],e:'「過ちは、やすき所になりて、必ずつかまつることに候ふ」。'},
+{q:'「あやしき下臈なれども」の意味は？',c:['身分の低い者ではあるが','不思議な老人ではあるが','怪しい男ではあるが','粗末な身なりの僧ではあるが'],e:'「あやし」には「身分が低い」の意味がある。「下臈」は身分の低い者。'}]},
+{id:'azuma',sub:'kobun',t:'伊勢物語　東下り',src:'伊勢物語　第九段',sec:190,
+text:['昔、男ありけり。その男、身をえうなきものに思ひなして、京にはあらじ、東の方に住むべき国求めにとて行きけり。もとより友とする人、ひとりふたりして行きけり。道知れる人もなくて、惑ひ行きけり。','三河の国八橋といふ所に至りぬ。そこを八橋といひけるは、水ゆく河の蜘蛛手なれば、橋を八つ渡せるによりてなむ、八橋といひける。その沢のほとりの木の陰に下りゐて、乾飯食ひけり。その沢にかきつばたいとおもしろく咲きたり。それを見て、ある人のいはく、「かきつばた、といふ五文字を句の上に据ゑて、旅の心をよめ」と言ひければ、よめる。','　から衣きつつなれにしつましあればはるばるきぬる旅をしぞ思ふ','とよめりければ、みな人、乾飯の上に涙落としてほとびにけり。'],
+yaku:'昔、男がいた。その男は自分を無用の者と思い込んで、京にはいるまい、東国の方に住める国を探しに行こうと出かけた。以前からの友人ひとりふたりと行った。道を知る人もなく、迷いながら行った。三河の国の八橋という所に着いた。八橋というのは、川が蜘蛛の足のように分かれて流れ、橋を八つ渡してあるからである。沢のほとりの木陰に馬から下りて座り、乾飯を食べた。沢にかきつばたがたいそう美しく咲いている。ある人が「かきつばたの五文字を各句の頭に置いて、旅の心を詠め」と言ったので詠んだ。「着なれた唐衣のように慣れ親しんだ妻が都にいるので、はるばる来てしまった旅をしみじみと思う」。と詠んだので、みな乾飯の上に涙を落とし、乾飯がふやけてしまった。',
+qs:[
+{q:'「身をえうなきものに思ひなして」の意味は？',c:['自分を無用の者だと思い込んで','人の役に立ちたいと思って','体が弱いと思い込んで','身分が低いことを恥じて'],e:'「えうなし（要なし）」は必要がない、役に立たない。'},
+{q:'「京にはあらじ」の意味は？',c:['京にはいるまい','京にはいないだろう','京にはいられない','京にいたくはないか'],e:'主語が自分なので「じ」は打消意志。'},
+{q:'「いとおもしろく咲きたり」の意味は？',c:['たいそう趣深く美しく咲いている','とても珍しい形で咲いている','滑稽なほどたくさん咲いている','一面に乱れて咲いている'],e:'「おもしろし」は趣がある、美しい。'},
+{q:'この歌に使われている技法は？',c:['各句の頭に「かきつばた」の五文字を置く折句','同じ句を繰り返す反復','古歌の句を借りる本歌取り','体言止め'],e:'からころも／きつつなれにし／つましあれば／はるばるきぬる／たびをしぞおもふ。'},
+{q:'「つま」に掛けられている二つの意味は？',c:['「妻」と着物の「褄」','「夫」と「爪」','「妻」と「罪」','「褄」と「積ま」'],e:'「なれ（馴れ・萎れ）」「はるばる（遥々・張る）」「き（来・着）」も掛詞。唐衣の縁語でまとめている。'},
+{q:'「ほとびにけり」となったのはなぜ？',c:['歌に心を動かされ、みなの涙で乾飯がふやけたから','雨が降って乾飯が濡れたから','沢の水をかけて食べたから','時間がたって乾飯が傷んだから'],e:'「ほとぶ」は水分を含んでふやける。'}]},
+{id:'hojoki',sub:'kobun',t:'方丈記　ゆく河の流れ',src:'鴨長明',sec:160,
+text:['ゆく河の流れは絶えずして、しかも、もとの水にあらず。よどみに浮かぶうたかたは、かつ消えかつ結びて、久しくとどまりたるためしなし。世の中にある人とすみかと、またかくのごとし。','たましきの都のうちに、棟を並べ、甍を争へる、高き、卑しき、人の住まひは、世々を経て尽きせぬものなれど、これをまことかと尋ぬれば、昔ありし家はまれなり。或は去年焼けて今年作れり。或は大家滅びて小家となる。住む人もこれに同じ。所も変はらず、人も多かれど、いにしへ見し人は、二、三十人が中に、わづかにひとりふたりなり。朝に死に、夕べに生まるるならひ、ただ水の泡にぞ似たりける。'],
+yaku:'流れゆく川の流れは絶えることがなく、それでいて、もとの水ではない。よどみに浮かぶ泡は、一方では消え一方ではできて、長くとどまっている例はない。世の中の人と住まいも、またこのようである。玉を敷いたように美しい都の中に、棟を並べ、屋根の高さを競っている、身分の高い人や低い人の住まいは、幾代たってもなくならないものだが、本当かと調べてみると、昔からあった家はまれである。ある家は去年焼けて今年作った。ある家は大きな家が滅びて小さな家になる。住む人も同じである。場所も変わらず人も多いが、昔見た人は二、三十人のうち、わずかにひとりふたりである。朝に死に、夕方に生まれるという世のならいは、まったく水の泡に似ている。',
+qs:[
+{q:'「かつ消えかつ結びて」の意味は？',c:['一方では消え、一方ではできて','一度消えると二度とできず','かつて消えたものがまたできて','思いのままに消えたりできたりして'],e:'「かつ〜かつ〜」は二つのことが並行して起こる意。'},
+{q:'「ためしなし」の意味は？',c:['例がない','試したことがない','理由がない','しかたがない'],e:'「ためし」は先例、例。'},
+{q:'「尽きせぬものなれど」の「ぬ」は？',c:['打消の助動詞「ず」の連体形','完了の助動詞「ぬ」の終止形','完了の助動詞「ぬ」の連体形','ナ変動詞の活用語尾'],e:'サ変「尽きす」の未然形「尽きせ」に付き、体言「もの」に続く。'},
+{q:'「昔ありし家はまれなり」の意味は？',c:['昔からあった家はめったにない','昔の家は珍しくもない','昔あった家はすべて残っている','昔の家のほうが立派である'],e:'「し」は過去「き」の連体形。「まれなり」はめったにない。'},
+{q:'「ならひ」の意味は？',c:['世の常、ならわし','学ぶこと','並んでいること','習ったことを破ること'],e:'「ならひ」は習慣、世の常。'},
+{q:'この文章の主題は？',c:['人も住まいも、川の流れや泡のように絶えず移り変わっていく','都の家々は立派で、いつまでも変わらない','川の近くに住むのは危険である','昔の人のほうが長生きであった'],e:'冒頭の川と泡のたとえを、後半で人と住まいにあてはめている。無常観。'}]},
+{id:'kiritsubo',sub:'kobun',t:'源氏物語　桐壺',src:'紫式部',sec:150,
+text:['いづれの御時にか、女御、更衣あまた候ひ給ひける中に、いとやむごとなき際にはあらぬが、すぐれて時めき給ふありけり。はじめより我はと思ひ上がり給へる御方々、めざましきものにおとしめそねみ給ふ。同じほど、それより下臈の更衣たちは、ましてやすからず。'],
+yaku:'どの帝の御代であったか、女御や更衣がたくさんお仕えしていらっしゃった中に、それほど高貴な身分ではない方で、とりわけ帝のご寵愛を受けていらっしゃる方がいた。はじめから「私こそは」と自負していらっしゃった方々は、気にくわない者としてさげすみ、ねたみなさる。同じ身分やそれより低い身分の更衣たちは、なおさら心穏やかでない。',
+qs:[
+{q:'「いづれの御時にか」のあとに省略されている語は？',c:['ありけむ','あらむ','あらず','なりけり'],e:'「にか」のあとは「あらむ・ありけむ」の省略。昔の話なので過去推量「ありけむ」。'},
+{q:'「いとやむごとなき際にはあらぬが」の意味は？',c:['それほど高貴な身分ではない方で','とても高貴な身分の方であるが','身分のまったくわからない方で','決して低い身分ではない方が'],e:'「いと…打消」は「それほど〜ない」。「やむごとなし」は高貴だ、「際」は身分。'},
+{q:'「あらぬが」の「が」のはたらきは？',c:['同格（〜で）','逆接（〜けれども）','主格（〜が）','連体修飾（〜の）'],e:'「…あらぬ（方）で、すぐれて時めき給ふ（方）」と同じ人を言い換える同格の格助詞。'},
+{q:'「時めき給ふ」の意味は？',c:['帝の寵愛を受けて栄えていらっしゃる','時流に乗って出世なさる','胸を高鳴らせていらっしゃる','ときどきお会いになる'],e:'「時めく」は時流に乗って栄える、寵愛を受ける。'},
+{q:'「めざましきものに」の意味は？',c:['気にくわない者として','すばらしい方として','目立つ者として','目覚ましく成長した者として'],e:'「めざまし」は、ここでは心外だ、気にくわない。'},
+{q:'同じ身分や下の身分の更衣たちが「ましてやすからず」なのはなぜ？',c:['同じか下の身分なのに、あの方だけが寵愛されるので、いっそう心穏やかでないから','身分の高い方々に遠慮しなければならないから','帝に叱られたから','あの方の病気を心配しているから'],e:'身分の高い人以上に、同列の者のほうがねたみが強い。'}]},
+{id:'akebono',sub:'kobun',t:'枕草子　春はあけぼの',src:'清少納言',sec:170,
+text:['春はあけぼの。やうやう白くなりゆく山ぎは、少し明かりて、紫だちたる雲の細くたなびきたる。','夏は夜。月のころはさらなり、闇もなほ、蛍の多く飛びちがひたる。また、ただ一つ二つなど、ほのかにうち光りて行くもをかし。雨など降るもをかし。','秋は夕暮れ。夕日のさして山の端いと近うなりたるに、烏の寝所へ行くとて、三つ四つ、二つ三つなど飛び急ぐさへあはれなり。まいて雁などの連ねたるが、いと小さく見ゆるは、いとをかし。日入り果てて、風の音、虫の音など、はた言ふべきにあらず。','冬はつとめて。雪の降りたるは言ふべきにもあらず、霜のいと白きも、またさらでもいと寒きに、火など急ぎおこして、炭持て渡るも、いとつきづきし。昼になりて、ぬるくゆるびもていけば、火桶の火も白き灰がちになりてわろし。'],
+yaku:'春は明け方がよい。しだいに白くなっていく山ぎわの空が少し明るくなって、紫がかった雲が細くたなびいているのがよい。夏は夜。月のころは言うまでもなく、闇夜もやはり、蛍がたくさん飛びかっているのがよい。また、ただ一つ二つほのかに光って行くのも趣がある。雨が降るのも趣がある。秋は夕暮れ。夕日がさして山の端にたいそう近くなったころに、烏がねぐらへ行こうとして三つ四つ、二つ三つと急いで飛ぶのまでもしみじみとする。まして雁などが列をなしているのがとても小さく見えるのは、たいそう趣がある。日がすっかり沈んで、風の音や虫の音などは、また言いようもない。冬は早朝。雪が降っているのは言うまでもなく、霜が真っ白なのも、またそうでなくてもとても寒いときに、火を急いでおこして炭を持って運ぶのも、たいそう似つかわしい。昼になって寒さがゆるんでいくと、火桶の火も白い灰ばかりになってよくない。',
+qs:[
+{q:'「やうやう」の意味は？',c:['しだいに','やっとのことで','ゆらゆらと','さまざまに'],e:'「やうやう」はだんだん、しだいに。'},
+{q:'「月のころはさらなり」の意味は？',c:['月のころは言うまでもない','月のころはさらに良い','月のころはそうではない','月のころは目新しい'],e:'「さらなり」は「言へばさらなり」の略。言うまでもない。'},
+{q:'「飛び急ぐさへあはれなり」の意味は？',c:['急いで飛ぶ様子までもしみじみとした趣がある','急いで飛ぶものだけに趣がある','急いで飛ぶのさえかわいそうだ','急いで飛ぶのは残念だ'],e:'「さへ」は添加（〜までも）。ふだん趣があるとは見ない烏までも、の気持ち。'},
+{q:'「つとめて」の意味は？',c:['早朝','努力して','勤めに出るころ','翌日の夜'],e:'「つとめて」は早朝。前夜に何かあった文脈では翌朝。'},
+{q:'「いとつきづきし」の意味は？',c:['たいそう似つかわしい','次々と忙しい','月のように明るい','付き添う人が多い'],e:'「つきづきし」は似つかわしい、ふさわしい。冬の早朝の情景に合っている。'},
+{q:'作者が「わろし」と言っているのは何か？',c:['昼に寒さがゆるみ、火桶の火が白い灰ばかりになること','炭を持って廊下を渡ること','雪が降らないこと','霜が白く降りること'],e:'「わろし」はよくない。張りつめた寒さがゆるむと冬らしさが失われる。'}]},
+{id:'shushu',sub:'kanbun',t:'守株',src:'韓非子',sec:100,
+text:['宋人有耕田者。田中有株。兎走触株、折頸而死。因釈其耒而守株、冀復得兎。兎不可復得、而身為宋国笑。'],
+kaki:'宋人に田を耕す者有り。田中に株有り。兎走りて株に触れ、頸を折りて死す。因りて其の耒を釈てて株を守り、復た兎を得んことを冀ふ。兎復た得べからずして、身は宋国の笑ひと為れり。',
+yaku:'宋の国の人に田を耕す者がいた。田の中に切り株があった。兎が走ってきて切り株にぶつかり、首を折って死んだ。そこで男はすきを捨てて切り株を見張り、もう一度兎を手に入れたいと願った。兎は二度とは手に入らず、男は宋の国の笑い者になった。',
+qs:[
+{q:'「兎走触株」の「走」の意味は？',c:['走る','歩く','飛び越える','隠れる'],e:'漢文の「走」は走る、逃げる。現代中国語の 走 zǒu（歩く）とは意味がずれる。'},
+{q:'「釈其耒」の意味は？',c:['すきを手放して','すきを研いで','すきの使い方を説明して','すきを売って'],e:'「釈」は「すつ」。手から放す、捨てる。'},
+{q:'「冀復得兎」の意味は？',c:['もう一度兎を手に入れたいと願った','二度と兎は得られないと嘆いた','兎を返そうと考えた','兎がまた来ると人から聞いた'],e:'「冀」は「こひねがふ」。「復」は「また」、もう一度。'},
+{q:'「兎不可復得」の意味は？',c:['兎は二度とは手に入らなかった','兎は一度も手に入らなかった','兎を必ず得られるとは限らない','兎を二度と捕ってはならない'],e:'「不復〜」は部分否定で「二度とは〜しない」。一度は得ている。'},
+{q:'「身為宋国笑」の意味は？',c:['自分自身が宋の国の笑い者になった','自分から宋の国を笑った','宋の国の人々を笑わせようとした','体をこわして宋の国で笑われた'],e:'「為」は「なる」。古い習慣にこだわって融通がきかないことのたとえ。'}]},
+{id:'koi',sub:'kanbun',t:'虎の威を借る',src:'戦国策',sec:140,
+text:['虎求百獣而食之、得狐。狐曰、「子無敢食我也。天帝使我長百獣。今子食我、是逆天帝命也。子以我為不信、吾為子先行。子随我後観。百獣之見我而敢不走乎。」','虎以為然。故遂与之行。獣見之皆走。虎不知獣畏己而走也。以為畏狐也。'],
+kaki:'虎百獣を求めて之を食らひ、狐を得たり。狐曰はく、「子敢へて我を食らふこと無かれ。天帝我をして百獣に長たらしむ。今子我を食らはば、是れ天帝の命に逆らふなり。子我を以て信ならずと為さば、吾子の為に先行せん。子我が後に随ひて観よ。百獣の我を見て敢へて走らざらんや」と。虎以て然りと為す。故に遂に之と行く。獣之を見て皆走る。虎獣の己を畏れて走るを知らざるなり。以て狐を畏ると為すなり。',
+yaku:'虎が獣たちを探しては食べていて、狐をつかまえた。狐が言った。「あなたは決して私を食べてはなりません。天の神が私を百獣の長にさせたのです。いま私を食べれば、天の神の命令に逆らうことになります。私の言葉を信用できないと思うなら、私があなたの前を歩きましょう。あなたは私の後ろについて見ていなさい。獣たちが私を見て、どうして逃げないことがありましょうか」。虎はそのとおりだと思った。そこで狐と一緒に行った。獣たちはこれを見てみな逃げた。虎は獣たちが自分を恐れて逃げたのだとわからなかった。狐を恐れたのだと思った。',
+qs:[
+{q:'「子無敢食我也」の意味は？',c:['あなたは決して私を食べてはならない','あなたには私を食べる勇気がない','あなたが私を食べないはずがない','あなたは私を食べなくてもよい'],e:'「無」はここでは禁止（〜なかれ）。「無敢〜」で「決して〜するな」。'},
+{q:'「天帝使我長百獣」に使われている句法は？',c:['使役（AをしてBせしむ）','受身（AにBせらる）','比較（AはBにしかず）','仮定（もしAならば）'],e:'「天帝我をして百獣に長たらしむ」。使＋人＋動作の語順。'},
+{q:'「敢不走乎」の意味は？',c:['どうして逃げないことがあろうか（必ず逃げる）','決して逃げようとしない','逃げる勇気がないのか','逃げないのだろうか'],e:'「敢不〜乎」は反語。「不敢〜」（進んで〜しない）と語順が逆。'},
+{q:'「虎以為然」の意味は？',c:['虎はそのとおりだと思った','虎はそれでも疑った','虎は自然のままに従った','虎は怒りだした'],e:'「以為〜」は「〜と思う」。「然」は「しかり」、そのとおり。'},
+{q:'獣たちが逃げた本当の理由は？',c:['狐の後ろにいる虎を恐れたから','狐を恐れたから','天の神を恐れたから','獣どうしで争っていたから'],e:'「虎不知獣畏己而走也」。虎だけがそれに気づいていない。'}]},
+{id:'gyofu',sub:'kanbun',t:'漁夫の利',src:'戦国策',sec:140,
+text:['趙且伐燕。蘇代為燕謂恵王曰、「今者臣来過易水。蚌方出曝。而鷸啄其肉。蚌合而箝其喙。鷸曰、『今日不雨、明日不雨、即有死蚌。』蚌亦謂鷸曰、『今日不出、明日不出、即有死鷸。』両者不肯相舎。漁者得而并擒之。」'],
+kaki:'趙且に燕を伐たんとす。蘇代燕の為に恵王に謂ひて曰はく、「今者臣来たりて易水を過ぐ。蚌方に出でて曝す。而して鷸其の肉を啄む。蚌合して其の喙を箝む。鷸曰はく、『今日雨ふらず、明日雨ふらずんば、即ち死蚌有らん』と。蚌も亦鷸に謂ひて曰はく、『今日出でず、明日出でずんば、即ち死鷸有らん』と。両者相舎つるを肯ぜず。漁者得て之を并せ擒ふ」と。',
+yaku:'趙が今にも燕を攻めようとしていた。蘇代が燕のために趙の恵王に言った。「いま私がこちらへ来るとき易水を通りました。どぶ貝がちょうど出てきて日にあたっていました。そこへしぎがその肉をついばみました。貝は殻を閉じてしぎのくちばしをはさみました。しぎが『今日も明日も雨が降らなければ、死んだ貝ができるぞ』と言うと、貝も『今日も明日もくちばしが抜けなければ、死んだしぎができるぞ』と言いました。両者は互いに相手を放そうとしませんでした。そこへ漁師が来て、両方ともつかまえてしまいました」。',
+qs:[
+{q:'「趙且伐燕」の「且」の読みと意味は？',c:['まさに〜んとす（今にも〜しようとする）','かつ（そのうえ）','しばらく（少しの間）','もし（かりに）'],e:'「且」は「将」と同じ再読文字。'},
+{q:'「今日不雨、明日不雨、即有死蚌」の意味は？',c:['今日も明日も雨が降らなければ、死んだ貝ができるだろう','今日も明日も雨が降らなかったので、貝が死んだ','今日か明日に雨が降れば、貝は死ぬだろう','雨が降らなくても、貝は死なない'],e:'仮定の語がなくても、文脈から「〜ずんば」と仮定で読む。'},
+{q:'「両者不肯相舎」の意味は？',c:['両者は互いに相手を放そうとしなかった','両者は互いに家へ帰ろうとした','両者は互いに譲り合った','両者は相手を放すことができなかった'],e:'「不肯〜」は「〜しようとしない」。「舎」は「すつ」、放す。'},
+{q:'「并擒之」の「之」が指すものは？',c:['貝としぎの両方','漁師','易水','貝の肉'],e:'「并」は「あはせて」。争っている二者をまとめて。'},
+{q:'このたとえで、貝としぎにあたるのは？',c:['争おうとしている趙と燕','蘇代と恵王','漁師と王','雨と日照り'],e:'両国が争えば、強国の秦が漁師のように両方を手に入れる、と説いた。'}]},
+{id:'dasoku',sub:'kanbun',t:'蛇足',src:'戦国策',sec:150,
+text:['楚有祠者。賜其舎人卮酒。舎人相謂曰、「数人飲之不足、一人飲之有余。請画地為蛇、先成者飲酒。」','一人蛇先成。引酒且飲之。乃左手持卮、右手画蛇曰、「吾能為之足。」未成、一人之蛇成。奪其卮曰、「蛇固無足。子安能為之足。」遂飲其酒。為蛇足者、終亡其酒。'],
+kaki:'楚に祠る者有り。其の舎人に卮酒を賜ふ。舎人相謂ひて曰はく、「数人之を飲まば足らず、一人之を飲まば余り有り。請ふ地に画きて蛇を為り、先づ成る者酒を飲まん」と。一人蛇先づ成る。酒を引きて且に之を飲まんとす。乃ち左手もて卮を持ち、右手もて蛇を画きて曰はく、「吾能く之が足を為る」と。未だ成らざるに、一人の蛇成る。其の卮を奪ひて曰はく、「蛇固より足無し。子安くんぞ能く之が足を為らん」と。遂に其の酒を飲む。蛇の足を為る者、終に其の酒を亡ふ。',
+yaku:'楚の国に祭りをつかさどる人がいて、使用人たちに大杯の酒を与えた。使用人たちは相談した。「数人で飲めば足りず、一人で飲めば余る。地面に蛇を描いて、最初に描き上げた者が飲むことにしよう」。一人の蛇がまずできた。酒を引き寄せて今にも飲もうとした。そこで左手に杯を持ち、右手で蛇を描きながら「私は足だって描ける」と言った。まだ描き上がらないうちに、別の一人の蛇ができた。その杯を奪って「蛇にはもともと足がない。あなたはどうして足を描けようか」と言い、その酒を飲んでしまった。蛇の足を描いた者は、結局酒を飲みそこなった。',
+qs:[
+{q:'「請画地為蛇」の「請」のはたらきは？',c:['どうか〜しよう、と提案・願望を表す','人に命令されたことを表す','人から頼まれたことを表す','酒に招かれたことを表す'],e:'「請ふ〜ん」で「どうか〜させてほしい、〜しよう」。'},
+{q:'「引酒且飲之」の意味は？',c:['酒を引き寄せて、今にも飲もうとした','酒を引き寄せて、そのうえ飲みほした','酒を人に返して、しばらく待った','酒を引き寄せたが、飲まずにおいた'],e:'「且」は再読文字「まさに〜んとす」。まだ飲んでいない。'},
+{q:'「未成」の意味は？',c:['まだ描き上がらないうちに','描き上げられなかったので','決して描き上がらない','描き上げたあとで'],e:'「未」は再読文字「いまだ〜ず」。'},
+{q:'「子安能為之足」の意味は？',c:['あなたはどうして蛇の足を描けようか、描けはしない','あなたはどこで蛇の足を描いたのか','あなたは安心して蛇の足を描いてよい','あなたは簡単に蛇の足を描ける'],e:'「安くんぞ〜ん」は反語。もともと無いものは描けない。'},
+{q:'「終亡其酒」の「亡」の意味は？',c:['失う','死ぬ','逃げる','忘れる'],e:'「亡」は「うしなふ」。余計なものを付け足して台なしにすることのたとえ。'}]},
+{id:'chosan',sub:'kanbun',t:'朝三暮四',src:'列子',sec:150,
+text:['宋有狙公者。愛狙、養之成群。能解狙之意、狙亦得公之心。損其家口、充狙之欲。俄而匱焉。将限其食。恐衆狙之不馴於己也、先誑之曰、「与若芧、朝三而暮四、足乎。」衆狙皆起而怒。俄而曰、「与若芧、朝四而暮三、足乎。」衆狙皆伏而喜。'],
+kaki:'宋に狙公なる者有り。狙を愛し、之を養ひて群を成す。能く狙の意を解し、狙も亦公の心を得たり。其の家口を損じて、狙の欲を充たす。俄かにして匱し。将に其の食を限らんとす。衆狙の己に馴れざらんことを恐るるや、先づ之を誑きて曰はく、「若に芧を与ふるに、朝に三にして暮れに四にせん、足るか」と。衆狙皆起ちて怒る。俄かにして曰はく、「若に芧を与ふるに、朝に四にして暮れに三にせん、足るか」と。衆狙皆伏して喜ぶ。',
+yaku:'宋の国に狙公という人がいた。猿をかわいがり、飼って群れになるほどだった。猿の気持ちがわかり、猿もまた狙公の心をつかんでいた。家族の食べ物を減らして、猿の欲を満たしていた。ところが急に貧しくなった。猿の餌を減らそうとした。猿たちが自分になつかなくなるのを恐れて、まずだまして言った。「お前たちにどんぐりをやるのに、朝三つ、夕方四つにしよう。足りるか」。猿たちはみな立ち上がって怒った。すぐに言い直した。「では朝四つ、夕方三つにしよう。足りるか」。猿たちはみなひれ伏して喜んだ。',
+qs:[
+{q:'「損其家口、充狙之欲」の意味は？',c:['家族の食べ物を減らして、猿の欲を満たした','家族を追い出して、猿を家に入れた','家を壊して、猿の小屋を作った','家族を増やして、猿の世話をさせた'],e:'「家口」は家族、またその食いぶち。「損」は減らす。'},
+{q:'「俄而匱焉」の意味は？',c:['急に乏しくなった','急に猿が増えた','しだいに豊かになった','しばらくして飽きてしまった'],e:'「俄」は「にはかに」、急に。「匱」は「とぼし」。'},
+{q:'「将限其食」の意味は？',c:['猿の餌を制限しようとした','猿の餌を制限すべきである','猿の餌を制限したことがある','猿の餌は制限されるだろう'],e:'「将」は再読文字「まさに〜んとす」。'},
+{q:'「与若芧」の「若」の意味は？',c:['お前たち','もし','若い','〜のようだ'],e:'「若」は二人称「なんぢ」。仮定の「もし」、比況の「ごとし」とも読む字なので文脈で決める。'},
+{q:'二度目の提案で猿が喜んだのはなぜ？',c:['合計は同じなのに、朝の数が増えたことに目を奪われたから','一日にもらえる合計が増えたから','狙公が謝ったから','夕方の数が増えたから'],e:'目先の違いにとらわれて、結果が同じことに気づかないことのたとえ。'}]},
+{id:'zassetsu',sub:'kanbun',t:'雑説　千里の馬',src:'韓愈',sec:120,
+text:['世有伯楽、然後有千里馬。千里馬常有、而伯楽不常有。故雖有名馬、祇辱於奴隷人之手、駢死於槽櫪之間、不以千里称也。'],
+kaki:'世に伯楽有りて、然る後に千里の馬有り。千里の馬は常に有れども、伯楽は常には有らず。故に名馬有りと雖も、祇だ奴隷人の手に辱められ、槽櫪の間に駢死して、千里を以て称せられざるなり。',
+yaku:'世の中に馬を見分ける名人の伯楽がいて、そうしてはじめて一日に千里を走る名馬が見いだされる。千里の馬はいつもいるが、伯楽はいつもいるとは限らない。だから、たとえ名馬がいても、ただ使用人の手で粗末に扱われ、馬小屋の中でほかの馬と首を並べて死んでいき、千里の馬とたたえられることがないのである。',
+qs:[
+{q:'「然後」の意味は？',c:['そうしてはじめて','しかしその後','自然のなりゆきで','そうであるならば'],e:'「しかるのち」。前の条件が整ってはじめて、の意。'},
+{q:'「伯楽不常有」の意味は？',c:['伯楽はいつもいるとは限らない','伯楽はいつもいない','伯楽は決していない','伯楽は必ずいる'],e:'「不常〜」は部分否定。直前の「常有」（いつもいる）と対になっている。'},
+{q:'「雖有名馬」の意味は？',c:['たとえ名馬がいても','名馬がいないので','名馬がいるからこそ','名馬だけがいて'],e:'「雖」は「いへども」。仮定の逆接。'},
+{q:'「辱於奴隷人之手」の「於」のはたらきは？',c:['受身で、動作をする人を示す（〜に…される）','場所を示す（〜で）','比較を示す（〜よりも）','起点を示す（〜から）'],e:'「奴隷人の手に辱められ」。動詞＋於＋人で受身に読む。'},
+{q:'筆者の言いたいことは？',c:['すぐれた人材はいつもいるが、見抜く人が少ないので埋もれてしまう','名馬はめったに生まれないので大切にすべきだ','馬の世話は使用人に任せるべきではない','伯楽が多すぎると名馬がだめになる'],e:'馬にたとえて、人材を見いだせない世の中を嘆いている。'}]}
+];
+
+/* ---------- 音（すべてその場で合成する。音源ファイルは使わない） ---------- */
+let AC=null,master=null,rev=null,seBus=null;
+const bgm={mode:null,bus:null,timer:null,next:0,st:null};
+const hz=m=>440*Math.pow(2,(m-69)/12),rnd=n=>Math.random()*n|0;
+const WAS=[62,64,67,69,71,74,76,79,81,83];            // 律の五音（レ ミ ソ ラ シ）
+const KANS=[55,57,59,62,64,67,69,71,74,76,79,81,83];  // 五声（ソ ラ シ レ ミ）
+function audio(){
+  if(AC)return AC;
+  try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
+  const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(AC.destination);
+  master=AC.createGain();master.gain.value=.9;master.connect(comp);
+  const len=AC.sampleRate*2.8|0,buf=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8)}
+  rev=AC.createConvolver();rev.buffer=buf;const rg=AC.createGain();rg.gain.value=.42;rev.connect(rg).connect(master);
+  seBus=AC.createGain();seBus.connect(master);seBus.connect(rev);
+  return AC;
+}
+function pluck(f,t,vol,dur,bus){ // 箏・古箏
+  const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain(),lp=AC.createBiquadFilter();
+  o.type='triangle';o2.type='sine';o.frequency.setValueAtTime(f*1.012,t);o.frequency.exponentialRampToValueAtTime(f,t+.04);o2.frequency.value=f*2;g2.gain.value=.35;
+  lp.type='lowpass';lp.frequency.setValueAtTime(5000,t);lp.frequency.exponentialRampToValueAtTime(900,t+dur*.6);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(lp);o2.connect(g2).connect(lp);lp.connect(g).connect(bus);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);
+}
+function sho(f,t,dur,vol,bus){ // 笙
+  const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();
+  o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*1.003;lp.type='lowpass';lp.frequency.value=2600;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+2.2);g.gain.setValueAtTime(vol,t+dur-3);g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(lp);o2.connect(lp);lp.connect(g).connect(bus);o.start(t);o2.start(t);o.stop(t+dur+.1);o2.stop(t+dur+.1);
+}
+function fue(f,t,dur,vol,bus){ // 龍笛
+  const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();
+  o.type='sine';o2.type='triangle';g2.gain.value=.18;
+  o.frequency.setValueAtTime(f*.945,t);o.frequency.exponentialRampToValueAtTime(f,t+.28);o2.frequency.setValueAtTime(f*1.89,t);o2.frequency.exponentialRampToValueAtTime(f*2,t+.28);
+  l.frequency.value=4.6;lg.gain.setValueAtTime(0,t+dur*.5);lg.gain.linearRampToValueAtTime(f*.006,t+dur*.9);l.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.22);g.gain.setValueAtTime(vol,t+dur-.5);g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(g);o2.connect(g2).connect(g);g.connect(bus);o.start(t);o2.start(t);l.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);l.stop(t+dur+.05);
+}
+function erhu(f,t,dur,vol,from,bus){ // 二胡
+  const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter(),pk=AC.createBiquadFilter(),l=AC.createOscillator(),lg=AC.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(from||f,t);o.frequency.exponentialRampToValueAtTime(f,t+.11);
+  l.frequency.value=5.6;lg.gain.setValueAtTime(0,t+Math.min(.25,dur*.3));lg.gain.linearRampToValueAtTime(f*.011,t+Math.min(.75,dur*.85));l.connect(lg).connect(o.frequency);
+  lp.type='lowpass';lp.frequency.value=2600;pk.type='peaking';pk.frequency.value=1200;pk.gain.value=7;pk.Q.value=1.2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.09);g.gain.setValueAtTime(vol,t+dur-.14);g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(lp).connect(pk).connect(g).connect(bus);o.start(t);l.start(t);o.stop(t+dur+.05);l.stop(t+dur+.05);
+}
+function taiko(t,vol,bus){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(48,t+.35);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g).connect(bus);o.start(t);o.stop(t+1)}
+function bell(f,t,vol,dur){[[1,1],[2.76,.3],[5.4,.1]].forEach(([r,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*r;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur/r**.5);o.connect(g).connect(seBus);o.start(t);o.stop(t+dur+.05)})}
+
+function barWa(t,bus,st){ // 一小節 8秒。笙の和音の上を笛がゆっくり動く
+  const L=8;[[71,74,76,81],[69,71,76,79],[67,69,74,76]][st.bar%3].forEach(m=>sho(hz(m),t,L+3,.02,bus));
+  pluck(hz(st.bar%2?45:50),t,.09,3.5,bus);if(st.bar%2===0)taiko(t,.1,bus);
+  if(Math.random()<.6){let k=3+rnd(4);for(let i=0;i<2+rnd(2);i++){pluck(hz(WAS[k]),t+4.2+i*.38,.05,2.4,bus);k=Math.max(0,Math.min(7,k+(rnd(2)?1:-1)))}}
+  if(st.bar%4!==3){let tt=t+.8;for(let i=0;i<2+rnd(2);i++){st.deg=Math.max(3,Math.min(9,st.deg+[-2,-1,-1,1,1,2][rnd(6)]));const d=1.5+Math.random()*1.5;if(tt+d>t+L-.3)break;fue(hz(WAS[st.deg]),tt,d,.05,bus);tt+=d+(Math.random()<.35?.7:.1)}}
+  st.bar++;return L;
+}
+function barKan(t,bus,st){ // 一小節 4拍。古箏の分散和音の上で二胡が歌う
+  const b=.84,L=4*b,r=[43,40,43,38][st.bar%4];
+  [12,19,24,19,12,19,24,19].forEach((o,i)=>pluck(hz(r+o),t+i*b/2,i%4?.035:.055,1.8,bus));
+  if(Math.random()<.5)pluck(hz(KANS[8+rnd(5)]),t+2.5*b,.03,2,bus);
+  const ph=st.bar%8;
+  if(ph===7)st.prev=0;
+  else{const p=ph===6?[4]:[[2,2],[1,1,2],[3,1],[1.5,.5,2],[2,1,1],[1,1,1,1]][rnd(6)];let tt=t;
+    for(const n of p){st.deg=ph===6?(st.deg>6?8:5):Math.max(3,Math.min(11,st.deg+[-2,-1,-1,1,1,2][rnd(6)]));const f=hz(KANS[st.deg]);erhu(f,tt,Math.max(.3,n*b*.96),.06,st.prev,bus);st.prev=f;tt+=n*b}}
+  st.bar++;return L;
+}
+const bgmVol=()=>1.1*(S.vol||1);
+function setBgm(mode){
+  if(!S.bgm)mode=null;
+  if(mode===bgm.mode)return;
+  if(mode&&!audio())return;
+  bgm.mode=mode;clearInterval(bgm.timer);bgm.timer=null;
+  if(bgm.bus){const o=bgm.bus;o.gain.cancelScheduledValues(AC.currentTime);o.gain.setTargetAtTime(0,AC.currentTime,.45);setTimeout(()=>o.disconnect(),4000);bgm.bus=null}
+  if(!mode)return;
+  if(AC.state==='suspended')AC.resume();
+  const bus=AC.createGain(),t=AC.currentTime;bus.gain.value=0;bus.gain.setTargetAtTime(bgmVol(),t+.5,1.1);bus.connect(master);bus.connect(rev);
+  bgm.bus=bus;bgm.next=t+.7;bgm.st={bar:0,deg:6,prev:0};
+  const run=()=>{if(!AC||AC.state!=='running')return;if(bgm.next<AC.currentTime)bgm.next=AC.currentTime+.1;while(bgm.next<AC.currentTime+1.2)bgm.next+=(mode==='wa'?barWa:barKan)(bgm.next,bus,bgm.st)};
+  run();bgm.timer=setInterval(run,300);
+}
+function se(ok){if(!S.se||!audio())return;if(AC.state==='suspended')AC.resume();const t=AC.currentTime+.01;
+  if(ok){pluck(hz(74),t,.11,1.3,seBus);pluck(hz(81),t+.08,.09,1.6,seBus)}else pluck(hz(50),t,.12,.6,seBus)}
+function chime(){ // 稽古を終えたときの「シャラーン」
+  if(!S.se||!audio())return;if(AC.state==='suspended')AC.resume();
+  const t=AC.currentTime+.08,sc=[62,64,66,69,71];
+  for(let i=0;i<14;i++)bell(hz(sc[i%5]+12*Math.floor(i/5)),t+i*.055-i*i*.0012,.05,3);
+  for(let i=0;i<10;i++)bell(hz(sc[rnd(5)]+36),t+.75+Math.random()*.9,.014,1.3);
+  [74,81,86,90].forEach(m=>bell(hz(m),t+.8,.035,4.5));
+}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(bgm.mode||S.se)AC.resume()});
+
 /* ---------- データの整形 ---------- */
 const rows=raw=>raw.split('\n').map(l=>l.split('~'));
 const POEMS=RAW_POEMS.split('\n').map((l,i)=>{const [a,k,y,t,n]=l.split('|');
@@ -688,11 +928,12 @@ const KAN=['一','二','三','四','五','六','七','八','九','十'];
 const KEY='kotonoha-keiko-v1';
 const TODAY=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const IV=[0,1,3,7,14,30,60];
-let S={v:1,items:{},tempo:'adagio',sound:true,days:[]};
+let S={v:1,items:{},tempo:'adagio',days:[]};
 let saveOK=true;
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){saveOK=false}
+if(S.se===undefined){S.se=S.sound!==false;S.bgm=S.sound!==false;S.vol=1}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOK=true}catch(e){saveOK=false}}
-const TEMPI={adagio:{n:'Adagio',d:'時間を計らない',sec:0},andante:{n:'Andante',d:'1問 およそ15秒',sec:15},allegro:{n:'Allegro',d:'1問 およそ9秒',sec:9},presto:{n:'Presto',d:'1問 およそ5秒',sec:5}};
+const TEMPI={adagio:{n:'計らない',d:'自分の速さで解く',sec:0},andante:{n:'ゆっくり',d:'1問 およそ15秒',sec:15},allegro:{n:'ふつう',d:'1問 およそ9秒',sec:9},presto:{n:'速い',d:'1問 およそ5秒',sec:5}};
 function grade(id,ok,late){
   const it=S.items[id]||(S.items[id]={b:0,d:TODAY,n:0});it.n++;
   if(!ok){it.b=Math.max(0,it.b-2);it.d=TODAY}
@@ -707,21 +948,21 @@ function streak(){let c=0,d=TODAY;const set=new Set(S.days);if(!set.has(d))d--;w
 /* ---------- 問題のまとまり ---------- */
 const DECKS={},ORDER={hyaku:[],kogo:[],bunpo:[],kanbun:[]};
 function deck(tab,id,title,sub,ids,list){DECKS[id]={id,tab,title,sub,ids,list};ORDER[tab].push(id)}
-const poemIds=p=>['h'+p.n+'a','h'+p.n+'c',...p.notes.map((_,i)=>'h'+p.n+'n'+i)];
+const poemIds=p=>['h'+p.n+'a','h'+p.n+'b','h'+p.n+'c',...p.notes.map((_,i)=>'h'+p.n+'n'+i)];
 for(let g=0;g<10;g++){const ps=POEMS.slice(g*10,g*10+10);
   deck('hyaku','hy'+g,`第${KAN[g]}組`,`${g*10+1}番から${g*10+10}番`,ps.flatMap(poemIds))}
 for(let g=0;g*20<KOGO.length;g++){const a=g*20,b=(g===9)?KOGO.length:Math.min(a+20,KOGO.length);if(g>9)break;
-  deck('kogo','kg'+g,`単語 ${a+1}〜${b}`,`${KOGO[a].w} から ${KOGO[b-1].w} まで`,KOGO.slice(a,b).map((_,i)=>'k'+(a+i)),()=>kogoTable(a,b))}
+  deck('kogo','kg'+g,`単語 ${a+1}〜${b}`,`${KOGO[a].w} から ${KOGO[b-1].w} まで`,KOGO.slice(a,b).map((_,i)=>'k'+(a+i)).concat(KOGO.slice(a,b).map((_,i)=>'K'+(a+i))),()=>kogoTable(a,b))}
 deck('bunpo','jodo','助動詞','接続と意味',JODO.flatMap((_,i)=>['j'+i+'s','j'+i+'m']),jodoTable);
 deck('bunpo','shiki','識別','ぬ・ね・なり・なむ・らむ ほか。百人一首の句で見分ける',SHIKI.map((_,i)=>'s'+i),shikiTable);
 deck('bunpo','keigo','敬語','尊敬・謙譲・丁寧と訳し方',KEIGO.map((_,i)=>'e'+i),keigoTable);
 [['再読文字',['再読文字']],['否定のいろいろ',['否定','二重否定','部分否定','全部否定']],['疑問と反語',['疑問','反語']],['使役・受身・比較',['使役','受身','比較','選択']],['限定・仮定・詠嘆 ほか',['限定','累加','抑揚','仮定','願望','詠嘆']]].forEach(([t,cats],g)=>{
   const idx=KUHO.map((k,i)=>cats.includes(k.cat)?i:-1).filter(i=>i>=0);
-  deck('kanbun','ku'+g,t,`句法 ${idx.length}`,idx.flatMap(i=>['c'+i+'r','c'+i+'m']),()=>kuhoTable(idx))});
+  deck('kanbun','ku'+g,t,`句法 ${idx.length}`,idx.flatMap(i=>['c'+i+'r','c'+i+'m','c'+i+'y']),()=>kuhoTable(idx))});
 deck('kanbun','kango0','重要語 前半','読みと意味',KANGO.slice(0,25).map((_,i)=>'w'+i),()=>kangoTable(0,25));
 deck('kanbun','kango1','重要語 後半','読みと意味',KANGO.slice(25).map((_,i)=>'w'+(25+i)),()=>kangoTable(25,KANGO.length));
 const ALL=Object.values(DECKS).flatMap(d=>d.ids);
-const elig=id=>{const m=id.match(/^h(\d+)(c|n)/);return !m||S.items['h'+m[1]+'a']};
+const elig=id=>{let m=id.match(/^h(\d+)(b|c|n)/);if(m)return !!S.items['h'+m[1]+'a'];if(id[0]==='K')return !!S.items['k'+id.slice(1)];m=id.match(/^(c\d+)y$/);return !m||!!S.items[m[1]+'m']};
 const mastered=id=>box(id)>=3;
 function stat(ids){let done=0,due=0;for(const id of ids){if(mastered(id))done++;const it=S.items[id];if(it&&it.d<=TODAY)due++}return {done,due,total:ids.length}}
 
@@ -732,16 +973,24 @@ function withLearn(ids){const learn=ids.filter(id=>/^h\d+a$/.test(id)&&!S.items[
 function pick(ids,n,maxNew){
   let out=dueOf(ids).slice(0,n);
   out=out.concat(freshOf(ids).slice(0,Math.max(0,Math.min(maxNew,n-out.length))));
-  if(out.length<Math.min(n,6)){const rest=ids.filter(id=>S.items[id]&&!out.includes(id)).sort((a,b)=>S.items[a].d-S.items[b].d);out=out.concat(rest.slice(0,n-out.length))}
+  if(out.length<n){const rest=ids.filter(id=>S.items[id]&&!out.includes(id)).sort((a,b)=>S.items[a].d-S.items[b].d);out=out.concat(rest.slice(0,n-out.length))}
   return withLearn(shuffle(out));
 }
-function todayPlan(){
-  const due=dueOf(ALL).slice(0,12);
-  const f=(tab,k)=>freshOf(ORDER[tab].flatMap(d=>DECKS[d].ids)).slice(0,k);
-  const hy=freshOf(ORDER.hyaku.flatMap(d=>DECKS[d].ids));
-  const fresh=[...hy.filter(id=>id.endsWith('a')).slice(0,2),...hy.filter(id=>!id.endsWith('a')).slice(0,2),...f('kogo',3),...f('bunpo',1),...f('kanbun',2)];
-  return {due,fresh};
+const SUBJ={hyaku:{t:'百人一首',tabs:['hyaku']},kogo:{t:'古語・文法',tabs:['kogo','bunpo']},kanbun:{t:'漢文',tabs:['kanbun']}};
+const tabIds=tb=>ORDER[tb].flatMap(d=>DECKS[d].ids);
+const subIds=s=>SUBJ[s].tabs.flatMap(tabIds);
+function subjectPlan(s){
+  const n=S.len||20,ids=subIds(s),due=dueOf(ids).slice(0,n),fresh=[];let room=n-due.length;
+  if(room>0){let L;const f=freshOf(ids);
+    if(s==='hyaku')L=[[f.filter(id=>id.endsWith('a')).slice(0,Math.max(5,n/2|0)),1],[f.filter(id=>!id.endsWith('a')),2]];
+    else if(s==='kogo')L=[[freshOf(tabIds('kogo')),3],[freshOf(tabIds('bunpo')),1]];
+    else L=[[f.filter(id=>id[0]==='c'),2],[f.filter(id=>id[0]==='w'),1]];
+    while(room>0&&L.some(x=>x[0].length))for(const x of L)for(let i=0;i<x[1]&&room>0&&x[0].length;i++){fresh.push(x[0].shift());room--}}
+  let out=due.concat(fresh);
+  if(out.length<n){const rest=ids.filter(id=>S.items[id]&&!out.includes(id)).sort((a,b)=>S.items[a].d-S.items[b].d);out=out.concat(rest.slice(0,n-out.length))}
+  return {due:due.length,fresh:fresh.length,ahead:out.length-due.length-fresh.length,list:withLearn(shuffle(out))};
 }
+const mmss=s=>{s=Math.round(s);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
 
 /* ---------- 表示の部品 ---------- */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -758,12 +1007,17 @@ const zh=s=>s?`<p class="zh">${s}</p>`:'';
 function makeQ(id){
   if(id[0]==='L'){const p=POEMS[id.slice(1)-1];
     return {id,kind:'learn',head:`新しい歌　${p.n}番`,body:fuda(tate(p,FULL,false,true)),exp:`<p>${p.t}</p>${noteList(p)}`}}
-  if(id[0]==='h'){const m=id.match(/^h(\d+)(a|c|n(\d+))$/),p=POEMS[m[1]-1];
+  if(id[0]==='h'){const m=id.match(/^h(\d+)(a|b|c|n(\d+))$/),p=POEMS[m[1]-1];
     if(m[2]==='a'){const sh=x=>x.k[3]+'　'+x.k[4];
       const near=POEMS.filter(x=>x!==p&&x.y[3][0]===p.y[3][0]).map(sh),far=POEMS.filter(x=>x!==p).map(sh);
       const ds=[...shuffle(near).slice(0,2)];for(const x of shuffle(far)){if(ds.length>=3)break;if(!ds.includes(x))ds.push(x)}
       const all=shuffle([sh(p),...ds]);
       return {id,kind:'choice',w:1.6,head:`百人一首　${p.n}番`,body:fuda(tate(p,[0,1,2])),ask:'下の句は？',mincho:true,choices:all,ans:all.indexOf(sh(p)),label:p.k.slice(0,3).join(' '),ansText:sh(p),exp:poemExp(p)}}
+    if(m[2]==='b'){const km=x=>x.k[0]+'　'+x.k[1]+'　'+x.k[2];
+      const near=POEMS.filter(x=>x!==p&&x.y[0][0]===p.y[0][0]).map(km),far=POEMS.filter(x=>x!==p).map(km);
+      const ds=[...shuffle(near).slice(0,2)];for(const x of shuffle(far)){if(ds.length>=3)break;if(!ds.includes(x))ds.push(x)}
+      const all=shuffle([km(p),...ds]);
+      return {id,kind:'choice',w:1.8,head:'百人一首　下の句から',body:fuda(tate(p,[3,4])),ask:'上の句は？',mincho:true,choices:all,ans:all.indexOf(km(p)),label:p.k[3]+' '+p.k[4]+'（上の句）',ansText:km(p),exp:poemExp(p)}}
     if(m[2]==='c'){const two=POEMS.some(x=>x!==p&&x.y[0]===p.y[0]);
       return {id,kind:'recall',w:2.2,head:`百人一首　通しで唱える`,body:fuda(tate(p,two?[0,1]:[0])),ask:'最後まで唱えてから、答えを見る',yes:'言えた',no:'つかえた',label:p.k[0]+'…（通し）',ansText:poemLine(p),exp:fuda(tate(p,FULL,false,true))+`<p class="yaku">${p.t}</p>`}}
     const nt=p.notes[+m[3]],base={id,w:1.8,head:`百人一首　${p.n}番のことば`,body:fuda(tate(p,FULL,true)),label:`${p.n}番「${nt.e}」`,ansText:nt.m,exp:`<p><b>${nt.e}</b>　${nt.m}</p><p>${p.t}</p>`};
@@ -771,9 +1025,12 @@ function makeQ(id){
       return Object.assign(base,{kind:'choice',ask:`「${nt.e}」の意味は？`},options(nt.m,pool))}
     return Object.assign(base,{kind:'recall',ask:nt.ty==='r'?`「${nt.e}」の修辞を説明してから、答えを見る`:`「${nt.e}」の文法と訳を説明してから、答えを見る`,yes:'説明できた',no:'あやしい'})}
   const i=parseInt(id.slice(1));
-  if(id[0]==='k'){const k=KOGO[i],same=KOGO.filter(x=>x.pos===k.pos).map(x=>x.m),p=k.p&&POEMS[k.p-1];
-    return Object.assign({id,kind:'choice',w:1,head:`古語　${POS[k.pos]}`,word:k.w,ask:'意味は？',label:k.w,ansText:k.m,
-      exp:`<p><b>${k.w}</b>　${k.m}</p>`+(p?`<p class="note">百人一首 ${p.n}番に出る</p><p class="w">${poemLine(p)}</p>`:'')},options(k.m,same.length>6?same:KOGO.map(x=>x.m)))}
+  if(id[0]==='k'||id[0]==='K'){const k=KOGO[i],p=k.p&&POEMS[k.p-1],terms=s=>s.split(/[、。／（）]/).filter(Boolean);
+    const tk=terms(k.m),close=x=>terms(x.m).some(a=>tk.some(b=>a===b||a.slice(0,3)===b.slice(0,3)));
+    let cand=KOGO.filter(x=>x!==k&&x.pos===k.pos&&!close(x));if(cand.length<6)cand=KOGO.filter(x=>x!==k&&!close(x));
+    const ex=`<p><b>${k.w}</b>　${k.m}</p>`+(p?`<p class="note">百人一首 ${p.n}番に出る</p><p class="w">${poemLine(p)}</p>`:'');
+    if(id[0]==='K')return Object.assign({id,kind:'choice',w:1.2,head:`古語　${POS[k.pos]}　意味から`,sub:k.m,ask:'この意味の古語は？',mincho:true,label:k.m+'（語を答える）',ansText:k.w,exp:ex},options(k.w,cand.map(x=>x.w)));
+    return Object.assign({id,kind:'choice',w:1,head:`古語　${POS[k.pos]}`,word:k.w,ask:'意味は？',label:k.w,ansText:k.m,exp:ex},options(k.m,cand.map(x=>x.m)))}
   if(id[0]==='j'){const j=JODO[i],isS=id.endsWith('s');
     return Object.assign({id,kind:'choice',w:1,head:'助動詞',word:j.w,ask:isS?'何形に付く？（接続）':'意味は？',label:j.w+(isS?'の接続':'の意味'),ansText:isS?j.s:j.m,
       exp:`<p><b>${j.w}</b>　${j.s}に付く</p><p>${j.m}</p>${j.tip?`<p class="note">${j.tip}</p>`:''}`},options(isS?j.s:j.m,JODO.map(x=>isS?x.s:x.m)))}
@@ -781,6 +1038,9 @@ function makeQ(id){
     return {id,kind:'choice',w:1.4,head:`識別　百人一首 ${s.p}番`,sub:esc(s.ku.slice(0,at))+`<span class="target">${s.tg}</span>`+esc(s.ku.slice(at+s.tg.length)),ask:`「${s.tg}」は何？`,choices:all,ans:all.indexOf(s.ans),label:`${s.ku}の「${s.tg}」`,ansText:s.ans,exp:`<p>${s.exp}</p><p class="w">${poemLine(POEMS[s.p-1])}</p>`}}
   if(id[0]==='e'){const e=KEIGO[i],f=x=>`${x.kind}語　${x.m}`;
     return Object.assign({id,kind:'choice',w:1.2,head:'敬語',word:e.w,ask:'種類と意味は？',label:e.w,ansText:f(e),exp:`<p><b>${e.w}</b>　${f(e)}</p>`},options(f(e),KEIGO.map(f)))}
+  if(id[0]==='c'&&id.endsWith('y')){const c=KUHO[i];
+    return Object.assign({id,kind:'choice',w:1.8,head:`漢文　${c.cat}　例文`,sub:`<span class="han">${c.ex}</span>`,ask:'この文の意味は？',label:c.ex,ansText:c.yaku,
+      exp:`<p class="w">${c.ex}</p><p>${c.kaki}</p><p>${c.yaku}</p><p class="note">${c.f}　${c.r}　${c.m}</p>${zh(c.zh)}`},options(c.yaku,KUHO.map(x=>x.yaku)))}
   if(id[0]==='c'){const c=KUHO[i],isR=id.endsWith('r');
     return Object.assign({id,kind:'choice',w:1.4,head:`漢文　${c.cat}`,word:c.f,sub:c.ex,ask:isR?'読みは？':'意味は？',label:c.f+(isR?'の読み':'の意味'),ansText:isR?c.r:c.m,
       exp:`<p><b>${c.f}</b>　${c.r}　${c.m}</p><p class="w">${c.ex}</p><p>${c.kaki}</p><p class="note">${c.yaku}</p>${zh(c.zh)}`},options(isR?c.r:c.m,KUHO.map(x=>isR?x.r:x.m)))}
@@ -789,31 +1049,25 @@ function makeQ(id){
 }
 function noteList(p){const T={g:'文法',w:'語',r:'修辞'};return p.notes.length?`<dl class="notes">${p.notes.map(n=>`<dt>${n.e}<span class="tag">${T[n.ty]}</span></dt><dd>${n.m}</dd>`).join('')}</dl>`:''}
 
-/* ---------- 音 ---------- */
-let AC=null;const SCALE=[233.08,261.63,293.66,311.13,349.23,392,440,466.16];
-function tone(f,dur=.22,vol=.12,type='triangle'){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur)}catch(e){}}
-
 /* ---------- 画面の切り替え ---------- */
 const view=document.getElementById('view'),dlg=document.getElementById('dlg');
-let stack=[{name:'home'}],Q=null,hakuTimer=null;
+let stack=[{name:'home'}],Q=null;
 const cur=()=>stack[stack.length-1];
-function go(name,arg){stopHaku();stack.push({name,arg});render(true)}
-function back(){stopHaku();if(stack.length>1)stack.pop();render(true)}
-function tab(name){stopHaku();Q=null;stack=[{name}];render(true)}
+function go(name,arg){stack.push({name,arg});render(true)}
+function back(){if(stack.length>1)stack.pop();render(true)}
+function tab(name){Q=null;stack=[{name}];render(true)}
 const TABS=[['home','稽古'],['hyaku','百人一首'],['kogo','古語'],['kanbun','漢文']];
 function chrome(){
   const root=stack[0].name;
   document.getElementById('tabs').innerHTML=TABS.map(([k,t])=>`<button data-act="tab" data-k="${k}"${k===root?' aria-current="page"':''}>${t}</button>`).join('');
-  document.getElementById('tempoBtn').innerHTML=`テンポ <b>${TEMPI[S.tempo].n}</b>`;
-  const sb=document.getElementById('soundBtn');sb.textContent=S.sound?'音 あり':'音 なし';sb.setAttribute('aria-pressed',S.sound);
+  document.getElementById('tempoBtn').innerHTML=`時間 <b>${TEMPI[S.tempo].n}</b>`;
+  document.getElementById('soundBtn').innerHTML=`音 <b>${S.bgm&&S.se?'あり':S.bgm?'BGMのみ':S.se?'効果音のみ':'なし'}</b>`;
 }
-function render(focus){chrome();const v=cur();view.innerHTML=VIEWS[v.name](v.arg);if(focus){window.scrollTo(0,0);view.focus({preventScroll:true})}if(v.name==='quiz')startTimer()}
+function render(focus){chrome();const v=cur();view.innerHTML=VIEWS[v.name](v.arg);if(focus){window.scrollTo(0,0);view.focus({preventScroll:true})}if(v.name==='quiz')startTimer();clearInterval(lqTimer);if(v.name==='long'&&!LQ.done){const el=document.getElementById('ltime'),tick=()=>{if(el.isConnected)el.textContent='経過 '+mmss((performance.now()-LQ.t0)/1000)};tick();lqTimer=setInterval(tick,1000)}}
 const backBtn=t=>`<button class="back" data-act="back">${t||'戻る'}</button>`;
 
 const VIEWS={
 home(){
-  const {due,fresh}=todayPlan(),n=due.length+fresh.length;
   const firstNew=POEMS.find(p=>!S.items['h'+p.n+'a']),p=firstNew||POEMS[TODAY%100];
   const slow=ALL.filter(id=>S.items[id]&&S.items[id].s).length,st=streak();
   const seen=Object.keys(S.items).length;
@@ -821,13 +1075,15 @@ home(){
   const hyDone=POEMS.filter(x=>mastered('h'+x.n+'c')).length;
   return `<div class="home">
   <div>
-    <p class="lead">${seen?'今日の稽古':'一日十分、百首と古典を身につける'}</p>
-    <p>${n?`復習 ${due.length} 問と、新しい問題 ${fresh.length} 問。`:'今日の分は済んでいます。科目ごとの稽古で先へ進めます。'}${st>1?`　${st}日つづいています。`:''}</p>
-    <div class="stack" style="margin-top:16px">
-      <button class="btn pri big" data-act="today"${n?'':' disabled'}>今日の稽古を始める</button>
-      ${slow?`<button class="btn" data-act="slow">テンポに乗れなかった ${slow} 問をさらう</button>`:''}
-    </div>
-    <p class="note" style="margin-top:14px">いまのテンポは ${TEMPI[S.tempo].n}（${TEMPI[S.tempo].d}）。正解でも制限を過ぎた問題は「身についた」に数えず、翌日もう一度出ます。百人一首は速さより確かさなので、ふだんは Adagio のままで構いません。</p>
+    <p class="lead">今日の稽古</p>
+    <p>科目を一つ選んで始めます。${st>1?`${st}日つづいています。`:''}</p>
+    <p class="note" id="lenl" style="margin-top:12px">一回の問題数</p>
+    <div class="row" role="radiogroup" aria-labelledby="lenl">${[10,20,30].map(v=>`<button class="opt seg" role="radio" aria-checked="${(S.len||20)===v}" data-act="len" data-v="${v}"><b>${v}問</b></button>`).join('')}</div>
+    <ul class="list" style="margin-top:10px">${Object.keys(SUBJ).map(s=>{const pl=subjectPlan(s);return `<li><button class="item" data-act="subject" data-s="${s}"><span class="t"><b>${SUBJ[s].t}</b><small>復習 ${pl.due}、新しい問題 ${pl.fresh}${pl.ahead?`、先取りの復習 ${pl.ahead}`:''}</small></span><span class="go">始める</span></button></li>`}).join('')}
+      <li><button class="item" data-act="longlist" data-s="kobun"><span class="t"><b>古文の長文</b><small>${LONG.filter(x=>x.sub==='kobun').length}編。時間を計って読む</small></span><span class="go">選ぶ</span></button></li>
+      <li><button class="item" data-act="longlist" data-s="kanbun"><span class="t"><b>漢文の長文</b><small>${LONG.filter(x=>x.sub==='kanbun').length}編。時間を計って読む</small></span><span class="go">選ぶ</span></button></li></ul>
+    ${slow?`<div class="stack" style="margin-top:14px"><button class="btn" data-act="slow">時間内に答えられなかった ${slow} 問をさらう</button></div>`:''}
+    <p class="note" style="margin-top:14px">制限時間はいま「${TEMPI[S.tempo].n}」。時間を決めると、正解でも制限を過ぎた問題は「身についた」に数えず、翌日もう一度出ます。百人一首は速さより確かさなので、ふだんは「計らない」のままで構いません。</p>
     ${saveOK?'':'<p class="warn" role="alert">このブラウザでは記録を保存できません。閉じると進み具合が消えます。</p>'}
   </div>
   <div class="fudawrap">${fuda(tate(p,FULL,false,true))}<p class="cap">${firstNew?'次に覚える歌':'今日の一首'}　${p.n}番　<button class="back" data-act="poem" data-n="${p.n}">くわしく見る</button></p></div>
@@ -835,7 +1091,7 @@ home(){
   <h2 class="sec">身についた数</h2>
   <ul class="list">
     <li><div class="item"><span class="t"><b>百人一首　通しで言える歌</b><span class="meter"><i style="width:${hyDone}%"></i></span></span><span class="n">${hyDone} / 100 首</span></div></li>
-    ${area('古語',ORDER.kogo.flatMap(d=>DECKS[d].ids),'語')}
+    ${area('古語',ORDER.kogo.flatMap(d=>DECKS[d].ids),'問')}
     ${area('助動詞・識別・敬語',ORDER.bunpo.flatMap(d=>DECKS[d].ids),'問')}
     ${area('漢文',ORDER.kanbun.flatMap(d=>DECKS[d].ids),'問')}
   </ul>
@@ -853,13 +1109,15 @@ kogo(){
   const li=id=>{const d=DECKS[id],s=stat(d.ids);return `<li><button class="item" data-act="deck" data-id="${id}"><span class="t"><b>${d.title}</b><small>${d.sub}</small></span><span class="n">${s.done} / ${s.total}</span></button></li>`};
   return `<p class="lead">古語と文法</p><p class="note">百人一首に出る語には歌の番号が付いています。歌を覚えていれば、語の意味は歌から引き出せます。</p>
   <h2 class="sec">単語</h2><ul class="list">${ORDER.kogo.map(li).join('')}</ul>
-  <h2 class="sec">文法</h2><ul class="list">${ORDER.bunpo.map(li).join('')}</ul>`;
+  <h2 class="sec">文法</h2><ul class="list">${ORDER.bunpo.map(li).join('')}</ul>
+  <h2 class="sec">長文</h2>${longRows('kobun')}`;
 },
 kanbun(){
   const li=id=>{const d=DECKS[id],s=stat(d.ids);return `<li><button class="item" data-act="deck" data-id="${id}"><span class="t"><b>${d.title}</b><small>${d.sub}</small></span><span class="n">${s.done} / ${s.total}</span></button></li>`};
   return `<p class="lead">漢文</p><p class="note">漢文は昔の中国語です。返り点は「動詞のあとに目的語」という中国語の語順を日本語の順に直す記号なので、中国語の語順に慣れていると白文のまま意味が取れる箇所が増えます。今の中国語と意味が同じ語、ずれている語には青字で添え書きがあります。</p>
   <h2 class="sec">句法</h2><ul class="list">${ORDER.kanbun.filter(x=>x.startsWith('ku')).map(li).join('')}</ul>
   <h2 class="sec">重要語</h2><ul class="list">${ORDER.kanbun.filter(x=>x.startsWith('kango')).map(li).join('')}</ul>
+  <h2 class="sec">長文</h2>${longRows('kanbun')}
   <h2 class="sec">読む</h2><ul class="list"><li><button class="item" data-act="meibun"><span class="t"><b>漢詩と名文</b><small>春暁、論語、矛盾 ほか ${MEIBUN.length}編。漢詩にはピンイン付き</small></span><span class="go">読む</span></button></li></ul>`;
 },
 deck(id){
@@ -875,11 +1133,23 @@ poem(n){
   const p=POEMS[n-1];
   return `${backBtn()}<div class="pmeta"><span class="pno">${p.n}番　${p.a}</span><span class="note">決まり字　${p.kimari}</span></div>
   ${fuda(tate(p,FULL))}
-  <div class="haku" id="haku" aria-label="読み">${p.y.map(ph=>{const mo=ph.match(/.[ゃゅょ]?/g);return `<div class="bar">${Array.from({length:8},(_,i)=>`<span class="${mo[i]?'':'rest'}">${mo[i]||'・'}</span>`).join('')}</div>`}).join('')}</div>
-  <div class="row"><button class="btn quiet" data-act="haku" id="hakuBtn">拍に合わせて唱える</button></div>
-  <p class="note" style="margin-top:6px">一句を8拍の一小節と数えると、五音や七音の句は残りが休符になります。休符まで数えて唱えると句の切れ目が体に入ります。</p>
+  <p class="yomi">${p.y.join("　")}</p>
   <p class="yaku">${p.t}</p>${noteList(p)}
   <div class="row" style="margin-top:24px">${n>1?`<button class="btn quiet" data-act="poem-jump" data-n="${n-1}">前の歌</button>`:''}${n<100?`<button class="btn quiet" data-act="poem-jump" data-n="${n+1}">次の歌</button>`:''}</div>`;
+},
+longlist(sub){return `${backBtn()}<p class="lead">${sub==='kobun'?'古文':'漢文'}の長文</p><p class="note">本文を読んで設問に答え、最後にまとめて答え合わせをします。制限時間を決めていると目標時間が出ます。</p>${longRows(sub)}`},
+long(id){
+  const L=LQ.L,kan=L.sub==='kanbun',ts=longTarget(L),done=LQ.done;
+  const ok=done?L.qs.filter((q,i)=>LQ.sel[i]===0).length:0;
+  return `${backBtn()}<p class="lead">${L.t}</p><p class="note">${L.src}${ts?`　目標 ${mmss(ts)}`:''}${done?'':'　<span id="ltime"></span>'}</p>
+  ${done?`<p class="score">${ok}<small>/ ${L.qs.length} 問 正解</small></p><p>かかった時間 ${mmss(LQ.ms/1000)}${ts?(LQ.ms/1000<=ts?'。目標時間内です。':`。目標を ${mmss(LQ.ms/1000-ts)} 超えました。`):''}${LQ.kaki&&kan?'　書き下し文を見て解きました。':''}</p>`:''}
+  <div class="honbun${kan?' han':''}">${L.text.map(p=>`<p>${p}</p>`).join('')}</div>
+  ${kan&&!done?(LQ.kaki?`<p class="kaki">${L.kaki}</p>`:`<div class="row"><button class="btn quiet" data-act="lkaki">書き下し文を見る</button></div>`):''}
+  ${L.qs.map((q,qi)=>`<fieldset class="lq"><legend>問${qi+1}　${q.q}</legend><div class="choices">${LQ.ord[qi].map(ci=>{let cls='',tag='';if(done){if(ci===0){cls=' ok';tag='　〔正解〕'}else if(ci===LQ.sel[qi]){cls=' ng';tag='　〔選んだ答え〕'}}
+    return `<button class="choice${cls}" data-act="lsel" data-q="${qi}" data-c="${ci}" aria-pressed="${LQ.sel[qi]===ci}"${done?' disabled':''}><span>${q.c[ci]}${tag}</span></button>`}).join('')}</div>${done?`<div class="exp" style="margin-top:10px"><p>${LQ.sel[qi]<0?'未回答。':''}${q.e}</p></div>`:''}</fieldset>`).join('')}
+  ${done?`${kan?`<h2 class="sec">書き下し文</h2><p class="kaki">${L.kaki}</p>`:''}<h2 class="sec">現代語訳</h2><p>${L.yaku}</p>
+    <div class="row" style="margin-top:24px"><button class="btn" data-act="long" data-id="${L.id}">もう一度解く</button><button class="btn pri" data-act="back">戻る</button></div>`
+   :`<div class="qfoot"><button class="btn pri big" data-act="lsubmit">答え合わせをする</button></div>`}`;
 },
 meibun(){
   return `${backBtn()}<p class="lead">漢詩と名文</p>${MEIBUN.map(m=>`<section class="piece"><h3>${m.t}<small>${m.src}</small></h3>
@@ -901,7 +1171,7 @@ quiz(){
   }else if(!Q.revealed){h+=`<div class="qfoot"><button class="btn pri big" data-act="reveal">答えを見る</button></div>`}
   else if(!Q.answered){h+=`<div class="exp" style="margin-top:16px">${q.exp}</div><div class="qfoot row"><button class="btn pri" style="flex:1" data-act="self" data-ok="1">${q.yes}</button><button class="btn" style="flex:1" data-act="self" data-ok="0">${q.no}</button></div>`}
   if(Q.answered){const r=Q.last;
-    h+=`<p class="verdict ${r.ok?(r.late?'late':'ok'):'ng'}" role="status">${r.ok?(r.late?`正解。ただしテンポ超過（${(r.ms/1000).toFixed(1)}秒）`:'正解'):(q.kind==='recall'?'もう一度出します':'不正解')}</p>`;
+    h+=`<p class="verdict ${r.ok?(r.late?'late':'ok'):'ng'}" role="status">${r.ok?(r.late?`正解。ただし時間超過（${(r.ms/1000).toFixed(1)}秒）`:'正解'):(q.kind==='recall'?'もう一度出します':'不正解')}</p>`;
     if(q.kind==='choice')h+=`<div class="exp">${q.exp}</div>`;
     h+=`<div class="qfoot"><button class="btn pri big" data-act="next" id="nextBtn">${Q.i+1<Q.list.length?'次へ':'結果を見る'}</button></div>`}
   return h+'</div>';
@@ -910,7 +1180,7 @@ result(){
   const R=Q.results,ok=R.filter(r=>r.ok).length,late=R.filter(r=>r.ok&&r.late).length,avg=R.length?R.reduce((a,r)=>a+r.ms,0)/R.length/1000:0;
   const bad=R.filter(r=>!r.ok||r.late);
   return `<p class="note">${Q.title}</p><p class="score">${ok}<small>/ ${R.length} 問 正解</small></p>
-  <p>${R.length?`1問あたり平均 ${avg.toFixed(1)} 秒。`:''}${late?`正解のうち ${late} 問はテンポ超過でした。`:''}${R.length&&!bad.length?'すべてテンポ内で正解です。':''}</p>
+  <p>${R.length?`1問あたり平均 ${avg.toFixed(1)} 秒。`:''}${late?`正解のうち ${late} 問は時間超過でした。`:''}${R.length&&!bad.length?'すべて時間内に正解です。':''}</p>
   ${bad.length?`<h2 class="sec">明日もう一度出る問題</h2><ul class="res">${bad.map(r=>`<li><span class="m ${r.ok?'late':'ng'}">${r.ok?'遅い':'誤り'}</span><span>${r.label}<small>${r.ansText}</small></span></li>`).join('')}</ul>`:''}
   <div class="row" style="margin-top:24px">${Q.again?`<button class="btn pri" data-act="again">つづけて稽古する</button>`:''}<button class="btn" data-act="finish">終わる</button></div>`;
 }};
@@ -918,7 +1188,7 @@ result(){
 /* ---------- 一覧表 ---------- */
 const mk=id=>mastered(id)?'<span class="tag">済</span>':'';
 function kogoTable(a,b){return `<table class="tbl"><tbody>${KOGO.slice(a,b).map((k,i)=>`<tr><th>${k.w}</th><td>${k.m}<small>${POS[k.pos]}${k.p?`　百人一首 ${k.p}番`:''}</small></td><td>${mk('k'+(a+i))}</td></tr>`).join('')}</tbody></table>`}
-function jodoTable(){return `<p class="note" style="margin-bottom:8px">接続ごとに並べてあります。「もしもしかめよ」の節に乗せて「る・らる・す・さす・しむ・ず・じ・む・まし・まほし」と歌うと、未然形に付く仲間が一息で出てきます。連用形は「き・けり・つ・ぬ・たり・けむ・たし」。</p>
+function jodoTable(){return `<p class="note" style="margin-bottom:8px">接続ごとに並べてあります。未然形に付くのは「る・らる・す・さす・しむ・ず・じ・む・まし・まほし」、連用形に付くのは「き・けり・つ・ぬ・たり・けむ・たし」。声に出して一息で言えるようにします。</p>
 <table class="tbl"><tbody>${JODO.map(j=>`<tr><th>${j.w}</th><td>${j.m}<small>${j.s}に付く${j.tip?'。'+j.tip:''}</small></td></tr>`).join('')}</tbody></table>`}
 function shikiTable(){return `<table class="tbl"><tbody>${SHIKI.map(s=>`<tr><th>${s.tg}</th><td>${s.ku}<small>${s.ans}。${s.exp}（${s.p}番）</small></td></tr>`).join('')}</tbody></table>`}
 function keigoTable(){return `<table class="tbl"><tbody>${KEIGO.map(e=>`<tr><th>${e.w}</th><td>${e.m}<small>${e.kind}語</small></td></tr>`).join('')}</tbody></table>`}
@@ -926,8 +1196,15 @@ function kuhoTable(idx){return `<table class="tbl"><tbody>${idx.map(i=>{const c=
 function kangoTable(a,b){return `<table class="tbl"><tbody>${KANGO.slice(a,b).map(w=>`<tr><th>${w.w}</th><td>${w.r}　${w.m}${w.zh?`<small class="zh">${w.zh}</small>`:''}</td></tr>`).join('')}</tbody></table>`}
 
 /* ---------- 稽古の進行 ---------- */
-let raf=0;
-function begin(list,title,again){if(!list.length)return;Q={list,i:0,results:[],title,again,retried:new Set(),combo:0};load();stack.push({name:'quiz'});render(true)}
+let raf=0,LQ=null,lqTimer=0;
+const longTarget=L=>L.sec*({adagio:0,andante:1.5,allegro:1,presto:.75}[S.tempo]);
+function longRows(sub){S.long=S.long||{};return `<ul class="list">${LONG.filter(x=>x.sub===sub).map(L=>{const r=S.long[L.id];return `<li><button class="item" data-act="long" data-id="${L.id}"><span class="t"><b>${L.t}</b><small>${L.src}　設問 ${L.qs.length}</small></span><span class="n">${r?`前回 ${r.c}/${r.n}　${mmss(r.ms/1000)}`:''}</span></button></li>`}).join('')}</ul>`}
+function bgmMode(){const v=cur();
+  if(v.name==='long')return LQ.L.sub==='kanbun'?'kan':'wa';
+  if(v.name==='longlist')return v.arg==='kanbun'?'kan':'wa';
+  if((v.name==='quiz'||v.name==='result')&&Q&&Q.sub)return Q.sub==='kanbun'?'kan':'wa';
+  return stack[0].name==='kanbun'?'kan':'wa'}
+function begin(list,title,again,sub){if(!list.length)return;Q={list,i:0,results:[],title,again,sub,retried:new Set()};load();stack.push({name:'quiz'});render(true)}
 function load(){Q.cur=makeQ(Q.list[Q.i]);Q.answered=false;Q.revealed=false;Q.chosen=-1;Q.t0=performance.now()}
 function limitMs(){const T=TEMPI[S.tempo];return Q.cur.kind==='learn'?0:T.sec*1000*(Q.cur.w||1)}
 function startTimer(){cancelAnimationFrame(raf);const el=document.getElementById('time');if(!el)return;const lim=limitMs();if(!lim||Q.answered||Q.revealed){el.style.visibility=lim?'visible':'hidden';return}
@@ -936,44 +1213,50 @@ function settle(ok){
   const q=Q.cur,ms=Q.tAns-Q.t0,lim=limitMs(),late=ok&&lim>0&&ms>lim,retry=Q.retried.has(q.id);
   Q.answered=true;Q.last={ok,late,ms};
   if(!retry){grade(q.id,ok,late);Q.results.push({ok,late,ms,label:q.label,ansText:q.ansText});if(!ok){Q.retried.add(q.id);Q.list.push(q.id)}}
-  if(ok){tone(SCALE[Q.combo%8]);if(Q.combo%8===7)setTimeout(()=>tone(SCALE[7]*1.5,.5),160);Q.combo++}else{Q.combo=0;tone(116.54,.3,.1,'sine')}
+  se(ok);
   render(false);const nb=document.getElementById('nextBtn');if(nb)nb.focus({preventScroll:true});
 }
-function stopHaku(){if(hakuTimer){clearInterval(hakuTimer);hakuTimer=null}}
 
 const ACT={
   tab:d=>tab(d.k),back,
   deck:d=>go('deck',d.id),
   poem:d=>go('poem',+d.n),
-  'poem-jump':d=>{stopHaku();cur().arg=+d.n;render(true)},
+  'poem-jump':d=>{cur().arg=+d.n;render(true)},
   meibun:()=>go('meibun'),
-  start:d=>{const k=DECKS[d.id];begin(pick(k.ids,12,k.tab==='hyaku'?10:8),k.title,()=>pick(k.ids,12,k.tab==='hyaku'?10:8))},
-  today:()=>{const {due,fresh}=todayPlan();begin(withLearn(shuffle(due).concat(fresh)),'今日の稽古',null)},
-  slow:()=>{const ids=shuffle(ALL.filter(id=>S.items[id]&&S.items[id].s)).slice(0,15);if(!TEMPI[S.tempo].sec){S.tempo='andante';save()}begin(ids,'テンポに乗れなかった問題',null)},
+  start:d=>{const k=DECKS[d.id],n=S.len||20,f=()=>pick(k.ids,n,k.tab==='hyaku'?Math.min(10,n):n);begin(f(),k.title,f,k.tab==='kanbun'?'kanbun':'wa')},
+  subject:d=>{begin(subjectPlan(d.s).list,SUBJ[d.s].t,()=>subjectPlan(d.s).list,d.s)},
+  len:d=>{S.len=+d.v;save();render(false);const b=view.querySelector(`[data-act=len][data-v="${d.v}"]`);if(b)b.focus()},
+  longlist:d=>go('longlist',d.s),
+  long:d=>{const L=LONG.find(x=>x.id===d.id);LQ={L,ord:L.qs.map(()=>shuffle([0,1,2,3])),sel:L.qs.map(()=>-1),t0:performance.now(),done:false,kaki:false,ms:0};if(cur().name==='long')render(true);else go('long',d.id)},
+  lkaki:()=>{LQ.kaki=true;render(false)},
+  lsel:d=>{if(LQ.done)return;LQ.sel[+d.q]=+d.c;view.querySelectorAll(`[data-act=lsel][data-q="${d.q}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===d.c))},
+  lsubmit:()=>{LQ.done=true;LQ.ms=performance.now()-LQ.t0;S.long=S.long||{};S.long[LQ.L.id]={c:LQ.L.qs.filter((q,i)=>LQ.sel[i]===0).length,n:LQ.L.qs.length,ms:Math.round(LQ.ms),d:TODAY};if(S.days[S.days.length-1]!==TODAY)S.days.push(TODAY);save();render(true);chime()},
+  slow:()=>{const ids=shuffle(ALL.filter(id=>S.items[id]&&S.items[id].s)).slice(0,15);if(!TEMPI[S.tempo].sec){S.tempo='andante';save()}begin(ids,'時間内に答えられなかった問題',null,'wa')},
   choose:d=>{if(Q.answered)return;Q.tAns=performance.now();Q.chosen=+d.i;settle(Q.chosen===Q.cur.ans)},
   reveal:()=>{Q.tAns=performance.now();Q.revealed=true;render(false)},
   self:d=>settle(d.ok==='1'),
-  next:()=>{Q.i++;if(Q.i>=Q.list.length){stack.pop();stack.push({name:'result'});render(true)}else{load();render(true)}},
+  next:()=>{Q.i++;if(Q.i>=Q.list.length){stack.pop();stack.push({name:'result'});render(true);chime()}else{load();render(true)}},
   quit:()=>{if(Q.results.length){stack.pop();stack.push({name:'result'});render(true)}else{Q=null;back()}},
   again:()=>{const f=Q.again,t=Q.title;stack.pop();const l=f();if(l.length)begin(l,t,f);else render(true)},
   finish:()=>{Q=null;back()},
-  sound:()=>{S.sound=!S.sound;save();chrome();if(S.sound)tone(SCALE[0])},
-  'tempo-open':()=>openDlg(`<h2 id="dt">テンポを選ぶ</h2><p class="note">1問にかけてよい時間の目安です。歌や文法の問題は読む量に合わせて長めに計ります。</p>
+  'sound-open':d=>openDlg(`<h2 id="dt">音</h2><p class="note">BGMは和風、漢文の稽古中は中国風に替わります。</p>
+    <button class="opt" role="switch" aria-checked="${S.bgm}" data-act="tg" data-k="bgm"><b>BGM</b><small>${S.bgm?'あり':'なし'}</small></button>
+    <button class="opt" role="switch" aria-checked="${S.se}" data-act="tg" data-k="se"><b>効果音</b><small>${S.se?'あり':'なし'}</small></button>
+    <p class="note" style="margin-top:14px" id="vl">BGMの大きさ</p><div class="row" role="radiogroup" aria-labelledby="vl">${[[.5,'小'],[1,'中'],[1.7,'大']].map(([v,l])=>`<button class="opt" style="flex:1;margin-top:4px;justify-content:center" role="radio" aria-checked="${(S.vol||1)===v}" data-act="vol" data-v="${v}"><b>${l}</b></button>`).join('')}</div>
+    <div class="row" style="margin-top:16px"><button class="btn pri" data-act="dlg-close">閉じる</button></div>`,d&&d.f),
+  tg:d=>{S[d.k]=!S[d.k];save();chrome();ACT['sound-open']({f:`[data-k=${d.k}]`})},
+  vol:d=>{S.vol=+d.v;save();if(bgm.bus)bgm.bus.gain.setTargetAtTime(bgmVol(),AC.currentTime,.2);ACT['sound-open']({f:`[data-v="${d.v}"]`})},
+  'tempo-open':()=>openDlg(`<h2 id="dt">制限時間を選ぶ</h2><p class="note">1問にかけてよい時間の目安です。歌や文法の問題は読む量に合わせて長めに計ります。</p>
     <div role="radiogroup" aria-labelledby="dt">${Object.entries(TEMPI).map(([k,t])=>`<button class="opt" role="radio" aria-checked="${k===S.tempo}" data-act="tempo" data-k="${k}"><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>`),
   tempo:d=>{S.tempo=d.k;save();closeDlg();render(false)},
   reset:()=>openDlg(`<h2>記録を消しますか</h2><p>これまでの進み具合がすべて消え、元に戻せません。</p><div class="row" style="margin-top:16px"><button class="btn" data-act="reset-yes">消す</button><button class="btn pri" data-act="dlg-close">やめる</button></div>`),
-  'reset-yes':()=>{S.items={};S.days=[];save();closeDlg();tab('home')},
-  'dlg-close':()=>closeDlg(),
-  haku:()=>{if(hakuTimer){stopHaku();render(false);return}
-    const cells=[...document.querySelectorAll('#haku .bar span')];let i=0;document.getElementById('hakuBtn').textContent='止める';
-    const step=()=>{cells.forEach(c=>c.classList.remove('on'));if(i>=cells.length){stopHaku();document.getElementById('hakuBtn').textContent='拍に合わせて唱える';return}
-      cells[i].classList.add('on');if(i%8===0)tone(880,.05,.1,'square');else if(i%2===0)tone(660,.04,.06,'square');i++};
-    step();hakuTimer=setInterval(step,330)}
+  'reset-yes':()=>{S.items={};S.days=[];S.long={};save();closeDlg();tab('home')},
+  'dlg-close':()=>closeDlg()
 };
 let lastFocus=null;
-function openDlg(html){lastFocus=document.activeElement;dlg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;dlg.hidden=false;const f=dlg.querySelector('[aria-checked=true]')||dlg.querySelector('button');if(f)f.focus()}
+function openDlg(html,sel){if(dlg.hidden)lastFocus=document.activeElement;dlg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;dlg.hidden=false;const f=(sel&&dlg.querySelector(sel))||dlg.querySelector('[aria-checked=true]')||dlg.querySelector('button');if(f)f.focus()}
 function closeDlg(){dlg.hidden=true;dlg.innerHTML='';if(lastFocus&&lastFocus.isConnected)lastFocus.focus()}
-document.addEventListener('click',e=>{if(e.target===dlg){closeDlg();return}const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f)f(el.dataset)});
+document.addEventListener('click',e=>{if(e.target===dlg){closeDlg();return}const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f)f(el.dataset);setBgm(bgmMode())});
 document.addEventListener('keydown',e=>{
   if(!dlg.hidden){if(e.key==='Escape')closeDlg();else if(e.key==='Tab'){const b=[...dlg.querySelectorAll('button')];if(e.shiftKey&&document.activeElement===b[0]){e.preventDefault();b[b.length-1].focus()}else if(!e.shiftKey&&document.activeElement===b[b.length-1]){e.preventDefault();b[0].focus()}}return}
   if(cur().name!=='quiz'||e.metaKey||e.ctrlKey||e.altKey)return;const q=Q.cur;
