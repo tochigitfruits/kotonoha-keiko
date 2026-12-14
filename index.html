@@ -1244,6 +1244,170 @@ const RAW_NOTES2=`2|天の香具山~体言止め。余情を残す~r~体言止�
 97|焼く・藻塩・こがれ~縁語~r~縁語
 100|昔なりけり~昔であることよ（けり＝詠嘆）~g`;
 
+// 掛詞。番号~本文の語~意味A~意味B~ひとこと
+const RAW_KAKE=`1~かりほ~仮庵（かりいほ。仮小屋）~刈り穂（刈り取った稲穂）~
+8~うぢ~宇治（地名）~憂し（つらい）~
+9~ふる~経る（時が過ぎる）~降る（雨が）~
+9~ながめ~眺め（物思いにふけること）~長雨~
+10~逢坂~逢坂（関の名）~逢ふ~
+14~そめ~初め（〜しはじめる）~染め~
+16~いなば~因幡（国名）~往なば（行ってしまったら）~
+16~まつ~松~待つ~
+19~世~世（男女の仲、人生）~節（よ。蘆の節と節の間）~
+20~みをつくし~澪標（水路の標識）~身を尽くし（身を滅ぼしても）~
+22~嵐~嵐~荒らし~「山」と「風」を合わせると「嵐」の字になる
+24~たび~度（今度）~旅~
+25~逢坂山~逢坂山（地名）~逢ふ~
+25~さねかづら~さねかづら（つる草）~さ寝（共寝）~
+25~くる~来る~繰る（つるをたぐる）~
+27~わきて~湧きて~分きて（分けて）~
+27~いづみ川・いつ見~泉川（いづみ川）~いつ見~上の句全体が「いつ見」を導く序詞
+28~かれ~離れ（人が来なくなる）~枯れ~
+51~いぶき~伊吹（山の名）~言ふ~「えやは言ふ」で、言えようか、いや言えない
+51~思ひ~思ひ~火（「ひ」に掛ける）~
+53~明くる~（夜が）明くる~（戸を）開くる~掛詞と見ない説もある
+58~そよ~そよ（笹がそよぐ音）~そうよ（相づちの言葉）~
+60~いく野~生野（地名）~行く~
+60~ふみ~踏み~文（手紙）~
+62~逢坂~逢坂の関~逢ふ~
+67~かひなく~甲斐なく（つまらなく）~腕（かひな）~
+72~高師~高師の浜（地名）~高し（評判が高い）~
+72~かけ~（波を）かける~（思いを）かける~
+88~かりね~刈り根~仮寝（旅先での一夜）~
+88~ひとよ~一節（ひとよ。蘆の節と節の間）~一夜~
+88~みをつくし~澪標（水路の標識）~身を尽くし~
+91~さむしろ~狭筵（さむしろ。むしろ）~寒し~
+95~墨染~墨染（僧の黒い衣）~住み初め（住みはじめる）~
+96~ふりゆく~降りゆく（花が）~古りゆく（年老いていく）~
+97~まつほ~松帆（地名）~待つ~
+97~こがれ~（藻塩が）焦がれ~（恋に）焦がれ~
+98~なら~楢（木）~ならの小川（地名）~
+100~しのぶ~忍ぶ草（草の名）~偲ぶ（なつかしむ）~`;
+
+// 縁語。番号~中心の語~縁語（・で区切る）~ひとこと
+const RAW_ENGO=`14~もぢずり~乱れ・そめ~布の模様に関係する語
+19~蘆~ふし・世~「世」は節（よ）を掛ける
+20~難波~みをつくし~澪標は難波の名物
+25~さねかづら~くる~つるを「繰る」
+51~さしも草~燃ゆる・思ひ（火）~もぐさを燃やすことに関係する語
+55~滝~音・絶え・流れ・聞こえ~
+57~月~めぐり・雲隠れ~
+60~橋~ふみ~橋を「踏み」
+67~手枕~かひな~腕（かひな）を掛ける
+72~波~かけ・ぬれ~
+77~滝川~われ・末・逢は~川の流れが分かれてまた合う
+80~黒髪~長から・乱れ~
+88~難波江の蘆~かりね（刈り根）・ひとよ（一節）・みをつくし（澪標）・わたる~
+89~玉の緒~絶え・ながらへ・弱り~「緒」はひも。命をひもに見立てる
+97~藻塩~焼く・こがれ~`;
+
+// 枕詞。番号~枕詞~かかる語
+const RAW_MAKURA=`2~白妙の~衣
+3~あしびきの~山
+4~白妙の~富士
+17~ちはやぶる~神
+33~ひさかたの~光
+76~ひさかたの~雲居`;
+
+// 序詞。番号~序詞~導く語句~導き方（同音／比喩／掛詞。説の分かれるものは空）
+const RAW_JO=`3~あしびきの山鳥の尾のしだり尾の~ながながし夜~比喩
+13~筑波嶺の峰より落つるみなの川~恋ぞつもりて淵となりぬる~
+14~陸奥のしのぶもぢずり~乱れ~比喩
+16~いなばの山の峰に生ふる~まつ~掛詞
+18~住の江の岸に寄る波~よる~同音
+19~難波潟短き蘆の~ふしの間~
+27~みかの原わきて流るるいづみ川~いつ見~同音
+39~浅茅生の小野の篠原~しのぶれど~同音
+46~由良の門を渡る舟人かぢを絶え~行方も知らぬ~比喩
+48~風をいたみ岩うつ波の~おのれのみくだけて~比喩
+49~みかきもり衛士のたく火の~夜は燃え昼は消えつつ~比喩
+51~えやはいぶきのさしも草~さしも~同音
+58~有馬山猪名の笹原風吹けば~そよ~
+77~瀬をはやみ岩にせかるる滝川の~われても末に逢はむ~比喩
+88~難波江の蘆のかりねの~ひとよ~掛詞
+92~潮干に見えぬ沖の石の~人こそ知らね乾く間もなし~比喩
+97~まつほの浦の夕なぎに焼くや藻塩の~こがれ~`;
+
+// 活用。番号~文脈（〔〕が問う語）~終止形~活用の種類~活用形~ひとこと
+const RAW_KATSU=`1~露に〔ぬれ〕つつ~濡る~ラ行下二段活用~連用形~「つつ」は連用形に付く
+2~春〔過ぎ〕て~過ぐ~ガ行上二段活用~連用形~
+2~夏〔来〕にけらし~来（く）~カ行変格活用~連用形~「き」と読む。完了「ぬ」は連用形に付く
+3~ひとりかも〔寝〕む~寝（ぬ）~ナ行下二段活用~未然形~「ね」と読む。「む」は未然形に付く
+4~うち〔出で〕て見れば~出づ~ダ行下二段活用~連用形~
+4~うち出でて〔見れ〕ば~見る~マ行上一段活用~已然形~已然形＋「ば」で「〜すると」
+5~声〔聞く〕時ぞ~聞く~カ行四段活用~連体形~体言「時」に続く
+6~〔渡せ〕る橋に~渡す~サ行四段活用~已然形~完了・存続の「り」は四段の已然形に付く
+7~〔出で〕し月かも~出づ~ダ行下二段活用~連用形~過去「き」の連体形「し」は連用形に付く
+9~〔移り〕にけりな~移る~ラ行四段活用~連用形~
+9~ながめ〔せ〕しまに~す~サ行変格活用~未然形~過去「き」の「し」「しか」は、サ変には未然形に付く
+10~行くも〔帰る〕も~帰る~ラ行四段活用~連体形~
+11~人には〔告げよ〕~告ぐ~ガ行下二段活用~命令形~
+12~〔吹きとぢよ〕~吹きとづ（閉づ）~ダ行上二段活用~命令形~
+12~しばし〔とどめ〕む~とどむ~マ行下二段活用~未然形~
+13~峰より〔落つる〕~落つ~タ行上二段活用~連体形~
+16~峰に〔生ふる〕~生ふ~ハ行上二段活用~連体形~
+16~今帰り〔来〕む~来（く）~カ行変格活用~未然形~「こ」と読む
+17~神代も〔聞か〕ず~聞く~カ行四段活用~未然形~
+19~〔逢は〕でこの世を~逢ふ~ハ行四段活用~未然形~打消の接続助詞「で」は未然形に付く
+20~〔わび〕ぬれば~わぶ~バ行上二段活用~連用形~
+21~今〔来〕むと~来（く）~カ行変格活用~未然形~「こ」と読む
+22~〔しをるれ〕ば~しをる~ラ行下二段活用~已然形~
+24~幣も〔とりあへ〕ず~とりあふ（敢ふ）~ハ行下二段活用~未然形~
+26~みゆき〔待た〕なむ~待つ~タ行四段活用~未然形~願望の「なむ」は未然形に付く
+29~〔折ら〕ばや折らむ~折る~ラ行四段活用~未然形~未然形＋「ば」で仮定
+31~〔降れ〕る白雪~降る~ラ行四段活用~已然形~
+32~〔流れ〕もあへぬ~流る~ラ行下二段活用~連用形~
+36~〔明け〕ぬるを~明く~カ行下二段活用~連用形~
+38~〔忘ら〕るる~忘る~ラ行四段活用~未然形~ここの「忘る」は四段。受身「る」は四段の未然形に付く
+39~篠原〔しのぶれ〕ど~忍ぶ~バ行上二段活用~已然形~
+40~人の〔問ふ〕まで~問ふ~ハ行四段活用~連体形~
+41~〔思ひそめ〕しか~思ひそむ~マ行下二段活用~連用形~
+42~波〔越さ〕じとは~越す~サ行四段活用~未然形~打消推量「じ」は未然形に付く
+44~身をも〔恨み〕ざらまし~恨む~マ行上二段活用~未然形~古文の「恨む」は上二段
+45~〔思ほえ〕で~思ほゆ~ヤ行下二段活用~未然形~
+46~かぢを〔絶え〕~絶ゆ~ヤ行下二段活用~連用形~
+47~人こそ〔見え〕ね~見ゆ~ヤ行下二段活用~未然形~「ね」は打消「ず」の已然形
+47~秋は〔来〕にけり~来（く）~カ行変格活用~連用形~「き」と読む
+48~〔くだけ〕てものを~くだく~カ行下二段活用~連用形~
+49~夜は〔燃え〕~燃ゆ~ヤ行下二段活用~連用形~
+51~〔燃ゆる〕思ひを~燃ゆ~ヤ行下二段活用~連体形~
+52~〔暮るる〕ものとは~暮る~ラ行下二段活用~連体形~
+53~ひとり〔寝る〕夜の~寝（ぬ）~ナ行下二段活用~連体形~「ぬる」と読む
+53~〔明くる〕間は~明く~カ行下二段活用~連体形~
+56~〔あら〕ざらむ~あり~ラ行変格活用~未然形~
+57~〔わか〕ぬ間に~分く~カ行四段活用~未然形~
+57~〔雲隠れ〕にし~雲隠る~ラ行下二段活用~連用形~
+59~〔やすらは〕で~やすらふ~ハ行四段活用~未然形~
+59~〔寝〕なましものを~寝（ぬ）~ナ行下二段活用~連用形~「ね」と読む。強意の「な」は連用形に付く
+60~まだふみも〔見〕ず~見る~マ行上一段活用~未然形~
+62~関は〔ゆるさ〕じ~ゆるす~サ行四段活用~未然形~
+65~〔ほさ〕ぬ袖だに~ほす（干す）~サ行四段活用~未然形~
+65~恋に〔朽ち〕なむ~朽つ~タ行上二段活用~連用形~
+68~うき世に〔ながらへ〕ば~ながらふ~ハ行下二段活用~未然形~未然形＋「ば」で仮定
+70~立ち出でて〔ながむれ〕ば~ながむ~マ行下二段活用~已然形~
+73~〔咲き〕にけり~咲く~カ行四段活用~連用形~
+77~岩に〔せか〕るる~せく~カ行四段活用~未然形~
+78~幾夜〔寝覚め〕ぬ~寝覚む~マ行下二段活用~連用形~
+79~〔もれ出づる〕月の~もれ出づ~ダ行下二段活用~連体形~
+81~〔鳴き〕つる方を~鳴く~カ行四段活用~連用形~
+84~〔しのば〕れむ~偲ぶ~バ行四段活用~未然形~ここの「しのぶ」は四段。自発「る」は四段の未然形に付く
+85~〔明けやら〕で~明けやる~ラ行四段活用~未然形~
+86~ものを〔思は〕する~思ふ~ハ行四段活用~未然形~使役「す」は四段の未然形に付く
+87~露もまだ〔ひ〕ぬ~干る（ひる）~ハ行上一段活用~未然形~打消「ず」の連体形「ぬ」は未然形に付く
+89~玉の緒よ〔絶え〕なば~絶ゆ~ヤ行下二段活用~連用形~完了「ぬ」は連用形に付く
+89~〔忍ぶる〕ことの~忍ぶ~バ行上二段活用~連体形~
+91~衣〔かたしき〕~かたしく~カ行四段活用~連用形~
+92~潮干に〔見え〕ぬ~見ゆ~ヤ行下二段活用~未然形~
+94~衣〔うつ〕なり~打つ~タ行四段活用~終止形~伝聞・推定の「なり」は終止形に付く
+97~〔来〕ぬ人を~来（く）~カ行変格活用~未然形~「こ」と読む
+100~なほ〔あまり〕ある~あまる~ラ行四段活用~連用形~
+23~ものこそ〔悲しけれ〕~悲し~形容詞シク活用~已然形~「こそ」の結び
+33~光〔のどけき〕~のどけし~形容詞ク活用~連体形~
+39~人の〔恋しき〕~恋し~形容詞シク活用~連体形~「などか」の結び
+52~なほ〔恨めしき〕~恨めし~形容詞シク活用~連体形~
+54~〔かたけれ〕ば~かたし~形容詞ク活用~已然形~
+80~〔長から〕む~長し~形容詞ク活用~未然形~`;
+
 /* ---------- 音（すべてその場で合成する。音源ファイルは使わない） ---------- */
 let AC=null,master=null,rev=null,seBus=null;
 const bgm={mode:null,bus:null,timer:null,next:0,st:null};
@@ -1355,9 +1519,14 @@ const TTS={ok:typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUttera
 function ttsVoice(){if(!TTS.ok)return null;try{const vs=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));TTS.voice=vs.find(v=>v.localService)||vs[0]||null}catch(e){}return TTS.voice}
 if(TTS.ok){ttsVoice();try{speechSynthesis.addEventListener('voiceschanged',ttsVoice)}catch(e){}}
 // text を読み上げる。読み上げを始められたら true。終わったら onend を呼ぶ
+// iPhoneのSafariは、最初の読み上げを指で触れた瞬間に始めないと声を出さない。最初のタップで無音の読み上げを一度通しておく
+function ttsUnlock(){if(!TTS.ok||TTS.unlocked)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ja-JP';speechSynthesis.speak(u);TTS.unlocked=true}catch(e){}}
+if(TTS.ok){['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,ttsUnlock,{capture:true,passive:true}))}
+// text を読み上げる。読み上げを始められたら true。終わったら onend を呼ぶ
 function speak(text,onend,rate){
   if(!TTS.ok||S.yomi===false)return false;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=rate||.78;u.pitch=.9;const v=TTS.voice||ttsVoice();if(v)u.voice=v;if(onend)u.onend=onend;speechSynthesis.speak(u);return true}catch(e){return false}
+  const go=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=rate||.8;u.pitch=1;u.volume=1;const v=TTS.voice||ttsVoice();if(v)u.voice=v;if(onend)u.onend=onend;TTS.u=u;try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)}catch(e){}};
+  try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,150)}else go();return true}catch(e){return false}
 }
 function speakStop(){if(TTS.ok)try{speechSynthesis.cancel()}catch(e){}}
 
@@ -1370,6 +1539,27 @@ const POEMS=RAW_POEMS.split('\n').map((l,i)=>{const [a,k,y,t,n]=l.split('|');
 RAW_NOTES2.split('\n').forEach(l=>{const at=l.indexOf('|'),[e,m,ty,cat]=l.slice(at+1).split('~');POEMS[l.slice(0,at)-1].notes.push({e,m,ty,cat})});
 const noteCat=nt=>nt.cat||(/枕詞/.test(nt.m)?'枕詞':/序詞/.test(nt.m)?'序詞':/掛詞|掛ける|」と「/.test(nt.m)?'掛詞':/倒置/.test(nt.m)?'倒置法':/見立て/.test(nt.m)?'見立て':/縁語/.test(nt.m)?'縁語':'');
 const SHUJI=['枕詞','掛詞','序詞','縁語','体言止め','倒置法','擬人法','見立て','対句'],SHUJI_NG={29:['倒置法'],11:['擬人法'],9:['体言止め']};
+const KAKE=rows(RAW_KAKE).map(([n,w,a,b,tip])=>({n:+n,w,a,b,tip}));
+const ENGO=rows(RAW_ENGO).map(([n,c,ws,tip])=>({n:+n,c,ws,tip}));
+const MAKURA=rows(RAW_MAKURA).map(([n,w,to])=>({n:+n,w,to}));
+const JO=rows(RAW_JO).map(([n,w,to,how])=>({n:+n,w,to,how}));
+const KATSU=rows(RAW_KATSU).map(([n,ctx,base,kind,form,tip])=>({n:+n,ctx,base,kind,form,tip,w:ctx.match(/〔(.*)〕/)[1]}));
+const FORMS=['未然形','連用形','終止形','連体形','已然形','命令形'];
+function kindOptions(k){if(k.startsWith('形容詞'))return ['形容詞ク活用','形容詞シク活用','形容動詞ナリ活用','形容動詞タリ活用'];
+  const row=k.slice(0,2),c=k.slice(2,-2),pool=['四段','上一段','上二段','下二段'].filter(x=>x!==c).map(x=>row+x+'活用');
+  if(c==='変格')return [k,...shuffle(pool).slice(0,3)];
+  const other=['カ行','タ行','ハ行','マ行','ヤ行','ラ行','ダ行','ガ行','バ行'].filter(r=>r!==row).map(r=>r+c+'活用');
+  return [k,...shuffle(pool).slice(0,2),shuffle(other)[0]];}
+const ctxHtml=s=>s.replace(/〔(.*)〕/,'<span class="target">$1</span>');
+const kakeTxt=x=>`「${x.a}」と「${x.b}」`;
+function rhetoricHtml(p){const n=p.n,rows=[];
+  MAKURA.filter(x=>x.n===n).forEach(x=>rows.push(['枕詞',`「${x.w}」は「${x.to}」にかかる枕詞`]));
+  JO.filter(x=>x.n===n).forEach(x=>rows.push(['序詞',`「${x.w}」が「${x.to}」を導く${x.how?'（'+x.how+'）':''}`]));
+  KAKE.filter(x=>x.n===n).forEach(x=>rows.push(['掛詞',`「${x.w}」に${kakeTxt(x)}${x.tip?'。'+x.tip:''}`]));
+  ENGO.filter(x=>x.n===n).forEach(x=>rows.push(['縁語',`「${x.ws}」は「${x.c}」の縁語${x.tip?'。'+x.tip:''}`]));
+  const ks=KATSU.filter(x=>x.n===n);
+  return (rows.length?`<h2 class="sec">修辞のまとめ</h2><table class="tbl"><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>`:'')
+    +(ks.length?`<h2 class="sec">活用を確かめる語</h2><table class="tbl"><tbody>${ks.map(x=>`<tr><th>${x.w}</th><td>${x.base}　${x.kind}　${x.form}<small>${ctxHtml(x.ctx)}${x.tip?'。'+x.tip:''}</small></td></tr>`).join('')}</tbody></table>`:'');}
 const KOGO=rows(RAW_KOGO+'\n'+RAW_KOGO2).map(([w,pos,m,p])=>({w,pos,m,p:p?+p:0}));
 const JODO=rows(RAW_JODO).map(([w,s,m,tip])=>({w,s,m,tip}));
 const SHIKI=rows(RAW_SHIKI).map(([ku,tg,ans,ng,exp,p])=>({ku,tg,ans,ng:ng.split('/'),exp,p:+p}));
@@ -1403,7 +1593,7 @@ const box=id=>S.items[id]?S.items[id].b:-1;
 function streak(){let c=0,d=TODAY;const set=new Set(S.days);if(!set.has(d))d--;while(set.has(d)){c++;d--}return c}
 
 /* ---------- 問題のまとまり ---------- */
-const DECKS={},ORDER={hyaku:[],kogo:[],bunpo:[],kanbun:[]};
+const DECKS={},ORDER={hyaku:[],hyakuR:[],kogo:[],bunpo:[],kanbun:[]};
 function deck(tab,id,title,sub,ids,list){DECKS[id]={id,tab,title,sub,ids,list};ORDER[tab].push(id)}
 if(!Array.isArray(S.major))S.major=MAJOR_DEFAULT.slice();
 const isMajor=n=>S.major.includes(n);
@@ -1422,6 +1612,10 @@ deck('bunpo','bungaku','文学史','作品の作者、時代とジャンル',BUN
 deck('kanbun','kango0','重要語 一','読みと意味',KANGO.slice(0,25).map((_,i)=>'w'+i),()=>kangoTable(0,25));
 deck('kanbun','kango1','重要語 二','読みと意味',KANGO.slice(25,49).map((_,i)=>'w'+(25+i)),()=>kangoTable(25,49));
 deck('kanbun','kango2','重要語 三','副詞と、読み分ける字',KANGO.slice(49).map((_,i)=>'w'+(49+i)),()=>kangoTable(49,KANGO.length));
+deck('hyakuR','rk','掛詞',`${KAKE.length}語。何と何を掛けているか`,KAKE.flatMap((_,i)=>['Rk'+i,'Rx'+i]),()=>rTable('k'));
+deck('hyakuR','re','縁語',`${ENGO.length}組。何の縁語か`,ENGO.map((_,i)=>'Re'+i),()=>rTable('e'));
+deck('hyakuR','rm','枕詞と序詞',`枕詞 ${MAKURA.length}、序詞 ${JO.length}`,MAKURA.map((_,i)=>'Rm'+i).concat(JO.map((_,i)=>'Rj'+i),JO.flatMap((x,i)=>x.how?['Rh'+i]:[])),()=>rTable('m'));
+deck('hyakuR','rv','活用の種類と活用形',`歌の中の動詞・形容詞 ${KATSU.length}語`,KATSU.flatMap((_,i)=>['Rv'+i+'s','Rv'+i+'f']),()=>rTable('v'));
 const ALL=Object.values(DECKS).flatMap(d=>d.ids);
 function rebuildHyaku(){for(let g=0;g<10;g++)DECKS['hy'+g].ids=POEMS.slice(g*10,g*10+10).flatMap(poemIds);ALL.length=0;ALL.push(...Object.values(DECKS).flatMap(d=>d.ids))}
 const majorIds=()=>S.major.slice().sort((a,b)=>a-b).flatMap(n=>poemIds(POEMS[n-1]));
@@ -1439,7 +1633,7 @@ function pick(ids,n,maxNew){
   if(out.length<n){const rest=ids.filter(id=>S.items[id]&&!out.includes(id)).sort((a,b)=>S.items[a].d-S.items[b].d);out=out.concat(rest.slice(0,n-out.length))}
   return withLearn(shuffle(out));
 }
-const SUBJ={hyaku:{t:'百人一首',tabs:['hyaku']},kogo:{t:'古語・文法',tabs:['kogo','bunpo']},kanbun:{t:'漢文',tabs:['kanbun']}};
+const SUBJ={hyaku:{t:'百人一首',tabs:['hyaku','hyakuR']},kogo:{t:'古語・文法',tabs:['kogo','bunpo']},kanbun:{t:'漢文',tabs:['kanbun']}};
 const tabIds=tb=>ORDER[tb].flatMap(d=>DECKS[d].ids);
 const subIds=s=>SUBJ[s].tabs.flatMap(tabIds);
 function subjectPlan(s){
@@ -1470,6 +1664,23 @@ const zh=s=>s?`<p class="zh">${s}</p>`:'';
 function makeQ(id){
   if(id[0]==='L'){const p=POEMS[id.slice(1)-1];
     return {id,kind:'learn',head:`新しい歌　${p.n}番`,body:fuda(tate(p,FULL,false,true)),exp:`<p>${p.t}</p>${noteList(p)}`}}
+  if(id[0]==='R'){const ty=id[1],i=parseInt(id.slice(2));
+    if(ty==='k'||ty==='x'){const x=KAKE[i],p=POEMS[x.n-1],base={id,w:1.6,body:fuda(tate(p,FULL,true)),exp:`<p><b>${x.w}</b>　${kakeTxt(x)}${x.tip?'。'+x.tip:''}</p>`+poemExp(p)};
+      if(ty==='k')return Object.assign(base,{kind:'choice',head:`百人一首　${p.n}番の掛詞`,ask:`「${x.w}」に掛けられている二つの意味は？`,label:`${p.n}番「${x.w}」`,ansText:kakeTxt(x)},options(kakeTxt(x),KAKE.filter(y=>y.w!==x.w).map(kakeTxt)));
+      const hid=x.b.replace(/（.*/,'');
+      return Object.assign(base,{kind:'choice',head:`百人一首　${p.n}番の掛詞`,ask:`この歌で「${hid}」の意味を掛けている語は？`,mincho:true,label:`${p.n}番「${hid}」を掛けた語`,ansText:x.w},options(x.w,KAKE.filter(y=>y.n!==x.n&&y.w!==x.w).map(y=>y.w)))}
+    if(ty==='e'){const x=ENGO[i],p=POEMS[x.n-1];
+      return Object.assign({id,kind:'choice',w:1.6,head:`百人一首　${p.n}番の縁語`,body:fuda(tate(p,FULL,true)),ask:`この歌で「${x.c}」の縁語になっている語は？`,mincho:true,label:`${p.n}番「${x.c}」の縁語`,ansText:x.ws,exp:`<p>「${x.ws}」は「${x.c}」の縁語${x.tip?'。'+x.tip:''}</p>`+poemExp(p)},options(x.ws,ENGO.filter(y=>y!==x).map(y=>y.ws)))}
+    if(ty==='m'){const x=MAKURA[i],p=POEMS[x.n-1],ng=MAKURA.filter(y=>y.w===x.w).map(y=>y.to);
+      return Object.assign({id,kind:'choice',w:1.2,head:'百人一首　枕詞',body:fuda(tate(p,FULL,true)),ask:`この歌で「${x.w}」がかかっている語は？`,mincho:true,label:`${p.n}番「${x.w}」`,ansText:x.to,exp:`<p>「${x.w}」は「${x.to}」にかかる枕詞</p>`+poemExp(p)},options(x.to,['衣','山','富士','神','光','雲居','天','月','命','夜','都'].filter(y=>!ng.includes(y))))}
+    if(ty==='j'||ty==='h'){const x=JO[i],p=POEMS[x.n-1],ex=`<p>「${x.w}」が「${x.to}」を導く序詞${x.how?'（'+x.how+'）':''}</p>`+poemExp(p);
+      if(ty==='j')return Object.assign({id,kind:'choice',w:1.6,head:`百人一首　${p.n}番の序詞`,body:fuda(tate(p,FULL,true)),ask:`序詞「${x.w}」が導いている語句は？`,mincho:true,label:`${p.n}番の序詞`,ansText:x.to,exp:ex},options(x.to,JO.filter(y=>y!==x).map(y=>y.to)));
+      const all=['同音の繰り返し','比喩','掛詞'],ans={同音:'同音の繰り返し',比喩:'比喩',掛詞:'掛詞'}[x.how];
+      return {id,kind:'choice',w:1.6,head:`百人一首　${p.n}番の序詞`,body:fuda(tate(p,FULL,true)),ask:`序詞「${x.w}」は、どんな方法で「${x.to}」を導いている？`,choices:all,ans:all.indexOf(ans),label:`${p.n}番の序詞の導き方`,ansText:ans,exp:ex}}
+    const x=KATSU[i],p=POEMS[x.n-1],isS=id.endsWith('s'),ex=`<p><b>${x.w}</b>　終止形「${x.base}」　${x.kind}の${x.form}</p>${x.tip?`<p class="note">${x.tip}</p>`:''}<p class="w">${poemLine(p)}</p>`;
+    const head={id,kind:'choice',w:1.4,head:`百人一首　${p.n}番の${x.kind.startsWith('形容詞')?'形容詞':'動詞'}`,sub:ctxHtml(x.ctx),exp:ex};
+    if(isS){const all=shuffle(kindOptions(x.kind));return Object.assign(head,{ask:`「${x.w}」の活用の種類は？`,choices:all,ans:all.indexOf(x.kind),label:`${p.n}番「${x.w}」の活用の種類`,ansText:x.kind})}
+    return Object.assign(head,{ask:`この「${x.w}」は何形？`,label:`${p.n}番「${x.w}」の活用形`,ansText:x.form},options(x.form,FORMS))}
   if(id[0]==='h'){const m=id.match(/^h(\d+)(a|b|c|f|s|t|u|q|n(\d+))$/),p=POEMS[m[1]-1];
     if(m[2]==='a'){const sh=x=>x.k[3]+'　'+x.k[4];
       const near=POEMS.filter(x=>x!==p&&x.y[3][0]===p.y[3][0]).map(sh),far=POEMS.filter(x=>x!==p).map(sh);
@@ -1584,6 +1795,7 @@ hyaku(){
   <ul class="list" style="margin-top:12px">${ORDER.hyaku.map((id,g)=>{const ps=POEMS.slice(g*10,g*10+10);
     const m=ps.map(p=>mastered('h'+p.n+'c')?'b':box('h'+p.n+'a')>=1?'a':'');
     return `<li><button class="item" data-act="deck" data-id="${id}"><span class="t"><b>${DECKS[id].title}</b><small>${DECKS[id].sub}</small></span><span class="marks" role="img" aria-label="通しで言える ${m.filter(x=>x==='b').length}首、下の句が分かる ${m.filter(x=>x==='a').length}首">${m.map(x=>`<i class="mk ${x}"></i>`).join('')}</span></button></li>`}).join('')}</ul>
+  <h2 class="sec">修辞と文法</h2><ul class="list">${ORDER.hyakuR.map(id=>{const d=DECKS[id],s=stat(d.ids);return `<li><button class="item" data-act="deck" data-id="${id}"><span class="t"><b>${d.title}</b><small>${d.sub}</small></span><span class="n">${s.done} / ${s.total}</span></button></li>`}).join('')}</ul>
   <h2 class="sec">重点の歌</h2><ul class="list"><li><button class="item" data-act="major-start"><span class="t"><b>重点の歌だけを稽古する</b><small>${S.major.length} 首。作者、現代語訳、修辞、文法、句切れまで</small></span><span class="n">${(s=>s.done+' / '+s.total)(stat(majorIds()))}</span></button></li><li><button class="item" data-act="major-edit"><span class="t"><b>重点の歌を選び直す</b><small>学校の範囲に合わせて一首ずつ入れ替える</small></span><span class="go">選ぶ</span></button></li></ul>
   <h2 class="sec">かるた取り</h2><ul class="list"><li><button class="item" data-act="karuta-menu"><span class="t"><b>かるた取り</b><small>読まれた歌の札を取る。ひとり、コンピュータ相手、ふたり対戦</small></span><span class="go">遊ぶ</span></button></li></ul>
   <p class="note" style="margin-top:10px">印は一首ずつ。半分塗りは下の句が分かる歌、全部塗りは通しで言える歌。</p>`;
@@ -1618,7 +1830,7 @@ poem(n){
   ${fuda(tate(p,FULL))}
   <p class="yomi">${p.y.join("　")}</p>
   ${TTS.ok?`<div class="row" style="margin-top:8px"><button class="btn quiet" data-act="yomu" data-n="${p.n}">声で読み上げる</button></div>`:''}
-  <p class="yaku">${p.t}</p>${noteList(p)}
+  <p class="yaku">${p.t}</p>${noteList(p)}${rhetoricHtml(p)}
   <div class="row" style="margin-top:16px"><button class="btn quiet" data-act="major-toggle" data-n="${n}" data-re="1" aria-pressed="${isMajor(n)}">${isMajor(n)?'重点の歌に入っている（外す）':'重点の歌に入れる'}</button></div>
   <div class="row" style="margin-top:24px">${n>1?`<button class="btn quiet" data-act="poem-jump" data-n="${n-1}">前の歌</button>`:''}${n<100?`<button class="btn quiet" data-act="poem-jump" data-n="${n+1}">次の歌</button>`:''}</div>`;
 },
@@ -1685,6 +1897,13 @@ function kogoTable(a,b){return `<table class="tbl"><tbody>${KOGO.slice(a,b).map(
 function jodoTable(){return `<p class="note" style="margin-bottom:8px">接続ごとに並べてあります。未然形に付くのは「る・らる・す・さす・しむ・ず・じ・む・まし・まほし」、連用形に付くのは「き・けり・つ・ぬ・たり・けむ・たし」。声に出して一息で言えるようにします。</p>
 <table class="tbl"><tbody>${JODO.map(j=>`<tr><th>${j.w}</th><td>${j.m}<small>${j.s}に付く${j.tip?'。'+j.tip:''}</small></td></tr>`).join('')}</tbody></table>`}
 function shikiTable(){return `<table class="tbl"><tbody>${SHIKI.map(s=>`<tr><th>${s.tg}</th><td>${s.ku}<small>${s.ans}。${s.exp}（${s.p}番）</small></td></tr>`).join('')}</tbody></table>`}
+function rTable(k){
+  if(k==='k')return `<table class="tbl"><tbody>${KAKE.map(x=>`<tr><th>${x.w}</th><td>${kakeTxt(x)}<small>${x.n}番　${POEMS[x.n-1].k[0]}…${x.tip?'　'+x.tip:''}</small></td></tr>`).join('')}</tbody></table>`;
+  if(k==='e')return `<table class="tbl"><tbody>${ENGO.map(x=>`<tr><th>${x.c}</th><td>${x.ws}<small>${x.n}番　${POEMS[x.n-1].k[0]}…${x.tip?'　'+x.tip:''}</small></td></tr>`).join('')}</tbody></table>`;
+  if(k==='m')return `<h2 class="sec">枕詞</h2><table class="tbl"><tbody>${MAKURA.map(x=>`<tr><th>${x.w}</th><td>「${x.to}」にかかる<small>${x.n}番</small></td></tr>`).join('')}</tbody></table>
+    <h2 class="sec">序詞</h2><table class="tbl"><tbody>${JO.map(x=>`<tr><th>${x.n}番</th><td>${x.w}<small>「${x.to}」を導く${x.how?'（'+x.how+'）':''}</small></td></tr>`).join('')}</tbody></table>`;
+  return `<table class="tbl"><tbody>${KATSU.map(x=>`<tr><th>${x.w}</th><td>${x.base}　${x.kind}　${x.form}<small>${x.n}番　${ctxHtml(x.ctx)}</small></td></tr>`).join('')}</tbody></table>`;
+}
 function bungakuTable(){return `<table class="tbl"><tbody>${BUNGAKU.map(b=>`<tr><th>${b.w}</th><td>${b.au||'作者未詳'}<small>${b.era}時代　${b.g}</small></td></tr>`).join('')}</tbody></table>`}
 function keigoTable(){return `<table class="tbl"><tbody>${KEIGO.map(e=>`<tr><th>${e.w}</th><td>${e.m}<small>${e.kind}語</small></td></tr>`).join('')}</tbody></table>`}
 function kuhoTable(idx){return `<table class="tbl"><tbody>${idx.map(i=>{const c=KUHO[i];return `<tr><th>${c.f}</th><td>${c.r}　${c.m}<small>${c.ex}　${c.kaki}</small>${c.zh?`<small class="zh">${c.zh}</small>`:''}</td></tr>`}).join('')}</tbody></table>`}
@@ -1721,7 +1940,7 @@ const ACT={
   poem:d=>go('poem',+d.n),
   'poem-jump':d=>{cur().arg=+d.n;render(true)},
   meibun:()=>go('meibun'),
-  start:d=>{const k=DECKS[d.id],n=S.len||20,f=()=>pick(k.ids,n,k.tab==='hyaku'?Math.min(10,n):n);begin(f(),k.title,f,k.tab==='kanbun'?'kanbun':'wa')},
+  start:d=>{const k=DECKS[d.id],n=S.len||20,f=()=>pick(k.ids,n,k.tab==='hyaku'?Math.min(10,n):n);if(k.tab==='hyakuR'){const g=()=>pick(k.ids,n,n);begin(g(),k.title,g,'wa');return}begin(f(),k.title,f,k.tab==='kanbun'?'kanbun':'wa')},
   subject:d=>{begin(subjectPlan(d.s).list,SUBJ[d.s].t,()=>subjectPlan(d.s).list,d.s)},
   len:d=>{S.len=+d.v;save();render(false);const b=view.querySelector(`[data-act=len][data-v="${d.v}"]`);if(b)b.focus()},
   longlist:d=>go('longlist',d.s),
@@ -1739,6 +1958,14 @@ const ACT={
   lsel:d=>{if(LQ.done||LQ.sel[LQ.i]>=0)return;LQ.acc+=performance.now()-LQ.tq;LQ.sel[LQ.i]=+d.c;se(+d.c===0);render(false);const nb=document.getElementById('nextBtn');if(nb)nb.focus({preventScroll:true});const v=view.querySelector('.verdict');if(v)v.scrollIntoView({block:'center'})},
   lnext:()=>{const L=LQ.L;if(LQ.i+1<L.qs.length){LQ.i++;LQ.tq=performance.now();render(false);return}
     LQ.done=true;LQ.ms=LQ.acc;S.long=S.long||{};S.long[L.id]={c:L.qs.filter((q,i)=>LQ.sel[i]===0).length,n:L.qs.length,ms:Math.round(LQ.ms),d:TODAY};if(S.days[S.days.length-1]!==TODAY)S.days.push(TODAY);save();render(true);chime()},
+  slow:()=>{const ids=shuffle(ALL.filter(id=>S.items[id]&&S.items[id].s)).slice(0,15);if(!TEMPI[S.tempo].sec){S.tempo='andante';save()}begin(ids,'時間内に答えられなかった問題',null,'wa')},
+  choose:d=>{if(!Q||Q.answered)return;Q.tAns=performance.now();Q.chosen=+d.i;settle(Q.chosen===Q.cur.ans)},
+  reveal:()=>{Q.tAns=performance.now();Q.revealed=true;render(false)},
+  self:d=>settle(d.ok==='1'),
+  next:()=>{Q.i++;if(Q.i>=Q.list.length){stack.pop();stack.push({name:'result'});render(true);chime()}else{load();render(true)}},
+  quit:()=>{if(Q&&Q.results.length){stack.pop();stack.push({name:'result'});render(true)}else{Q=null;back()}},
+  again:()=>{const f=Q.again,t=Q.title,s=Q.sub;stack.pop();const l=f();if(l.length)begin(l,t,f,s);else render(true)},
+  finish:()=>{Q=null;back()},
   'sound-open':d=>openDlg(`<h2 id="dt">音</h2><p class="note">BGMは和風、漢文の稽古中は中国風に替わります。</p>
     <button class="opt" role="switch" aria-checked="${S.bgm}" data-act="tg" data-k="bgm"><b>BGM</b><small>${S.bgm?'あり':'なし'}</small></button>
     <button class="opt" role="switch" aria-checked="${S.se}" data-act="tg" data-k="se"><b>効果音</b><small>${S.se?'あり':'なし'}</small></button>
