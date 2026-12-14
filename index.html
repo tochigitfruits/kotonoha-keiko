@@ -212,6 +212,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9375rem}
 .kg-yomi.wait{color:var(--sub);letter-spacing:.3em}
 .kg-yomi.listen{font-family:var(--gothic);font-size:1rem;letter-spacing:0;color:var(--sub)}
 .kg.duo .kg-yomi{font-size:1.1875rem}
+.kg-yomi .kg-y{display:block;font-size:.9em;line-height:1.45;letter-spacing:.05em}
+.kg.duo .kg-yomi .kg-y{font-size:.8em;line-height:1.3;letter-spacing:0}
 .kg-shown{display:flex;align-items:center;gap:10px;width:100%;color:var(--green)}
 .kg-pt{flex:1;min-width:0;color:var(--ink)}
 .kg-meta{font-size:.875rem;color:var(--sub);line-height:1.5}
@@ -246,6 +248,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9375rem}
 .kg-rev .m small{display:block;font-weight:500;color:var(--sub)}
 .kg-rk{display:block;font-family:var(--mincho);font-weight:500;font-size:1.0625rem;line-height:1.6}
 .kg-rev small.kg-rs{font-family:var(--mincho);color:var(--ink);font-size:1rem}
+.kg-y{white-space:pre-line}
 
 </style>
 </head>
@@ -1519,14 +1522,32 @@ const TTS={ok:typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUttera
 function ttsVoice(){if(!TTS.ok)return null;try{const vs=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));TTS.voice=vs.find(v=>v.localService)||vs[0]||null}catch(e){}return TTS.voice}
 if(TTS.ok){ttsVoice();try{speechSynthesis.addEventListener('voiceschanged',ttsVoice)}catch(e){}}
 // text を読み上げる。読み上げを始められたら true。終わったら onend を呼ぶ
-// iPhoneのSafariは、最初の読み上げを指で触れた瞬間に始めないと声を出さない。最初のタップで無音の読み上げを一度通しておく
-function ttsUnlock(){if(!TTS.ok||TTS.unlocked)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='ja-JP';speechSynthesis.speak(u);TTS.unlocked=true}catch(e){}}
-if(TTS.ok){['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,ttsUnlock,{capture:true,passive:true}))}
+// iPhoneのSafariは、指で触れた操作（タップの終わり）の中で一度読み上げを始めないと、その後も声を出さない
+TTS.unlocked=false;TTS.last='';
+function ttsUnlock(){if(!TTS.ok||TTS.unlocked)return;try{const u=new SpeechSynthesisUtterance('　');u.lang='ja-JP';u.volume=0;u.rate=1;speechSynthesis.speak(u);TTS.unlocked=true}catch(e){}}
+if(TTS.ok){['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,ttsUnlock,{capture:true,passive:true}))}
 // text を読み上げる。読み上げを始められたら true。終わったら onend を呼ぶ
 function speak(text,onend,rate){
   if(!TTS.ok||S.yomi===false)return false;
-  const go=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=rate||.8;u.pitch=1;u.volume=1;const v=TTS.voice||ttsVoice();if(v)u.voice=v;if(onend)u.onend=onend;TTS.u=u;try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)}catch(e){}};
-  try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,150)}else go();return true}catch(e){return false}
+  try{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=rate||.85;u.pitch=1;u.volume=1;
+    const v=TTS.voice||ttsVoice();if(v)u.voice=v;
+    u.onstart=()=>{TTS.last='start'};u.onerror=e=>{TTS.last='error:'+(e&&e.error||'')};if(onend)u.onend=onend;TTS.u=u;
+    if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+    try{speechSynthesis.resume()}catch(e){}
+    speechSynthesis.speak(u);return true}catch(e){TTS.last='error:'+e.message;return false}
+}
+// 音の設定画面の「声のテスト」。タップの中で直接読み上げ、結果を画面に出す
+function ttsTest(out){
+  if(!TTS.ok){out.textContent='このブラウザは読み上げに対応していません。';return}
+  const vs=(()=>{try{return speechSynthesis.getVoices()}catch(e){return []}})(),ja=vs.filter(v=>/^ja/i.test(v.lang));
+  out.textContent=`確かめています。声の数 ${vs.length}、日本語の声 ${ja.length}`;
+  try{speechSynthesis.cancel()}catch(e){}
+  const u=new SpeechSynthesisUtterance('あきのたの、かりおのいおの、とまおあらみ');u.lang='ja-JP';u.rate=.85;if(ja[0])u.voice=ja.find(v=>v.localService)||ja[0];
+  let started=false;
+  u.onstart=()=>{started=true;out.textContent=`読み上げを始めました（${u.voice?u.voice.name:'標準の声'}）。聞こえなければ、本体の音量と消音スイッチを確かめてください。`};
+  u.onerror=e=>{out.textContent=`読み上げに失敗しました（${e&&e.error||'理由不明'}）。`};
+  try{speechSynthesis.speak(u)}catch(e){out.textContent='読み上げに失敗しました（'+e.message+'）。';return}
+  setTimeout(()=>{if(!started&&out.isConnected)out.textContent=`3秒待っても読み上げが始まりませんでした。声の数 ${vs.length}、日本語の声 ${ja.length}。`},3000);
 }
 function speakStop(){if(TTS.ok)try{speechSynthesis.cancel()}catch(e){}}
 
@@ -1970,8 +1991,10 @@ const ACT={
     <button class="opt" role="switch" aria-checked="${S.bgm}" data-act="tg" data-k="bgm"><b>BGM</b><small>${S.bgm?'あり':'なし'}</small></button>
     <button class="opt" role="switch" aria-checked="${S.se}" data-act="tg" data-k="se"><b>効果音</b><small>${S.se?'あり':'なし'}</small></button>
     ${TTS.ok?`<button class="opt" role="switch" aria-checked="${S.yomi!==false}" data-act="tg" data-k="yomi"><b>かるたの読み上げ</b><small>${S.yomi!==false?'あり':'なし'}</small></button>`:''}
+    ${TTS.ok?`<div class="row" style="margin-top:10px"><button class="btn quiet" data-act="tts-test">声のテスト</button></div><p class="note" id="ttsout" role="status"></p>`:''}
     <p class="note" style="margin-top:14px" id="vl">BGMの大きさ</p><div class="row" role="radiogroup" aria-labelledby="vl">${[[.5,'小'],[1,'中'],[1.7,'大']].map(([v,l])=>`<button class="opt" style="flex:1;margin-top:4px;justify-content:center" role="radio" aria-checked="${(S.vol||1)===v}" data-act="vol" data-v="${v}"><b>${l}</b></button>`).join('')}</div>
     <div class="row" style="margin-top:16px"><button class="btn pri" data-act="dlg-close">閉じる</button></div>`,d&&d.f),
+  'tts-test':()=>{const o=document.getElementById('ttsout');if(o)ttsTest(o)},
   tg:d=>{if(d.k==='yomi')S.yomi=S.yomi===false;else S[d.k]=!S[d.k];save();chrome();ACT['sound-open']({f:`[data-k=${d.k}]`})},
   vol:d=>{S.vol=+d.v;save();if(bgm.bus)bgm.bus.gain.setTargetAtTime(bgmVol(),AC.currentTime,.2);ACT['sound-open']({f:`[data-v="${d.v}"]`})},
   'tempo-open':()=>openDlg(`<h2 id="dt">制限時間を選ぶ</h2><p class="note">1問にかけてよい時間の目安です。歌や文法の問題は読む量に合わせて長めに計ります。</p>
@@ -2041,7 +2064,7 @@ function motifSvg(p,size){const m=MOTIF[typeof p==='string'?p:motifOf(p)];size=s
 /* 進行の状態。テストでは KG.speed を上げて時間を縮める */
 const KG={speed:1,g:null,timers:new Set(),ticks:0};
 const KG_CH=260,KG_PAUSE=520,KG_READY=1000,KG_SHOW=1800,KG_LOCK=1500,KG_OTE=700;
-const KG_STR={weak:['弱い',2500,5000],mid:['ふつう',1200,2500],strong:['強い',400,1000]};
+const KG_STR={weak:['弱い',800,2500],mid:['ふつう',1200,2500],strong:['強い',400,1000]};
 const KG_MODE={solo:['ひとりで','相手なし。取るまでの時間とお手つきを計る'],cpu:['コンピュータと','コンピュータと取り合う'],duo:['ふたりで','一台の画面を向かい合って囲む']};
 const KG_GAP=8,KG_PAD=12,KG_BAR=56,KG_MID=56,KG_A=.68;
 function kt(fn,ms){const id=setTimeout(()=>{KG.timers.delete(id);fn()},ms/KG.speed);KG.timers.add(id);return id}
@@ -2124,16 +2147,18 @@ function kgReady(){const g=KG.g;if(g.finished)return;
   g.state='ready';g.sides.forEach(s=>{kgBody(s,'<p class="kg-yomi wait">…</p>');kgStat(s,'')});kgQ('.kg-next').forEach(b=>b.hidden=true);kgHead();
   g.tNext=kt(kgRead,KG_READY)}
 function kgRead(){const g=KG.g,p=POEMS[g.cur-1];g.state='reading';g.t0=performance.now();
-  const at=[];let t=0;p.y.slice(0,3).forEach((ph,i)=>{for(const _ of ph){at.push(t);t+=KG_CH}if(i<2)t+=KG_PAUSE});g.at=at;
-  const kami=p.y.slice(0,3).join('　');
-  speak(yomiKami(p));
+  // 上の句から下の句まで一字ずつ出す。上の句と下の句の間は長めに間をあける
+  const at=[];let t=0,shimoAt=0;p.y.forEach((ph,i)=>{if(i===3)shimoAt=t;for(const _ of ph){at.push(t);t+=KG_CH}if(i<4)t+=i===2?KG_PAUSE*2:KG_PAUSE});g.at=at;
+  const full=p.y.slice(0,3).join('　')+'\n'+p.y.slice(3).join('　');
+  speak(yomiKami(p)+'。'+yomiShimo(p));
   if(!g.text)g.sides.forEach(s=>kgBody(s,'<p class="kg-yomi listen">読み上げを聞いて取る</p>'));
   else{g.sides.forEach(s=>kgBody(s,'<p class="kg-yomi"><span class="kg-y"></span></p>'));
     // 句の切れ目に全角空白を入れて一字ずつ出す
-    const shown=[];let k=0;p.y.slice(0,3).forEach((ph,i)=>{for(const _ of ph){k++;shown.push(k+i)}});
-    let i=0;const step=()=>{if(g.state!=='reading'||KG.g!==g)return;KG.ticks++;const txt=kami.slice(0,shown[i]);kgQ('.kg-y').forEach(e=>e.textContent=txt);i++;
+    const shown=[];let k=0;p.y.forEach((ph,i)=>{for(const _ of ph){k++;shown.push(k+i)}});
+    let i=0;const step=()=>{if(g.state!=='reading'||KG.g!==g)return;KG.ticks++;const txt=full.slice(0,shown[i]);kgQ('.kg-y').forEach(e=>e.textContent=txt);i++;
       if(i<at.length)g.tRev=kt(step,at[i]-at[i-1])};step()}
-  if(g.mode==='cpu'){const s=KG_STR[g.str],k=Math.min(p.kimari.length,at.length)-1;g.cpuAt=at[k]+KG_CH+s[1]+Math.random()*(s[2]-s[1]);g.tCpu=kt(()=>kgWin('cpu',g.cur),g.cpuAt)}}
+  // 強い・ふつうは決まり字が読まれたあと、弱いは下の句に入ってから取る
+  if(g.mode==='cpu'){const s=KG_STR[g.str],k=Math.min(p.kimari.length,at.length)-1,base=g.str==='weak'?shimoAt:at[k]+KG_CH;g.cpuAt=base+s[1]+Math.random()*(s[2]-s[1]);g.tCpu=kt(()=>kgWin('cpu',g.cur),g.cpuAt)}}
 function kgTap(side,n,el){const g=KG.g;if(!g||g.state!=='reading'||g.finished)return;
   if(g.mode!=='solo'&&g.lock[side]>performance.now())return;
   if(n===g.cur){kgWin(side,n);return}
