@@ -2659,7 +2659,22 @@ function ttsTest(out){
   try{speechSynthesis.speak(u)}catch(e){out.textContent='読み上げに失敗しました（'+e.message+'）。';return}
   setTimeout(()=>{if(!started&&out.isConnected)out.textContent=`3秒待っても読み上げが始まりませんでした。声の数 ${vs.length}、日本語の声 ${ja.length}。`},3000);
 }
-function speakStop(){if(TTS.ok)try{speechSynthesis.cancel()}catch(e){}}
+function speakStop(){if(TTS.ok)try{speechSynthesis.cancel()}catch(e){}try{YOMI.el&&YOMI.el.pause()}catch(e){}}
+// 録音した読み上げ（yomi/001.m4a〜100.m4a）。読めなければ合成音声で読む
+const YOMI={el:null,ok:true,unlocked:false};
+function yomiEl(){if(!YOMI.el&&typeof Audio!=='undefined'){YOMI.el=new Audio();YOMI.el.preload='auto'}return YOMI.el}
+function yomiUnlock(){if(YOMI.unlocked)return;const el=yomiEl();if(!el)return;YOMI.unlocked=true;
+  try{el.muted=true;el.src='yomi/001.m4a';const pr=el.play();if(pr&&pr.then)pr.then(()=>{el.pause();el.muted=false},()=>{el.muted=false;YOMI.unlocked=false});else{el.pause();el.muted=false}}catch(e){el.muted=false}}
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,yomiUnlock,{capture:true,passive:true}));
+function speakPoem(p,onend){
+  if(S.yomi===false)return false;const el=yomiEl(),tts=()=>speak(yomiKami(p)+'。'+yomiShimo(p),onend);
+  if(!el||!YOMI.ok||S.yomiVoice==='tts')return tts();
+  try{if(TTS.ok)speechSynthesis.cancel()}catch(e){}
+  let done=false;const fail=()=>{if(done)return;done=true;tts()};
+  el.onended=()=>{if(!done){done=true;onend&&onend()}};el.onerror=fail;
+  el.muted=false;el.src='yomi/'+String(p.n).padStart(3,'0')+'.m4a';
+  try{const pr=el.play();if(pr&&pr.catch)pr.catch(fail)}catch(e){fail()}
+  return true}
 
 /* ---------- データの整形 ---------- */
 const rows=raw=>raw.split('\n').map(l=>l.split('~'));
@@ -3154,7 +3169,7 @@ const ACT={
     const c=document.getElementById('mjn');if(c)c.textContent=S.major.length},
   'major-reset':()=>{S.major=MAJOR_DEFAULT.slice();save();rebuildHyaku();render(false)},
   long:d=>{const L=LONG.find(x=>x.id===d.id);LQ={L,ord:L.qs.map(q=>shuffle(q.c.map((_,i)=>i))),wide:false,sel:L.qs.map(()=>-1),i:0,acc:0,tq:performance.now(),done:false,kaki:false,haku:false,ms:0};if(cur().name==='long')render(true);else go('long',d.id)},
-  yomu:d=>{const p=POEMS[d.n-1],was=S.yomi;S.yomi=true;speak(yomiKami(p)+'。'+yomiShimo(p));S.yomi=was},
+  yomu:d=>{const p=POEMS[d.n-1],was=S.yomi;S.yomi=true;speakPoem(p);S.yomi=was},
   lwide:()=>{LQ.wide=!LQ.wide;render(false)},
   lkaki:()=>{LQ.kaki=true;render(false)},
   lhaku:()=>{LQ.haku=!LQ.haku;render(false)},
@@ -3172,12 +3187,13 @@ const ACT={
   'sound-open':d=>openDlg(`<h2 id="dt">音</h2><p class="note">BGMは和風、漢文の稽古中は中国風に替わります。</p>
     <button class="opt" role="switch" aria-checked="${S.bgm}" data-act="tg" data-k="bgm"><b>BGM</b><small>${S.bgm?'あり':'なし'}</small></button>
     <button class="opt" role="switch" aria-checked="${S.se}" data-act="tg" data-k="se"><b>効果音</b><small>${S.se?'あり':'なし'}</small></button>
-    ${TTS.ok?`<button class="opt" role="switch" aria-checked="${S.yomi!==false}" data-act="tg" data-k="yomi"><b>かるたの読み上げ</b><small>${S.yomi!==false?'あり':'なし'}</small></button>`:''}
+    <button class="opt" role="switch" aria-checked="${S.yomi!==false}" data-act="tg" data-k="yomi"><b>歌の読み上げ</b><small>${S.yomi!==false?'あり':'なし'}</small></button>
+    <button class="opt" role="switch" aria-checked="${S.yomiVoice!=='tts'}" data-act="tg" data-k="yomiVoice"><b>録音した声で読む</b><small>${S.yomiVoice!=='tts'?'録音の声':'端末の合成音声'}</small></button>
     ${TTS.ok?`<div class="row" style="margin-top:10px"><button class="btn quiet" data-act="tts-test">声のテスト</button></div><p class="note" id="ttsout" role="status"></p>`:''}
     <p class="note" style="margin-top:14px" id="vl">BGMの大きさ</p><div class="row" role="radiogroup" aria-labelledby="vl">${[[.5,'小'],[1,'中'],[1.7,'大']].map(([v,l])=>`<button class="opt" style="flex:1;margin-top:4px;justify-content:center" role="radio" aria-checked="${(S.vol||1)===v}" data-act="vol" data-v="${v}"><b>${l}</b></button>`).join('')}</div>
     <div class="row" style="margin-top:16px"><button class="btn pri" data-act="dlg-close">閉じる</button></div>`,d&&d.f),
   'tts-test':()=>{const o=document.getElementById('ttsout');if(o)ttsTest(o)},
-  tg:d=>{if(d.k==='yomi')S.yomi=S.yomi===false;else S[d.k]=!S[d.k];save();chrome();ACT['sound-open']({f:`[data-k=${d.k}]`})},
+  tg:d=>{if(d.k==='yomi')S.yomi=S.yomi===false;else if(d.k==='yomiVoice')S.yomiVoice=S.yomiVoice==='tts'?'rec':'tts';else S[d.k]=!S[d.k];save();chrome();ACT['sound-open']({f:`[data-k=${d.k}]`})},
   vol:d=>{S.vol=+d.v;save();if(bgm.bus)bgm.bus.gain.setTargetAtTime(bgmVol(),AC.currentTime,.2);ACT['sound-open']({f:`[data-v="${d.v}"]`})},
   'tempo-open':()=>openDlg(`<h2 id="dt">制限時間を選ぶ</h2><p class="note">1問にかけてよい時間の目安です。歌や文法の問題は読む量に合わせて長めに計ります。</p>
     <div role="radiogroup" aria-labelledby="dt">${Object.entries(TEMPI).map(([k,t])=>`<button class="opt" role="radio" aria-checked="${k===S.tempo}" data-act="tempo" data-k="${k}"><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>`),
@@ -3332,7 +3348,7 @@ function kgRead(){const g=KG.g,p=POEMS[g.cur-1];g.state='reading';g.t0=performan
   // 上の句から下の句まで一字ずつ出す。上の句と下の句の間は長めに間をあける
   const at=[];let t=0,shimoAt=0;p.y.forEach((ph,i)=>{if(i===3)shimoAt=t;for(const _ of ph){at.push(t);t+=KG_CH}if(i<4)t+=i===2?KG_PAUSE*2:KG_PAUSE});g.at=at;
   const full=p.y.slice(0,3).join('　')+'\n'+p.y.slice(3).join('　');
-  speak(yomiKami(p)+'。'+yomiShimo(p));
+  speakPoem(p);
   if(!g.text)g.sides.forEach(s=>kgBody(s,'<p class="kg-yomi listen">読み上げを聞いて取る</p>'));
   else{g.sides.forEach(s=>kgBody(s,'<p class="kg-yomi"><span class="kg-y"></span></p>'));
     // 句の切れ目に全角空白を入れて一字ずつ出す
@@ -3472,7 +3488,7 @@ function netOn(d){const g=NET.g;
   if(!g)return;
   if(d.t==='read'){g.round=d.round;g.cur=d.n;g.lock=0;g.reading=true;g.t0=performance.now();g.mine=false;
     document.querySelectorAll('.nf.ote').forEach(e=>e.classList.remove('ote'));netStrip('<p class="nt-y wait">…</p>');
-    netT(()=>{if(NET.g!==g||g.round!==d.round||!g.reading)return;const p=POEMS[d.n-1];speak(yomiKami(p)+'。'+yomiShimo(p));
+    netT(()=>{if(NET.g!==g||g.round!==d.round||!g.reading)return;const p=POEMS[d.n-1];speakPoem(p);
       if(!g.text){netStrip('<p class="nt-y listen">読み上げを聞いて取る</p>');return}
       const full=p.y.slice(0,3).join('　')+'\n'+p.y.slice(3).join('　');let i=0;netStrip('<p class="nt-y"></p>');
       const step=()=>{if(NET.g!==g||g.round!==d.round||!g.reading)return;i++;while(i<full.length&&/[　\n]/.test(full[i-1]))i++;const el=document.querySelector('.nt-y');if(el)el.textContent=full.slice(0,i);if(i<full.length)netT(step,/[　\n]/.test(full[i])?520:260)};step()},1000);
