@@ -269,6 +269,27 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9375rem}
 .kg-rev small.kg-rs{font-family:var(--mincho);color:var(--ink);font-size:1rem}
 .kg-y{white-space:pre-line}
 
+.nt-in{display:block;width:100%;min-height:48px;padding:8px 12px;font:inherit;font-size:1rem;border:1px solid var(--ink);border-radius:var(--r);background:var(--card);color:var(--ink)}
+.nt-code{font-size:1.5rem;letter-spacing:.4em;max-width:10em}
+.nt-lbl{display:block;font-size:.875rem;color:var(--sub);margin:6px 0 4px}
+.nt-big{font-family:var(--mincho);font-weight:700;font-size:3rem;letter-spacing:.3em;margin:0 0 10px}
+.nt-bar{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.nt-head{flex:1;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.nt-strip{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:var(--r);min-height:6.2em;padding:8px 12px}
+.nt-y{font-family:var(--mincho);font-size:1.15rem;line-height:1.5;white-space:pre-line;margin:0}
+.nt-y.wait,.nt-y.listen{color:var(--sub);font-family:var(--gothic);font-size:1rem}
+.nt-show{display:flex;gap:10px;align-items:flex-start}.nt-mo{color:var(--green)}
+.nt-who{font-size:.8125rem;color:var(--sub);margin:0}.nt-k{font-family:var(--mincho);margin:2px 0 0;line-height:1.6}
+.nt-msg{min-height:1.5em;color:var(--shu);font-size:.875rem;margin:4px 0}
+.nt-field{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.nf{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:7/10;padding:6px 4px;background:var(--card);border:5px solid var(--green);border-radius:3px;cursor:pointer;touch-action:manipulation}
+.nf.empty{border:1px dashed var(--line);background:none}
+.nf-t{writing-mode:vertical-rl;font-family:var(--mincho);font-size:1.05rem;line-height:1.35;letter-spacing:.05em;display:flex;gap:2px}
+.nf-m{position:absolute;left:4px;right:4px;bottom:6px;font-size:.75rem;font-weight:700;background:var(--card);border:1px solid var(--ink);display:none}
+.nf.ote .nf-m,.nf.got .nf-m,.nf.lost .nf-m{display:block}
+.nf.ote{border-color:var(--shu)}.nf.ote .nf-m::before{content:'お手つき'}
+.nf.got{border-color:var(--ai)}.nf.lost{opacity:.55}
+
 </style>
 </head>
 <body>
@@ -2226,7 +2247,7 @@ home(){
     <p class="note" id="lenl" style="margin-top:12px">一回の問題数</p>
     <div class="row" role="radiogroup" aria-labelledby="lenl">${[10,20,30].map(v=>`<button class="opt seg" role="radio" aria-checked="${(S.len||20)===v}" data-act="len" data-v="${v}"><b>${v}問</b></button>`).join('')}</div>
     <ul class="list" style="margin-top:10px">${Object.keys(SUBJ).map(s=>{const pl=subjectPlan(s);return `<li><button class="item" data-act="subject" data-s="${s}"><span class="t"><b>${SUBJ[s].t}</b><small>復習 ${pl.due}、新しい問題 ${pl.fresh}${pl.ahead?`、先取りの復習 ${pl.ahead}`:''}</small></span><span class="go">始める</span></button></li>`}).join('')}
-      <li><button class="item" data-act="karuta-menu"><span class="t"><b>かるた取り</b><small>読まれた歌の札を取る。ひとり、コンピュータ相手、ふたり対戦</small></span><span class="go">遊ぶ</span></button></li>
+      <li><button class="item" data-act="karuta-menu"><span class="t"><b>かるた取り</b><small>読まれた歌の札を取る。ひとり、コンピュータ相手、ふたり対戦</small></span><span class="go">遊ぶ</span></button></li><li><button class="item" data-act="net-menu"><span class="t"><b>離れた相手とかるた</b><small>2台のスマホで、合言葉の部屋に入って対戦する</small></span><span class="go">遊ぶ</span></button></li>
       <li><button class="item" data-act="longlist" data-s="kobun"><span class="t"><b>古文の長文</b><small>${LONG.filter(x=>x.sub==='kobun').length}編。時間を計って読む</small></span><span class="go">選ぶ</span></button></li>
       <li><button class="item" data-act="longlist" data-s="kanbun"><span class="t"><b>漢文の長文</b><small>${LONG.filter(x=>x.sub==='kanbun').length}編。時間を計って読む</small></span><span class="go">選ぶ</span></button></li></ul>
     ${slow?`<div class="stack" style="margin-top:14px"><button class="btn" data-act="slow">時間内に答えられなかった ${slow} 問をさらう</button></div>`:''}
@@ -2252,7 +2273,7 @@ hyaku(){
     return `<li><button class="item" data-act="deck" data-id="${id}"><span class="t"><b>${DECKS[id].title}</b><small>${DECKS[id].sub}</small></span><span class="marks" role="img" aria-label="通しで言える ${m.filter(x=>x==='b').length}首、下の句が分かる ${m.filter(x=>x==='a').length}首">${m.map(x=>`<i class="mk ${x}"></i>`).join('')}</span></button></li>`}).join('')}</ul>
   <h2 class="sec">修辞と文法</h2><ul class="list">${ORDER.hyakuR.map(id=>{const d=DECKS[id],s=stat(d.ids);return `<li><button class="item" data-act="deck" data-id="${id}"><span class="t"><b>${d.title}</b><small>${d.sub}</small></span><span class="n">${s.done} / ${s.total}</span></button></li>`}).join('')}</ul>
   <h2 class="sec">重点の歌</h2><ul class="list"><li><button class="item" data-act="major-start"><span class="t"><b>重点の歌だけを稽古する</b><small>${S.major.length} 首。作者、現代語訳、修辞、文法、句切れまで</small></span><span class="n">${(s=>s.done+' / '+s.total)(stat(majorIds()))}</span></button></li><li><button class="item" data-act="major-edit"><span class="t"><b>重点の歌を選び直す</b><small>学校の範囲に合わせて一首ずつ入れ替える</small></span><span class="go">選ぶ</span></button></li></ul>
-  <h2 class="sec">かるた取り</h2><ul class="list"><li><button class="item" data-act="karuta-menu"><span class="t"><b>かるた取り</b><small>読まれた歌の札を取る。ひとり、コンピュータ相手、ふたり対戦</small></span><span class="go">遊ぶ</span></button></li></ul>
+  <h2 class="sec">かるた取り</h2><ul class="list"><li><button class="item" data-act="karuta-menu"><span class="t"><b>かるた取り</b><small>読まれた歌の札を取る。ひとり、コンピュータ相手、ふたり対戦</small></span><span class="go">遊ぶ</span></button></li><li><button class="item" data-act="net-menu"><span class="t"><b>離れた相手とかるた</b><small>2台のスマホで、合言葉の部屋に入って対戦する</small></span><span class="go">遊ぶ</span></button></li></ul>
   <p class="note" style="margin-top:10px">印は一首ずつ。半分塗りは下の句が分かる歌、全部塗りは通しで言える歌。</p>`;
 },
 kogo(){
@@ -2380,7 +2401,7 @@ function longRows(sub){S.long=S.long||{};const row=L=>{const r=S.long[L.id];retu
   const kt=LONG.filter(x=>x.sub===sub&&x.kt),old=LONG.filter(x=>x.sub===sub&&!x.kt);
   return (kt.length?`<h3 class="kt-h">共通テスト型（約20分、5択）</h3><ul class="list">${kt.map(row).join('')}</ul><h3 class="kt-h">定番教材の読解</h3>`:'')+`<ul class="list">${old.map(row).join('')}</ul>`}
 function bgmMode(){const v=cur();
-  if(v.name==='karuta')return null;
+  if(v.name==='karuta'||v.name==='net')return null;
   if(v.name==='long')return LQ.L.sub==='kanbun'?'kan':'wa';
   if(v.name==='longlist')return v.arg==='kanbun'?'kan':'wa';
   if((v.name==='quiz'||v.name==='result')&&Q&&Q.sub)return Q.sub==='kanbun'?'kan':'wa';
@@ -2703,6 +2724,100 @@ HOOKS.after.karuta=()=>{const g=KG.g,root=document.getElementById('kg');if(!g||g
   root.addEventListener('click',e=>{const c=e.target.closest('button.kf[data-n]');if(c&&e.detail===0)kgTap(c.closest('[data-side]').dataset.side,+c.dataset.n,c)});
   window.addEventListener('resize',kgResize);
   kgReady()};
+
+/* ---------- かるた　離れた相手と（2台対戦） ---------- */
+// 中継役（Cloudflare Workers）の住所。決まったらここに入れる。空なら画面で入力してもらう
+const NET_URL_DEFAULT='';
+const NET={ws:null,side:'',code:'',st:'idle',g:null,timers:new Set(),host:false,peer:false,err:''};
+const netUrl=()=>(S.netUrl||NET_URL_DEFAULT||'').replace(/\/+$/,'');
+function netT(fn,ms){const id=setTimeout(()=>{NET.timers.delete(id);fn()},ms);NET.timers.add(id);return id}
+function netClose(){NET.timers.forEach(clearTimeout);NET.timers.clear();speakStop();if(NET.ws){try{NET.ws.onclose=null;NET.ws.close()}catch(e){}}NET.ws=null;NET.st='idle';NET.g=null;NET.peer=false}
+HOOKS.leave.push(()=>{if(cur().name!=='net'&&NET.ws)netClose()});
+function netSend(o){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(o))}
+function netConnect(code,host){
+  netClose();NET.code=code;NET.host=host;NET.st='connecting';NET.err='';
+  let ws;try{ws=new WebSocket(netUrl().replace(/^http/,'ws')+'/room/'+code)}catch(e){NET.st='error';NET.err='中継役の住所が正しくありません。';return}
+  NET.ws=ws;
+  ws.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}netOn(d)};
+  ws.onerror=()=>{if(NET.st==='connecting'){NET.st='error';NET.err='つながりませんでした。中継役の住所と、電波の状態を確かめてください。';netRender()}};
+  ws.onclose=()=>{if(NET.st!=='idle'&&NET.st!=='error'&&NET.st!=='end'){NET.st='error';NET.err='接続が切れました。';netRender()}};
+  // 一定間隔で合図を送り、つながりを保つ
+  const ping=()=>{if(NET.ws===ws){netSend({t:'ping'});netT(ping,20000)}};netT(ping,20000);
+}
+const netWho=s=>s===NET.side?'あなた':s?'相手':'だれも';
+function netOn(d){const g=NET.g;
+  if(d.t==='hello'){NET.side=d.side;NET.st='lobby';netRender();return}
+  if(d.t==='full'){NET.st='error';NET.err='この部屋はもう2人そろっています。合言葉を確かめてください。';netRender();return}
+  if(d.t==='state'){NET.peer=d.a&&d.b;if(NET.st==='lobby'||NET.st==='end')netRender();return}
+  if(d.t==='left'){if(d.side!==NET.side){NET.peer=false;if(NET.st==='play'){NET.st='end';NET.left=true;speakStop()}netRender()}return}
+  if(d.t==='quit'){if(NET.st==='play'){NET.st='end';NET.left=d.side!==NET.side;speakStop();netRender()}return}
+  if(d.t==='deal'){NET.left=false;NET.g={slots:shuffle(d.field),num:d.num,text:d.text,score:{a:0,b:0},ote:0,round:0,cur:0,lock:0,log:[],done:0};NET.st='play';netRender();netStrip('<p class="nt-y wait">まもなく始まります</p>');return}
+  if(!g)return;
+  if(d.t==='read'){g.round=d.round;g.cur=d.n;g.lock=0;g.reading=true;g.t0=performance.now();g.mine=false;
+    document.querySelectorAll('.nf.ote').forEach(e=>e.classList.remove('ote'));netStrip('<p class="nt-y wait">…</p>');
+    netT(()=>{if(NET.g!==g||g.round!==d.round||!g.reading)return;const p=POEMS[d.n-1];speak(yomiKami(p)+'。'+yomiShimo(p));
+      if(!g.text){netStrip('<p class="nt-y listen">読み上げを聞いて取る</p>');return}
+      const full=p.y.slice(0,3).join('　')+'\n'+p.y.slice(3).join('　');let i=0;netStrip('<p class="nt-y"></p>');
+      const step=()=>{if(NET.g!==g||g.round!==d.round||!g.reading)return;i++;while(i<full.length&&/[　\n]/.test(full[i-1]))i++;const el=document.querySelector('.nt-y');if(el)el.textContent=full.slice(0,i);if(i<full.length)netT(step,/[　\n]/.test(full[i])?520:260)};step()},1000);
+    return}
+  if(d.t==='ote'){if(d.side===NET.side){g.ote++;g.lock=performance.now()+d.until;se(false);const el=document.querySelector(`.nf[data-n="${d.n}"]`);if(el){el.classList.add('ote');netT(()=>el.classList.remove('ote'),d.until)}netHead('お手つき。少しの間、取れません')}return}
+  if(d.t==='won'){g.reading=false;speakStop();g.score=d.score;g.done++;const p=POEMS[d.n-1],ms=performance.now()-g.t0-1000;
+    g.log.push({n:d.n,by:d.side,ms});if(d.side===NET.side)se(true);
+    const el=document.querySelector(`.nf[data-n="${d.n}"]`);if(el){el.classList.add(d.side===NET.side?'got':'lost');el.querySelector('.nf-m').textContent=d.side?netWho(d.side)+'が取った':'だれも取らなかった'}
+    netStrip(`<div class="nt-show">${typeof motifSvg==='function'?`<span class="nt-mo">${motifSvg(p,34)}</span>`:''}<div><p class="nt-who">${d.side?netWho(d.side)+'が取った':'だれも取らなかった'}　${p.n}番　${esc(p.a)}</p><p class="nt-k">${p.k.join('　')}</p></div></div>`);
+    netHead();
+    netT(()=>{if(NET.g!==g)return;const i=g.slots.indexOf(d.n);if(i>=0){g.slots[i]=d.refill||0;const s=document.querySelector(`.nf-s[data-i="${i}"]`);if(s)s.innerHTML=netCard(g.slots[i])}},1400);
+    return}
+  if(d.t==='end'){if(g){g.score=d.score;g.oteAll=d.ote}NET.st='end';speakStop();chime();netRender();return}
+}
+function netRender(){if(cur().name==='net')render(false)}
+function netStrip(html){const e=document.getElementById('nt-strip');if(e)e.innerHTML=html}
+function netHead(msg){const g=NET.g,e=document.getElementById('nt-head');if(!e||!g)return;const me=g.score[NET.side]||0,op=g.score[NET.side==='a'?'b':'a']||0;
+  e.innerHTML=`<span>${Math.min(g.done+1,g.num)} / ${g.num}首</span><b>あなた ${me}　相手 ${op}</b>`;const s=document.getElementById('nt-msg');if(s)s.textContent=msg||''}
+function netCard(n){if(!n)return '<div class="nf empty" aria-hidden="true"></div>';const p=POEMS[n-1],t=[...(p.y[3]+p.y[4])],cols=[t.slice(0,5),t.slice(5,10),t.slice(10)].map(a=>a.join(''));
+  return `<button class="nf" data-n="${n}" aria-label="${esc(p.y[3]+p.y[4])}"><span class="nf-t">${cols.map(c=>`<span>${c}</span>`).join('')}</span><span class="nf-m"></span></button>`}
+VIEWS.netMenu=()=>{const o=S.netOpt||(S.netOpt={pool:'all',num:10,text:true});const learned=POEMS.filter(p=>S.items['h'+p.n+'a']).length;
+  return `${backBtn()}<p class="lead">離れた相手と対戦</p><p class="note">2台のスマホやタブレットで、同じ部屋に入って対戦します。一人が部屋を作り、出てきた4桁の合言葉を相手に伝えてください。</p>
+  ${netUrl()?'':`<h2 class="sec">中継役の住所</h2><p class="note">Cloudflareに置いた中継役の住所（https:// で始まる）を入れてください。この端末に保存されます。</p><label class="nt-lbl" for="nt-url">住所</label><input id="nt-url" class="nt-in" inputmode="url" autocomplete="off" placeholder="https://kotonoha-karuta.○○.workers.dev"><div class="row" style="margin-top:8px"><button class="btn" data-act="net-url">保存する</button></div>`}
+  <h2 class="sec">部屋を作る</h2>
+  <p class="note" id="ntp">使う歌</p><div class="row" role="radiogroup" aria-labelledby="ntp">${[['all','百首すべて'],['learned',`覚えた歌（${learned}首）`]].map(([k,l])=>`<button class="opt seg" role="radio" aria-checked="${o.pool===k}" data-act="net-opt" data-k="pool" data-v="${k}"${k==='learned'&&learned<8?' disabled':''}><b>${l}</b></button>`).join('')}</div>
+  ${learned<8?'<p class="note">覚えた歌が8首以上になると選べます。</p>':''}
+  <p class="note" id="ntn" style="margin-top:10px">読む数</p><div class="row" role="radiogroup" aria-labelledby="ntn">${[10,20,50].map(v=>`<button class="opt seg" role="radio" aria-checked="${o.num===v}" data-act="net-opt" data-k="num" data-v="${v}"><b>${v}首</b></button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" data-act="net-create"${netUrl()?'':' disabled'}>部屋を作る</button></div>
+  <h2 class="sec">部屋に入る</h2><label class="nt-lbl" for="nt-code">相手から聞いた4桁の合言葉</label><input id="nt-code" class="nt-in nt-code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+  <p class="warn" id="nt-err" role="alert"></p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="net-join"${netUrl()?'':' disabled'}>部屋に入る</button></div>
+  ${netUrl()?`<p class="note" style="margin-top:20px">中継役　${esc(netUrl())}　<button class="back" data-act="net-url-clear">変える</button></p>`:''}`};
+VIEWS.net=()=>{const g=NET.g;
+  if(NET.st==='connecting')return `<p class="lead">つないでいます</p><p class="note">合言葉 ${NET.code}</p><div class="row"><button class="btn" data-act="net-leave">やめる</button></div>`;
+  if(NET.st==='error')return `<p class="lead">対戦できませんでした</p><p>${NET.err}</p><div class="row" style="margin-top:14px"><button class="btn pri" data-act="net-leave">戻る</button></div>`;
+  if(NET.st==='lobby')return `<p class="lead">${NET.host?'部屋を作りました':'部屋に入りました'}</p>
+    <p class="note">合言葉</p><p class="nt-big">${NET.code}</p>
+    <p>${NET.peer?'相手が入りました。':NET.host?'この合言葉を相手に伝え、入ってくるのを待っています。':'相手を待っています。'}</p>
+    ${NET.host?`<div class="row" style="margin-top:14px"><button class="btn pri big" data-act="net-start"${NET.peer?'':' disabled'}>対戦を始める</button></div>`:NET.peer?'<p class="note">相手が始めるのを待っています。</p>':''}
+    <div class="row" style="margin-top:14px"><button class="btn" data-act="net-leave">部屋を出る</button></div>`;
+  if(NET.st==='end'){const me=g?g.score[NET.side]||0:0,op=g?g.score[NET.side==='a'?'b':'a']||0:0;
+    return `<p class="lead">${NET.left?'相手が抜けたので終わりました':me>op?'あなたの勝ち':me<op?'相手の勝ち':'引き分け'}</p><p class="score">${me}<small>対 ${op}</small></p>
+    ${g&&g.log.length?`<h2 class="sec">読まれた歌</h2><ul class="res">${g.log.map(r=>{const p=POEMS[r.n-1];return `<li><span class="m ${r.by===NET.side?'ok':'ng'}">${r.by?netWho(r.by):'なし'}</span><span>${p.k.slice(0,3).join('　')}<small>${p.k[3]}　${p.k[4]}　${p.n}番</small></span></li>`}).join('')}</ul>`:''}
+    <div class="row" style="margin-top:18px">${NET.host&&NET.peer&&!NET.left?'<button class="btn pri" data-act="net-start">もう一度対戦する</button>':''}${!NET.host&&NET.peer&&!NET.left?'<p class="note">相手がもう一度始めると、そのまま次の対戦になります。</p>':''}<button class="btn" data-act="net-leave">部屋を出る</button></div>`}
+  if(NET.st==='play'&&g)return `<div class="nt"><div class="nt-bar"><button class="btn quiet" data-act="net-quit">やめる</button><div id="nt-head" class="nt-head"></div></div>
+    <div id="nt-strip" class="nt-strip"></div><p id="nt-msg" class="nt-msg" role="status"></p>
+    <div class="nt-field">${g.slots.map((n,i)=>`<div class="nf-s" data-i="${i}">${netCard(n)}</div>`).join('')}</div></div>`;
+  return `${backBtn()}<p>部屋に入っていません。</p>`};
+HOOKS.after.net=()=>{if(NET.st==='play'){netHead();const f=document.querySelector('.nt-field');if(f&&!f.dataset.on){f.dataset.on=1;
+  f.addEventListener('pointerdown',e=>{const b=e.target.closest('.nf[data-n]');const g=NET.g;if(!b||!g||!g.reading)return;e.preventDefault();
+    if(performance.now()<g.lock){netHead('お手つき。少しの間、取れません');return}netSend({t:'take',round:g.round,n:+b.dataset.n})})}}};
+Object.assign(ACT,{
+  'net-menu':()=>go('netMenu'),
+  'net-opt':d=>{const o=S.netOpt;o[d.k]=d.k==='num'?+d.v:d.v;save();render(false)},
+  'net-url':()=>{const v=(document.getElementById('nt-url').value||'').trim();if(!/^https?:\/\/[^\s]+$/.test(v)){const e=document.getElementById('nt-err');if(e)e.textContent='https:// で始まる住所を入れてください。';return}S.netUrl=v;save();render(false)},
+  'net-url-clear':()=>{delete S.netUrl;save();render(false)},
+  'net-create':()=>{const code=String(1000+Math.floor(Math.random()*9000));netConnect(code,true);go('net')},
+  'net-join':()=>{const v=(document.getElementById('nt-code').value||'').replace(/\D/g,'');if(v.length!==4){document.getElementById('nt-err').textContent='4桁の数字を入れてください。';return}netConnect(v,false);go('net')},
+  'net-start':()=>{const o=S.netOpt||{pool:'all',num:10,text:true},pool=(o.pool==='learned'?POEMS.filter(p=>S.items['h'+p.n+'a']):POEMS).map(p=>p.n);
+    const vw=document.documentElement.clientWidth;netSend({t:'start',pool,num:Math.min(o.num,pool.length),slots:vw<600?12:20,text:o.text!==false})},
+  'net-quit':()=>{netSend({t:'quit'});NET.st='end';NET.left=false;speakStop();render(false)},
+  'net-leave':()=>{netClose();stack=[{name:stack[0].name}];go('netMenu')}
+});
 
 </script>
 </body>
