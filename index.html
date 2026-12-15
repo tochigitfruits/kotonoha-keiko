@@ -192,6 +192,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9375rem}
 .ctl li{padding:4px 0;border-bottom:1px solid var(--line);font-family:var(--mincho)}
 .ctl em.why{display:block;font-style:normal;font-family:var(--gothic);font-size:.8125rem;color:var(--sub)}
 
+.rate{width:100%;min-height:44px;accent-color:var(--green)}
+
 /* かるた取り */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .motif{display:block;flex:none}
@@ -2639,7 +2641,7 @@ if(TTS.ok){['touchend','click','keydown'].forEach(ev=>document.addEventListener(
 // text を読み上げる。読み上げを始められたら true。終わったら onend を呼ぶ
 function speak(text,onend,rate){
   if(!TTS.ok||S.yomi===false)return false;
-  try{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=rate||.85;u.pitch=1;u.volume=1;
+  try{const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=Math.min(2,(rate||.85)*(S.yomiRate||1));u.pitch=1;u.volume=1;
     const v=TTS.voice||ttsVoice();if(v)u.voice=v;
     u.onstart=()=>{TTS.last='start'};u.onerror=e=>{TTS.last='error:'+(e&&e.error||'')};if(onend)u.onend=onend;TTS.u=u;
     if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
@@ -2660,11 +2662,11 @@ function ttsTest(out){
   setTimeout(()=>{if(!started&&out.isConnected)out.textContent=`3秒待っても読み上げが始まりませんでした。声の数 ${vs.length}、日本語の声 ${ja.length}。`},3000);
 }
 function speakStop(){if(TTS.ok)try{speechSynthesis.cancel()}catch(e){}try{YOMI.el&&YOMI.el.pause()}catch(e){}}
-// 録音した読み上げ（yomi/001.m4a〜100.m4a）。読めなければ合成音声で読む
+// 録音した読み上げ（yomi/001.mp3〜100.m4a）。読めなければ合成音声で読む
 const YOMI={el:null,ok:true,unlocked:false};
 function yomiEl(){if(!YOMI.el&&typeof Audio!=='undefined'){YOMI.el=new Audio();YOMI.el.preload='auto'}return YOMI.el}
 function yomiUnlock(){if(YOMI.unlocked)return;const el=yomiEl();if(!el)return;YOMI.unlocked=true;
-  try{el.muted=true;el.src='yomi/001.m4a';const pr=el.play();if(pr&&pr.then)pr.then(()=>{el.pause();el.muted=false},()=>{el.muted=false;YOMI.unlocked=false});else{el.pause();el.muted=false}}catch(e){el.muted=false}}
+  try{el.muted=true;el.src='yomi/001.mp3';const pr=el.play();if(pr&&pr.then)pr.then(()=>{el.pause();el.muted=false},()=>{el.muted=false;YOMI.unlocked=false});else{el.pause();el.muted=false}}catch(e){el.muted=false}}
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,yomiUnlock,{capture:true,passive:true}));
 function speakPoem(p,onend){
   if(S.yomi===false)return false;const el=yomiEl(),tts=()=>speak(yomiKami(p)+'。'+yomiShimo(p),onend);
@@ -2672,9 +2674,15 @@ function speakPoem(p,onend){
   try{if(TTS.ok)speechSynthesis.cancel()}catch(e){}
   let done=false;const fail=()=>{if(done)return;done=true;tts()};
   el.onended=()=>{if(!done){done=true;onend&&onend()}};el.onerror=fail;
-  el.muted=false;el.src='yomi/'+String(p.n).padStart(3,'0')+'.m4a';
-  try{const pr=el.play();if(pr&&pr.catch)pr.catch(fail)}catch(e){fail()}
+  el.muted=false;el.src='yomi/'+String(p.n).padStart(3,'0')+'.mp3';
+  try{el.preservesPitch=true;el.webkitPreservesPitch=true;el.defaultPlaybackRate=el.playbackRate=S.yomiRate||1}catch(e){}
+  try{const pr=el.play();if(pr&&pr.catch)pr.catch(fail);try{el.playbackRate=S.yomiRate||1}catch(e){}}catch(e){fail()}
   return true}
+
+// 読む速さのスライダー（音の設定）
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='yomi-rate')return;S.yomiRate=+t.value;const o=document.getElementById('yomi-rate-v');if(o)o.textContent=yomiRateTxt();try{if(YOMI.el)YOMI.el.playbackRate=S.yomiRate}catch(er){}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='yomi-rate'){save();speakPoem(POEMS[0])}});
+const yomiRateTxt=()=>{const r=S.yomiRate||1;return r===1?'ふつう':(r<1?'ゆっくり':'速め')+'（'+r.toFixed(1)+'倍）'};
 
 /* ---------- データの整形 ---------- */
 const rows=raw=>raw.split('\n').map(l=>l.split('~'));
@@ -3188,6 +3196,9 @@ const ACT={
     <button class="opt" role="switch" aria-checked="${S.bgm}" data-act="tg" data-k="bgm"><b>BGM</b><small>${S.bgm?'あり':'なし'}</small></button>
     <button class="opt" role="switch" aria-checked="${S.se}" data-act="tg" data-k="se"><b>効果音</b><small>${S.se?'あり':'なし'}</small></button>
     <button class="opt" role="switch" aria-checked="${S.yomi!==false}" data-act="tg" data-k="yomi"><b>歌の読み上げ</b><small>${S.yomi!==false?'あり':'なし'}</small></button>
+    <label class="nt-lbl" for="yomi-rate" style="margin-top:12px">読む速さ　<b id="yomi-rate-v">${yomiRateTxt()}</b></label>
+    <input id="yomi-rate" class="rate" type="range" min="0.6" max="1.4" step="0.1" value="${S.yomiRate||1}" aria-describedby="yomi-rate-v">
+    <p class="note">指を離すと、一首目をその速さで読みます。</p>
     <button class="opt" role="switch" aria-checked="${S.yomiVoice!=='tts'}" data-act="tg" data-k="yomiVoice"><b>録音した声で読む</b><small>${S.yomiVoice!=='tts'?'録音の声':'端末の合成音声'}</small></button>
     ${TTS.ok?`<div class="row" style="margin-top:10px"><button class="btn quiet" data-act="tts-test">声のテスト</button></div><p class="note" id="ttsout" role="status"></p>`:''}
     <p class="note" style="margin-top:14px" id="vl">BGMの大きさ</p><div class="row" role="radiogroup" aria-labelledby="vl">${[[.5,'小'],[1,'中'],[1.7,'大']].map(([v,l])=>`<button class="opt" style="flex:1;margin-top:4px;justify-content:center" role="radio" aria-checked="${(S.vol||1)===v}" data-act="vol" data-v="${v}"><b>${l}</b></button>`).join('')}</div>
