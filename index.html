@@ -2034,6 +2034,9 @@ SHIKI2.forEach((x,i)=>{const same=SHIKI2.filter(y=>y.ty===x.ty),oth=same.filter(
   if(same.some(y=>y!==x&&y.cat===x.cat&&y.n!==x.n)&&oth.length>=4)RT_IDS.push('RtC'+i)});
 KAKE.forEach((_,i)=>RT_IDS.push('RtK'+i,'RtE'+i));KAKE_GROUP.forEach(i=>RT_IDS.push('RtS'+i));
 MAKURA.forEach((_,i)=>RT_IDS.push('RtM'+i));JO.forEach((x,i)=>{if(x.how)RT_IDS.push('RtJ'+i)});Object.keys(KUGIRE).forEach(n=>RT_IDS.push('RtQ'+n));
+// 種類ごとに分けて順番に混ぜる（データの順のままだと、はじめのうち「ぬ」ばかり出る）
+{const g={};RT_IDS.forEach(id=>{const k=id.slice(0,3)+(/^Rt[ABC]/.test(id)?SHIKI2[parseInt(id.slice(3))].ty:'');(g[k]=g[k]||[]).push(id)});
+ const qs=Object.values(g).map(a=>shuffle(a));RT_IDS.length=0;while(qs.some(a=>a.length))for(const a of shuffle(qs))if(a.length)RT_IDS.push(a.shift())}
 function makeRt(id){const ty=id[2],i=parseInt(id.slice(3));
   if(ty==='A'||ty==='B'||ty==='C'){const x=SHIKI2[i],same=SHIKI2.filter(y=>y.ty===x.ty&&y!==x),oth=same.filter(y=>y.cat!==x.cat);let opts,correct,ask,sub='',lab;
     if(ty==='A'){opts=[x,...pickN(oth,4)];correct=x;ask=`次の傍線部の「${x.ty}」のうち、${x.cat}であるものを一つ選べ。`;lab=`「${x.ty}」の識別（${x.cat}）`}
