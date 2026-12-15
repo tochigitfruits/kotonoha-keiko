@@ -1,5 +1,5 @@
 # ことのは稽古帖　かるたの2台対戦の中継役
-name = "kotonoha-karuta"
+name = "kotonoha-keiko"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
 
