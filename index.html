@@ -194,6 +194,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9375rem}
 
 .rate{width:100%;min-height:44px;accent-color:var(--green)}
 
+/* 起動ごとに替わる背景の絵（読めるように紙の色を重ねる） */
+body.has-bg::before{content:'';position:fixed;inset:0;z-index:-2;background:var(--bgimg) center/cover no-repeat}
+body.has-bg::after{content:'';position:fixed;inset:0;z-index:-1;background:var(--paper);opacity:.78;pointer-events:none}
+body.has-bg{background:transparent}
+
 /* かるた取り */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .motif{display:block;flex:none}
@@ -3195,6 +3200,7 @@ const ACT={
   'sound-open':d=>openDlg(`<h2 id="dt">音</h2><p class="note">BGMは和風、漢文の稽古中は中国風に替わります。</p>
     <button class="opt" role="switch" aria-checked="${S.bgm}" data-act="tg" data-k="bgm"><b>BGM</b><small>${S.bgm?'あり':'なし'}</small></button>
     <button class="opt" role="switch" aria-checked="${S.se}" data-act="tg" data-k="se"><b>効果音</b><small>${S.se?'あり':'なし'}</small></button>
+    <button class="opt" role="switch" aria-checked="${!S.bgOff}" data-act="tg" data-k="bgOff"><b>背景の絵</b><small>${S.bgOff?'なし':'起動のたびに替わる'}</small></button>
     <button class="opt" role="switch" aria-checked="${S.yomi!==false}" data-act="tg" data-k="yomi"><b>歌の読み上げ</b><small>${S.yomi!==false?'あり':'なし'}</small></button>
     <label class="nt-lbl" for="yomi-rate" style="margin-top:12px">読む速さ　<b id="yomi-rate-v">${yomiRateTxt()}</b></label>
     <input id="yomi-rate" class="rate" type="range" min="0.6" max="1.4" step="0.1" value="${S.yomiRate||1}" aria-describedby="yomi-rate-v">
@@ -3205,7 +3211,7 @@ const ACT={
     <p class="note" style="margin-top:14px" id="vl">BGMの大きさ</p><div class="row" role="radiogroup" aria-labelledby="vl">${[[.5,'小'],[1,'中'],[1.7,'大']].map(([v,l])=>`<button class="opt" style="flex:1;margin-top:4px;justify-content:center" role="radio" aria-checked="${(S.vol||1)===v}" data-act="vol" data-v="${v}"><b>${l}</b></button>`).join('')}</div>
     <div class="row" style="margin-top:16px"><button class="btn pri" data-act="dlg-close">閉じる</button></div>`,d&&d.f),
   'tts-test':()=>{const o=document.getElementById('ttsout');if(o)ttsTest(o)},
-  tg:d=>{if(d.k==='yomi')S.yomi=S.yomi===false;else if(d.k==='yomiVoice')S.yomiVoice=S.yomiVoice==='tts'?'rec':'tts';else if(d.k==='yomiStyle')S.yomiStyle=S.yomiStyle==='plain'?'hyaku':'plain';else S[d.k]=!S[d.k];save();chrome();ACT['sound-open']({f:`[data-k=${d.k}]`})},
+  tg:d=>{if(d.k==='yomi')S.yomi=S.yomi===false;else if(d.k==='yomiVoice')S.yomiVoice=S.yomiVoice==='tts'?'rec':'tts';else if(d.k==='yomiStyle')S.yomiStyle=S.yomiStyle==='plain'?'hyaku':'plain';else S[d.k]=!S[d.k];if(d.k==='bgOff'&&S.bgOff)document.body.classList.remove('has-bg');save();chrome();ACT['sound-open']({f:`[data-k=${d.k}]`})},
   vol:d=>{S.vol=+d.v;save();if(bgm.bus)bgm.bus.gain.setTargetAtTime(bgmVol(),AC.currentTime,.2);ACT['sound-open']({f:`[data-v="${d.v}"]`})},
   'tempo-open':()=>openDlg(`<h2 id="dt">制限時間を選ぶ</h2><p class="note">1問にかけてよい時間の目安です。歌や文法の問題は読む量に合わせて長めに計ります。</p>
     <div role="radiogroup" aria-labelledby="dt">${Object.entries(TEMPI).map(([k,t])=>`<button class="opt" role="radio" aria-checked="${k===S.tempo}" data-act="tempo" data-k="${k}"><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>`),
@@ -3229,6 +3235,12 @@ document.addEventListener('keydown',e=>{
 });
 HOOKS.leave.push(()=>speakStop());
 render(false);
+
+// 背景の絵：bg/01.jpg〜（横長の画面では 01w.jpg があればそちら）。起動のたびに前回と違う一枚を選ぶ
+const BG_N=8;
+(function(){if(S.bgOff)return;let last=+(S.bgLast||0),i;do{i=1+Math.floor(Math.random()*BG_N)}while(BG_N>1&&i===last);
+  const nn=String(i).padStart(2,'0'),wide=innerWidth>innerHeight*1.1,tries=wide?[`bg/${nn}w.jpg`,`bg/${nn}.jpg`]:[`bg/${nn}.jpg`];
+  const tryLoad=k=>{if(k>=tries.length)return;const im=new Image();im.onload=()=>{document.body.style.setProperty('--bgimg',`url("${tries[k]}")`);document.body.classList.add('has-bg');S.bgLast=i;save()};im.onerror=()=>tryLoad(k+1);im.src=tries[k]};tryLoad(0)})();
 
 /* ---------- かるた取り ---------- */
 /* 小さな印（すべて自作の単色の図形。currentColor で塗る） */
