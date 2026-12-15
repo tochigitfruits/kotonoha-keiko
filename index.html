@@ -2674,7 +2674,7 @@ function speakPoem(p,onend){
   try{if(TTS.ok)speechSynthesis.cancel()}catch(e){}
   let done=false;const fail=()=>{if(done)return;done=true;tts()};
   el.onended=()=>{if(!done){done=true;onend&&onend()}};el.onerror=fail;
-  el.muted=false;el.src='yomi/'+String(p.n).padStart(3,'0')+'.mp3';
+  el.muted=false;el.src=(S.yomiStyle==='plain'?'yomi/':'yomi2/')+String(p.n).padStart(3,'0')+'.mp3';
   try{el.preservesPitch=true;el.webkitPreservesPitch=true;el.defaultPlaybackRate=el.playbackRate=S.yomiRate||1}catch(e){}
   try{const pr=el.play();if(pr&&pr.catch)pr.catch(fail);try{el.playbackRate=S.yomiRate||1}catch(e){}}catch(e){fail()}
   return true}
@@ -3199,12 +3199,13 @@ const ACT={
     <label class="nt-lbl" for="yomi-rate" style="margin-top:12px">読む速さ　<b id="yomi-rate-v">${yomiRateTxt()}</b></label>
     <input id="yomi-rate" class="rate" type="range" min="0.6" max="1.4" step="0.1" value="${S.yomiRate||1}" aria-describedby="yomi-rate-v">
     <p class="note">指を離すと、一首目をその速さで読みます。</p>
+    <button class="opt" role="switch" aria-checked="${S.yomiStyle!=='plain'}" data-act="tg" data-k="yomiStyle"${S.yomiVoice==='tts'?' disabled':''}><b>読み方</b><small>${S.yomiStyle!=='plain'?'句の終わりを伸ばし、下の句を2回':'ふつうに一度'}</small></button>
     <button class="opt" role="switch" aria-checked="${S.yomiVoice!=='tts'}" data-act="tg" data-k="yomiVoice"><b>録音した声で読む</b><small>${S.yomiVoice!=='tts'?'録音の声':'端末の合成音声'}</small></button>
     ${TTS.ok?`<div class="row" style="margin-top:10px"><button class="btn quiet" data-act="tts-test">声のテスト</button></div><p class="note" id="ttsout" role="status"></p>`:''}
     <p class="note" style="margin-top:14px" id="vl">BGMの大きさ</p><div class="row" role="radiogroup" aria-labelledby="vl">${[[.5,'小'],[1,'中'],[1.7,'大']].map(([v,l])=>`<button class="opt" style="flex:1;margin-top:4px;justify-content:center" role="radio" aria-checked="${(S.vol||1)===v}" data-act="vol" data-v="${v}"><b>${l}</b></button>`).join('')}</div>
     <div class="row" style="margin-top:16px"><button class="btn pri" data-act="dlg-close">閉じる</button></div>`,d&&d.f),
   'tts-test':()=>{const o=document.getElementById('ttsout');if(o)ttsTest(o)},
-  tg:d=>{if(d.k==='yomi')S.yomi=S.yomi===false;else if(d.k==='yomiVoice')S.yomiVoice=S.yomiVoice==='tts'?'rec':'tts';else S[d.k]=!S[d.k];save();chrome();ACT['sound-open']({f:`[data-k=${d.k}]`})},
+  tg:d=>{if(d.k==='yomi')S.yomi=S.yomi===false;else if(d.k==='yomiVoice')S.yomiVoice=S.yomiVoice==='tts'?'rec':'tts';else if(d.k==='yomiStyle')S.yomiStyle=S.yomiStyle==='plain'?'hyaku':'plain';else S[d.k]=!S[d.k];save();chrome();ACT['sound-open']({f:`[data-k=${d.k}]`})},
   vol:d=>{S.vol=+d.v;save();if(bgm.bus)bgm.bus.gain.setTargetAtTime(bgmVol(),AC.currentTime,.2);ACT['sound-open']({f:`[data-v="${d.v}"]`})},
   'tempo-open':()=>openDlg(`<h2 id="dt">制限時間を選ぶ</h2><p class="note">1問にかけてよい時間の目安です。歌や文法の問題は読む量に合わせて長めに計ります。</p>
     <div role="radiogroup" aria-labelledby="dt">${Object.entries(TEMPI).map(([k,t])=>`<button class="opt" role="radio" aria-checked="${k===S.tempo}" data-act="tempo" data-k="${k}"><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>`),
