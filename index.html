@@ -185,6 +185,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9375rem}
 .kt-talk p{margin:0 0 4px}
 .kt-h{font-family:var(--mincho);font-size:1rem;margin:16px 0 0;color:var(--sub)}
 
+.ul{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.pn{font-family:var(--gothic);font-size:.75rem;color:var(--sub);margin-left:4px}
+.ctx-t{font-family:var(--mincho);font-size:1.125rem}
+.ctl{list-style:none;padding:0;margin:8px 0 0}
+.ctl li{padding:4px 0;border-bottom:1px solid var(--line);font-family:var(--mincho)}
+.ctl em.why{display:block;font-style:normal;font-family:var(--gothic);font-size:.8125rem;color:var(--sub)}
+
 /* かるた取り */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .motif{display:block;flex:none}
@@ -1423,6 +1430,77 @@ const RAW_KATSU=`1~露に〔ぬれ〕つつ~濡る~ラ行下二段活用~連用�
 54~〔かたけれ〕ば~かたし~形容詞ク活用~已然形~
 80~〔長から〕む~長し~形容詞ク活用~未然形~`;
 
+// 識別の用例。番号~文脈（〔〕が問う語）~語の種類~用法
+const RAW_SHIKI2=`11~漕ぎ出で〔ぬ〕と~ぬ~完了の助動詞
+28~かれ〔ぬ〕と思へば~ぬ~完了の助動詞
+78~幾夜寝覚め〔ぬ〕~ぬ~完了の助動詞
+36~明け〔ぬる〕を~ぬ~完了の助動詞
+13~淵となり〔ぬる〕~ぬ~完了の助動詞
+52~明け〔ぬれ〕ば~ぬ~完了の助動詞
+55~なり〔ぬれ〕ど~ぬ~完了の助動詞
+20~わび〔ぬれ〕ば~ぬ~完了の助動詞
+61~にほひ〔ぬる〕かな~ぬ~完了の助動詞
+10~知るも知ら〔ぬ〕も~ぬ~打消の助動詞
+37~つらぬきとめ〔ぬ〕玉~ぬ~打消の助動詞
+57~わか〔ぬ〕間に~ぬ~打消の助動詞
+65~ほさ〔ぬ〕袖だに~ぬ~打消の助動詞
+87~まだひ〔ぬ〕~ぬ~打消の助動詞
+92~潮干に見え〔ぬ〕~ぬ~打消の助動詞
+97~来〔ぬ〕人を~ぬ~打消の助動詞
+32~流れもあへ〔ぬ〕~ぬ~打消の助動詞
+75~秋もい〔ぬ〕めり~ぬ~動詞の活用語尾
+7~春日〔なる〕~なり~存在の助動詞
+20~難波〔なる〕~なり~存在の助動詞
+8~人はいふ〔なり〕~なり~伝聞・推定の助動詞
+94~衣うつ〔なり〕~なり~伝聞・推定の助動詞
+83~鹿ぞ鳴く〔なる〕~なり~伝聞・推定の助動詞
+32~紅葉〔なり〕けり~なり~断定の助動詞
+69~錦〔なり〕けり~なり~断定の助動詞
+96~わが身〔なり〕けり~なり~断定の助動詞
+100~昔〔なり〕けり~なり~断定の助動詞
+98~しるし〔なり〕ける~なり~断定の助動詞
+13~淵と〔なり〕ぬる~なり~動詞
+45~いたづらに〔なり〕ぬべき~なり~動詞
+55~久しく〔なり〕ぬれど~なり~動詞
+38~忘ら〔るる〕~る~受身の助動詞
+77~岩にせか〔るる〕~る~受身の助動詞
+25~人に知ら〔れ〕で~る~受身の助動詞
+84~しのば〔れ〕む~る~自発の助動詞
+6~渡せ〔る〕橋に~る~完了（存続）の助動詞「り」
+31~降れ〔る〕白雪~る~完了（存続）の助動詞「り」
+47~しげれ〔る〕宿の~る~完了（存続）の助動詞「り」
+81~月ぞ残れ〔る〕~る~完了（存続）の助動詞「り」
+29~置きまどはせ〔る〕~る~完了（存続）の助動詞「り」
+10~行くも帰〔る〕も~る~動詞の活用語尾
+2~夏来〔に〕けらし~に~完了の助動詞
+9~移り〔に〕けりな~に~完了の助動詞
+40~色に出で〔に〕けり~に~完了の助動詞
+41~まだき立ち〔に〕けり~に~完了の助動詞
+73~咲き〔に〕けり~に~完了の助動詞
+57~雲隠れ〔に〕し~に~完了の助動詞
+14~乱れそめ〔に〕し~に~完了の助動詞
+47~秋は来〔に〕けり~に~完了の助動詞
+23~秋〔に〕はあらねど~に~断定の助動詞
+31~見るまで〔に〕~に~格助詞
+4~田子の浦〔に〕~に~格助詞
+15~春の野〔に〕~に~格助詞
+29~心あて〔に〕~に~格助詞
+9~いたづら〔に〕~に~形容動詞の活用語尾
+44~なかなか〔に〕~に~形容動詞の活用語尾
+45~身のいたづら〔に〕~に~形容動詞の活用語尾
+7~出で〔し〕月かも~し~過去の助動詞
+21~いひ〔し〕ばかりに~し~過去の助動詞
+57~見〔し〕やそれとも~し~過去の助動詞
+59~月を見〔し〕かな~し~過去の助動詞
+30~つれなく見え〔し〕~し~過去の助動詞
+84~憂しと見〔し〕世ぞ~し~過去の助動詞
+9~ながめせ〔し〕まに~し~過去の助動詞
+16~まつと〔し〕聞かば~し~強意の副助詞
+44~絶えて〔し〕なくは~し~強意の副助詞
+25~名に〔し〕負はば~し~強意の副助詞
+84~憂〔し〕と見し~し~形容詞の活用語尾
+3~ながなが〔し〕夜を~し~形容詞の活用語尾`;
+
 // 共通テスト型の読解セット（古文3・漢文3）。本文は古典の原文。訳・訓点・設問・解説は書き下ろし。
 // 選択肢は先頭が正解（アプリ側で並べ替える）。〖ラベル|…〗は傍線部。漢文の kun は {送り仮名|返り点}。
 const LONG_KT=[
@@ -1936,6 +2014,53 @@ deck('bunpo','bungaku','文学史','作品の作者、時代とジャンル',BUN
 deck('kanbun','kango0','重要語 一','読みと意味',KANGO.slice(0,25).map((_,i)=>'w'+i),()=>kangoTable(0,25));
 deck('kanbun','kango1','重要語 二','読みと意味',KANGO.slice(25,49).map((_,i)=>'w'+(25+i)),()=>kangoTable(25,49));
 deck('kanbun','kango2','重要語 三','副詞と、読み分ける字',KANGO.slice(49).map((_,i)=>'w'+(49+i)),()=>kangoTable(49,KANGO.length));
+
+/* ---------- 共通テスト型の修辞・文法（傍線部を並べて選ぶ） ---------- */
+const SHIKI2=rows(RAW_SHIKI2).map(([n,ctx,ty,cat])=>({n:+n,ctx,ty,cat,w:ctx.match(/〔(.*)〕/)[1]}));
+const ulCtx=s=>s.replace(/〔(.*)〕/,'<span class="ul">$1</span>');
+const optCtx=(ctx,n)=>`${ulCtx(ctx)}<small class="pn">（${n}番）</small>`;
+const pickN=(arr,k)=>shuffle(arr).slice(0,k);
+const kakeKey=x=>x.b.replace(/（.*/,'');
+const KAKE_GROUP=KAKE.map((x,i)=>i).filter(i=>KAKE.some((y,j)=>j!==i&&y.n!==KAKE[i].n&&kakeKey(y)===kakeKey(KAKE[i])));
+function kakeCtx(x){const p=POEMS[x.n-1],parts=x.w.split('・');
+  return p.k.filter(ph=>parts.some(pt=>ph.includes(pt))).map(ph=>parts.reduce((h,pt)=>h.includes(pt)&&!h.includes('class="ul"')?h.replace(pt,`<span class="ul">${pt}</span>`):h,ph)).join('　')+`<small class="pn">（${x.n}番）</small>`}
+const isKakeWord=(n,w)=>KAKE.some(k=>k.n===n&&k.w.split('・').some(pt=>pt.includes(w)||w.includes(pt)));
+function ctList(items){return `<ul class="ctl">${items.map(([html,why])=>`<li>${html}<em class="why">${why}</em></li>`).join('')}</ul>`}
+function mk5(id,head,ask,sub,correct,dists,label,ansText,exp,mincho){const all=shuffle([correct,...dists]);return {id,kind:'choice',w:2.4,maru:true,mincho,head,ask,sub,choices:all,ans:all.indexOf(correct),label,ansText,exp}}
+const RT_IDS=[];
+SHIKI2.forEach((x,i)=>{const same=SHIKI2.filter(y=>y.ty===x.ty),oth=same.filter(y=>y.cat!==x.cat);
+  if(oth.length>=4)RT_IDS.push('RtA'+i);
+  const big=Object.entries(oth.reduce((m,y)=>(m[y.cat]=(m[y.cat]||0)+1,m),{})).filter(([,c])=>c>=4);if(big.length)RT_IDS.push('RtB'+i);
+  if(same.some(y=>y!==x&&y.cat===x.cat&&y.n!==x.n)&&oth.length>=4)RT_IDS.push('RtC'+i)});
+KAKE.forEach((_,i)=>RT_IDS.push('RtK'+i,'RtE'+i));KAKE_GROUP.forEach(i=>RT_IDS.push('RtS'+i));
+MAKURA.forEach((_,i)=>RT_IDS.push('RtM'+i));JO.forEach((x,i)=>{if(x.how)RT_IDS.push('RtJ'+i)});Object.keys(KUGIRE).forEach(n=>RT_IDS.push('RtQ'+n));
+function makeRt(id){const ty=id[2],i=parseInt(id.slice(3));
+  if(ty==='A'||ty==='B'||ty==='C'){const x=SHIKI2[i],same=SHIKI2.filter(y=>y.ty===x.ty&&y!==x),oth=same.filter(y=>y.cat!==x.cat);let opts,correct,ask,sub='',lab;
+    if(ty==='A'){opts=[x,...pickN(oth,4)];correct=x;ask=`次の傍線部の「${x.ty}」のうち、${x.cat}であるものを一つ選べ。`;lab=`「${x.ty}」の識別（${x.cat}）`}
+    else if(ty==='B'){const g=Object.entries(oth.reduce((m,y)=>((m[y.cat]=m[y.cat]||[]).push(y),m),{})).filter(([,a])=>a.length>=4);const grp=g[rnd(g.length)][1];opts=[x,...pickN(grp,4)];correct=x;ask=`次の傍線部の「${x.ty}」のうち、文法的な意味・用法が他と異なるものを一つ選べ。`;lab=`「${x.ty}」の識別（仲間はずれ）`}
+    else{const sm=pickN(same.filter(y=>y.cat===x.cat&&y.n!==x.n),1)[0];opts=[sm,...pickN(oth,4)];correct=sm;sub=`<span class="ctx-t">${optCtx(x.ctx,x.n)}</span>`;ask=`右の傍線部の「${x.ty}」と文法的に同じものを、次のうちから一つ選べ。`.replace('右の','上の');lab=`「${x.ty}」の識別（同じ用法）`}
+    const ex=`<p>正解は「${correct.cat}」の例。</p>`+ctList([...(ty==='C'?[[optCtx(x.ctx,x.n)+'（問題文）',x.cat]]:[]),...opts.map(o=>[optCtx(o.ctx,o.n),o.cat])]);
+    return mk5(id,'百人一首　共通テスト型の識別',ask,sub,optCtx(correct.ctx,correct.n),opts.filter(o=>o!==correct).map(o=>optCtx(o.ctx,o.n)),lab,`${correct.ctx.replace(/[〔〕]/g,'')}（${correct.n}番）　${correct.cat}`,ex,true)}
+  if(ty==='K'){const x=KAKE[i];const pool=[...KATSU.map(k=>({n:k.n,html:optCtx(k.ctx,k.n),w:k.w,why:'掛詞ではない（'+k.kind.replace('活用','')+'の'+k.form+'）'})),...MAKURA.map(m=>({n:m.n,html:POEMS[m.n-1].k.find(ph=>ph.includes(m.w)).replace(m.w,`<span class="ul">${m.w}</span>`)+`<small class="pn">（${m.n}番）</small>`,w:m.w,why:'枕詞（「'+m.to+'」にかかる）'}))]
+      .filter(d=>d.n!==x.n&&!KAKE.some(k=>k.n===d.n));const ds=[];const used=new Set([x.n]);for(const d of shuffle(pool)){if(ds.length>=4)break;if(!used.has(d.n)){used.add(d.n);ds.push(d)}}
+    const ex=`<p>「${x.w}」に${kakeTxt(x)}が掛けられている。${x.tip||''}</p>`+ctList([[kakeCtx(x),'掛詞'],...ds.map(d=>[d.html,d.why])]);
+    return mk5(id,'百人一首　共通テスト型の掛詞','次の傍線部のうち、掛詞が用いられているものを一つ選べ。','',kakeCtx(x),ds.map(d=>d.html),`${x.n}番「${x.w}」は掛詞`,`${x.w}（${x.n}番）`,ex,true)}
+  if(ty==='E'){const x=KAKE[i],p=POEMS[x.n-1],others=KAKE.filter(y=>y.n!==x.n&&kakeKey(y)!==kakeKey(x)&&y.a!==x.a);
+    const o1=pickN(others,1)[0],o2=pickN(others.filter(y=>y!==o1),1)[0],mk=(a,b)=>`「${x.w}」は、「${a}」と「${b}」を掛けた掛詞である。`;
+    const c=mk(x.a,x.b),ds=[mk(x.a,o1.b),mk(o2.a,x.b),`「${x.w}」は枕詞で、すぐ後の語を導いている。`,`この歌には掛詞は用いられておらず、「${x.w}」は一つの意味しか表していない。`];
+    return mk5(id,`百人一首　${p.n}番の掛詞`,'この歌の表現の説明として最も適当なものを、次のうちから一つ選べ。',fuda(tate(p,FULL,true)),c,ds,`${p.n}番「${x.w}」の説明`,c,`<p>${c}${x.tip?x.tip:''}</p>`+poemExp(p))}
+  if(ty==='S'){const x=KAKE[i],k=kakeKey(x),same=pickN(KAKE.filter(y=>y.n!==x.n&&kakeKey(y)===k),1)[0],oth=pickN(KAKE.filter(y=>kakeKey(y)!==k&&y.n!==x.n),12),ds=[];const used=new Set([x.n,same.n]);for(const d of oth){if(ds.length>=4)break;if(!used.has(d.n)){used.add(d.n);ds.push(d)}}
+    const ex=`<p>上の歌の「${x.w}」は${kakeTxt(x)}。同じく「${k}」を掛けているのは${same.n}番の「${same.w}」。</p>`+ctList([[kakeCtx(same),kakeTxt(same)],...ds.map(d=>[kakeCtx(d),kakeTxt(d)])]);
+    return mk5(id,'百人一首　共通テスト型の掛詞','上の傍線部と同じ意味を掛けた語を含む歌を、次のうちから一つ選べ。',`<span class="ctx-t">${kakeCtx(x)}</span>`,kakeCtx(same),ds.map(kakeCtx),`「${k}」を掛けた歌`,`${same.n}番「${same.w}」`,ex,true)}
+  if(ty==='M'){const x=MAKURA[i],ws=[...new Set(MAKURA.map(m=>m.w))],ts=['山','神','光','衣','富士','雲居','天','月','命','夜'],ok=(w,tt)=>MAKURA.some(m=>m.w===w&&m.to===tt),ds=[];
+    for(const w of shuffle(ws))for(const tt of shuffle(ts)){if(ds.length<4&&!ok(w,tt)&&!ds.some(d=>d[0]===w))ds.push([w,tt])}
+    const f=(w,tt)=>`「${w}」―「${tt}」`;
+    return mk5(id,'百人一首　共通テスト型の枕詞','百人一首に用いられている枕詞と、それがかかる語の組合せとして最も適当なものを、次のうちから一つ選べ。','',f(x.w,x.to),ds.map(d=>f(...d)),`枕詞「${x.w}」`,f(x.w,x.to),`<p>${f(x.w,x.to)}（${x.n}番）。</p>`+ctList(MAKURA.map(m=>[f(m.w,m.to),m.n+'番'])),true)}
+  if(ty==='J'){const x=JO[i],H={同音:'同じ音の繰り返し',比喩:'比喩（たとえ）',掛詞:'掛詞'},ds=pickN(JO.filter(y=>y.how&&y.how!==x.how),4),f=y=>`「${y.w}」→「${y.to}」<small class="pn">（${y.n}番）</small>`;
+    return mk5(id,'百人一首　共通テスト型の序詞',`次の序詞のうち、${H[x.how]}によって後の語句を導いているものを一つ選べ。`,'',f(x),ds.map(f),`序詞の導き方（${x.how}）`,`${x.n}番の序詞`,ctList([[f(x),H[x.how]],...ds.map(y=>[f(y),H[y.how]])]),true)}
+  const n=+id.slice(3),kind=KUGIRE[n].split('|')[0],ds=pickN(Object.keys(KUGIRE).filter(m=>KUGIRE[m].split('|')[0]!==kind),4).map(Number),f=m=>`${POEMS[m-1].k.join('　')}<small class="pn">（${m}番）</small>`;
+  return mk5(id,'百人一首　共通テスト型の句切れ',`次の歌のうち、${kind}の歌を一つ選べ。`,'',f(n),ds.map(f),`${kind}の歌`,`${n}番`,ctList([[f(n),KUGIRE[n].replace('|','　')],...ds.map(m=>[f(m),KUGIRE[m].replace('|','　')])]),true)}
+deck('hyakuR','rt','共通テスト型',`傍線部を並べて、同じ用法・違う用法・掛詞を選ぶ（${RT_IDS.length}問）`,RT_IDS,()=>rTable('t'));
 deck('hyakuR','rk','掛詞',`${KAKE.length}語。何と何を掛けているか`,KAKE.flatMap((_,i)=>['Rk'+i,'Rx'+i]),()=>rTable('k'));
 deck('hyakuR','re','縁語',`${ENGO.length}組。何の縁語か`,ENGO.map((_,i)=>'Re'+i),()=>rTable('e'));
 deck('hyakuR','rm','枕詞と序詞',`枕詞 ${MAKURA.length}、序詞 ${JO.length}`,MAKURA.map((_,i)=>'Rm'+i).concat(JO.map((_,i)=>'Rj'+i),JO.flatMap((x,i)=>x.how?['Rh'+i]:[])),()=>rTable('m'));
@@ -1988,6 +2113,7 @@ const zh=s=>s?`<p class="zh">${s}</p>`:'';
 function makeQ(id){
   if(id[0]==='L'){const p=POEMS[id.slice(1)-1];
     return {id,kind:'learn',head:`新しい歌　${p.n}番`,body:fuda(tate(p,FULL,false,true)),exp:`<p>${p.t}</p>${noteList(p)}`}}
+  if(id.startsWith('Rt'))return makeRt(id);
   if(id[0]==='R'){const ty=id[1],i=parseInt(id.slice(2));
     if(ty==='k'||ty==='x'){const x=KAKE[i],p=POEMS[x.n-1],base={id,w:1.6,body:fuda(tate(p,FULL,true)),exp:`<p><b>${x.w}</b>　${kakeTxt(x)}${x.tip?'。'+x.tip:''}</p>`+poemExp(p)};
       if(ty==='k')return Object.assign(base,{kind:'choice',head:`百人一首　${p.n}番の掛詞`,ask:`「${x.w}」に掛けられている二つの意味は？`,label:`${p.n}番「${x.w}」`,ansText:kakeTxt(x)},options(kakeTxt(x),KAKE.filter(y=>y.w!==x.w).map(kakeTxt)));
@@ -2034,6 +2160,8 @@ function makeQ(id){
       return Object.assign(base,{kind:'choice',ask:`「${nt.e}」の意味は？`},options(nt.m,pool))}
     if(nt.ty==='r'&&noteCat(nt)){const c=noteCat(nt),own=p.notes.filter(x=>x.ty==='r').map(noteCat).concat(SHUJI_NG[p.n]||[]);
       return Object.assign(base,{kind:'choice',w:1.6,head:`百人一首　${p.n}番の修辞`,ask:`「${nt.e}」に使われている修辞は？`,ansText:c,exp:`<p><b>${c}</b></p>`+base.exp},options(c,SHUJI.filter(x=>x===c||!own.includes(x))))}
+    {const pool=POEMS.flatMap(x=>x===p?[]:x.notes.filter(y=>y.ty===nt.ty).map(y=>y.m)).filter(m=>m!==nt.m),ds=pickN([...new Set(pool)],4),all=shuffle([nt.m,...ds]);
+      return Object.assign(base,{kind:'choice',maru:true,ask:nt.ty==='r'?`「${nt.e}」の修辞の説明として最も適当なものを、次のうちから一つ選べ。`:`「${nt.e}」の文法的な説明として最も適当なものを、次のうちから一つ選べ。`,choices:all,ans:all.indexOf(nt.m)})}
     return Object.assign(base,{kind:'recall',ask:nt.ty==='r'?`「${nt.e}」の修辞を説明してから、答えを見る`:`「${nt.e}」の文法と訳を説明してから、答えを見る`,yes:'説明できた',no:'あやしい'})}
   const i=parseInt(id.slice(1));
   if(id[0]==='k'||id[0]==='K'){const k=KOGO[i],p=k.p&&POEMS[k.p-1],terms=s=>s.split(/[、。／（）]/).filter(Boolean);
@@ -2200,7 +2328,7 @@ quiz(){
   if(!Q.revealed)h+=`<p class="qask">${q.ask}</p>`;
   if(q.kind==='choice'){
     h+=`<div class="choices">${q.choices.map((c,i)=>{let cls='',tag='';if(Q.answered){if(i===q.ans){cls=' ok';tag='　〔正解〕'}else if(i===Q.chosen){cls=' ng';tag='　〔選んだ答え〕'}}
-      return `<button class="choice${q.mincho?' mincho':''}${cls}" data-act="choose" data-i="${i}"${Q.answered?' disabled':''}><kbd>${i+1}</kbd><span>${c}${tag}</span></button>`}).join('')}</div>`;
+      return `<button class="choice${q.mincho?' mincho':''}${cls}" data-act="choose" data-i="${i}"${Q.answered?' disabled':''}><kbd>${q.maru?MARU[i]:i+1}</kbd><span>${c}${tag}</span></button>`}).join('')}</div>`;
   }else if(!Q.revealed){h+=`<div class="qfoot"><button class="btn pri big" data-act="reveal">答えを見る</button></div>`}
   else if(!Q.answered){h+=`<div class="exp" style="margin-top:16px">${q.exp}</div><div class="qfoot row"><button class="btn pri" style="flex:1" data-act="self" data-ok="1">${q.yes}</button><button class="btn" style="flex:1" data-act="self" data-ok="0">${q.no}</button></div>`}
   if(Q.answered){const r=Q.last;
@@ -2229,6 +2357,7 @@ function rTable(k){
   if(k==='e')return `<table class="tbl"><tbody>${ENGO.map(x=>`<tr><th>${x.c}</th><td>${x.ws}<small>${x.n}番　${POEMS[x.n-1].k[0]}…${x.tip?'　'+x.tip:''}</small></td></tr>`).join('')}</tbody></table>`;
   if(k==='m')return `<h2 class="sec">枕詞</h2><table class="tbl"><tbody>${MAKURA.map(x=>`<tr><th>${x.w}</th><td>「${x.to}」にかかる<small>${x.n}番</small></td></tr>`).join('')}</tbody></table>
     <h2 class="sec">序詞</h2><table class="tbl"><tbody>${JO.map(x=>`<tr><th>${x.n}番</th><td>${x.w}<small>「${x.to}」を導く${x.how?'（'+x.how+'）':''}</small></td></tr>`).join('')}</tbody></table>`;
+  if(k==='t')return `<p class="note">識別の用例の一覧です。</p><table class="tbl"><tbody>${SHIKI2.map(x=>`<tr><th>${x.ty}</th><td>${optCtx(x.ctx,x.n)}<small>${x.cat}</small></td></tr>`).join('')}</tbody></table>`;
   return `<table class="tbl"><tbody>${KATSU.map(x=>`<tr><th>${x.w}</th><td>${x.base}　${x.kind}　${x.form}<small>${x.n}番　${ctxHtml(x.ctx)}</small></td></tr>`).join('')}</tbody></table>`;
 }
 function bungakuTable(){return `<table class="tbl"><tbody>${BUNGAKU.map(b=>`<tr><th>${b.w}</th><td>${b.au||'作者未詳'}<small>${b.era}時代　${b.g}</small></td></tr>`).join('')}</tbody></table>`}
@@ -2325,7 +2454,7 @@ document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(cur().name==='long'&&!LQ.done){const a=LQ.sel[LQ.i]>=0;if(!a&&/^[1-8]$/.test(e.key)&&+e.key<=LQ.ord[LQ.i].length){e.preventDefault();ACT.lsel({c:String(LQ.ord[LQ.i][+e.key-1])})}else if(a&&e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();ACT.lnext()}return}
   if(cur().name!=='quiz')return;const q=Q.cur;
-  if(q.kind==='choice'&&!Q.answered&&/^[1-4]$/.test(e.key)&&+e.key<=q.choices.length){e.preventDefault();ACT.choose({i:+e.key-1})}
+  if(q.kind==='choice'&&!Q.answered&&/^[1-5]$/.test(e.key)&&+e.key<=q.choices.length){e.preventDefault();ACT.choose({i:+e.key-1})}
   else if(q.kind==='recall'&&Q.revealed&&!Q.answered&&(e.key==='1'||e.key==='2')){e.preventDefault();ACT.self({ok:e.key==='1'?'1':'0'})}
   else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){if(Q.answered||q.kind==='learn'){e.preventDefault();ACT.next()}else if(q.kind==='recall'&&!Q.revealed){e.preventDefault();ACT.reveal()}}
 });
