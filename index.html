@@ -321,6 +321,7 @@ body.has-bg{background:transparent}
 <noscript><p style="padding:24px">このページは JavaScript を有効にすると使えます。</p></noscript>
 <script>
 const EPIC=new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+const BG_LIST=[];
 const RAW_POEMS=`天智天皇|秋の田の かりほの庵の 苫をあらみ わが衣手は 露にぬれつつ|あきのたの かりほのいほの とまをあらみ わがころもでは つゆにぬれつつ|秋の田の仮小屋は屋根の苫の目が粗いので、私の袖は夜露に濡れ続けている。|苫をあらみ~苫の目が粗いので（AをBみ＝AがBなので）~g;つつ~〜し続けて（反復・継続）~g;かりほ~仮庵。農作業用の仮小屋~w
 持統天皇|春過ぎて 夏来にけらし 白妙の 衣ほすてふ 天の香具山|はるすぎて なつきにけらし しろたへの ころもほすてふ あまのかぐやま|春が過ぎて夏が来たらしい。夏に白い衣を干すという天の香具山に。|来にけらし~来てしまったらしい（に＝完了「ぬ」連用形、けらし＝けるらし）~g;てふ~「といふ」の縮約~g;白妙の~「衣」にかかる枕詞~r
 柿本人麻呂|あしびきの 山鳥の尾の しだり尾の ながながし夜を ひとりかも寝む|あしびきの やまどりのをの しだりをの ながながしよを ひとりかもねむ|山鳥の長く垂れた尾のように長い長い夜を、ひとりで寝るのだろうか。|あしびきの~「山」にかかる枕詞~r;ひとりかも寝む~ひとりで寝るのだろうか（か＝疑問、も＝詠嘆、む＝推量）~g;上の句~「ながながし」を導く序詞~r
@@ -3247,11 +3248,10 @@ document.addEventListener('keydown',e=>{
 HOOKS.leave.push(()=>speakStop());
 render(false);
 
-// 背景の絵：bg/01.jpg〜（横長の画面では 01w.jpg があればそちら）。起動のたびに前回と違う一枚を選ぶ
-const BG_N=8;
-(function(){if(S.bgOff)return;let last=+(S.bgLast||0),i;do{i=1+Math.floor(Math.random()*BG_N)}while(BG_N>1&&i===last);
-  const nn=String(i).padStart(2,'0'),wide=innerWidth>innerHeight*1.1,tries=wide?[`bg/${nn}w.jpg`,`bg/${nn}.jpg`]:[`bg/${nn}.jpg`];
-  const tryLoad=k=>{if(k>=tries.length)return;const im=new Image();im.onload=()=>{document.body.style.setProperty('--bgimg',`url("${tries[k]}")`);document.body.classList.add('has-bg');S.bgLast=i;save()};im.onerror=()=>tryLoad(k+1);im.src=tries[k]};tryLoad(0)})();
+// 背景の絵：bg/ にある絵（景色・柄）から、起動のたびに前回と違う一枚を選ぶ。横長の画面では「名前w.jpg」があればそちら
+(function(){const L=typeof BG_LIST!=='undefined'?BG_LIST:[];if(S.bgOff||!L.length)return;let nm;do{nm=L[Math.floor(Math.random()*L.length)]}while(L.length>1&&nm===S.bgLast);
+  const wide=innerWidth>innerHeight*1.1,tries=wide?[`bg/${nm}w.jpg`,`bg/${nm}.jpg`]:[`bg/${nm}.jpg`];
+  const tryLoad=k=>{if(k>=tries.length)return;const im=new Image();im.onload=()=>{document.body.style.setProperty('--bgimg',`url("${tries[k]}")`);document.body.classList.add('has-bg');S.bgLast=nm;save()};im.onerror=()=>tryLoad(k+1);im.src=tries[k]};tryLoad(0)})();
 
 /* ---------- かるた取り ---------- */
 /* 小さな印（すべて自作の単色の図形。currentColor で塗る） */
