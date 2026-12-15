@@ -2833,7 +2833,7 @@ HOOKS.after.karuta=()=>{const g=KG.g,root=document.getElementById('kg');if(!g||g
 
 /* ---------- かるた　離れた相手と（2台対戦） ---------- */
 // 中継役（Cloudflare Workers）の住所。決まったらここに入れる。空なら画面で入力してもらう
-const NET_URL_DEFAULT='';
+const NET_URL_DEFAULT='https://kotonoha-keiko.tochigitfruits.workers.dev';
 const NET={ws:null,side:'',code:'',st:'idle',g:null,timers:new Set(),host:false,peer:false,err:''};
 const netUrl=()=>(S.netUrl||NET_URL_DEFAULT||'').replace(/\/+$/,'');
 function netT(fn,ms){const id=setTimeout(()=>{NET.timers.delete(id);fn()},ms);NET.timers.add(id);return id}
