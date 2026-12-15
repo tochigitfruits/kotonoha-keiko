@@ -199,6 +199,14 @@ body.has-bg::before{content:'';position:fixed;inset:0;z-index:-2;background:var(
 body.has-bg::after{content:'';position:fixed;inset:0;z-index:-1;background:var(--paper);opacity:.78;pointer-events:none}
 body.has-bg{background:transparent}
 
+/* 歌の情景の絵 */
+.pic-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.pic-main{width:100%;max-width:300px;aspect-ratio:3/4;object-fit:cover;border-radius:3px;border:1px solid var(--line);background:var(--card)}
+@media (max-width:520px){.pic-wrap{grid-template-columns:1fr}.pic-wrap .pic-main{max-width:none;max-height:46vh;object-position:center 40%}}
+.pic-exp{float:right;width:84px;aspect-ratio:3/4;object-fit:cover;margin:0 0 8px 12px;border-radius:3px;border:1px solid var(--line)}
+.pic-thumb{width:46px;aspect-ratio:3/4;object-fit:cover;border-radius:2px;border:1px solid var(--line);flex:none}
+.pic-thumb.sm{width:36px}
+
 /* かるた取り */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .motif{display:block;flex:none}
@@ -312,6 +320,7 @@ body.has-bg{background:transparent}
 <div id="dlg" class="dlg" hidden></div>
 <noscript><p style="padding:24px">このページは JavaScript を有効にすると使えます。</p></noscript>
 <script>
+const EPIC=new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 const RAW_POEMS=`天智天皇|秋の田の かりほの庵の 苫をあらみ わが衣手は 露にぬれつつ|あきのたの かりほのいほの とまをあらみ わがころもでは つゆにぬれつつ|秋の田の仮小屋は屋根の苫の目が粗いので、私の袖は夜露に濡れ続けている。|苫をあらみ~苫の目が粗いので（AをBみ＝AがBなので）~g;つつ~〜し続けて（反復・継続）~g;かりほ~仮庵。農作業用の仮小屋~w
 持統天皇|春過ぎて 夏来にけらし 白妙の 衣ほすてふ 天の香具山|はるすぎて なつきにけらし しろたへの ころもほすてふ あまのかぐやま|春が過ぎて夏が来たらしい。夏に白い衣を干すという天の香具山に。|来にけらし~来てしまったらしい（に＝完了「ぬ」連用形、けらし＝けるらし）~g;てふ~「といふ」の縮約~g;白妙の~「衣」にかかる枕詞~r
 柿本人麻呂|あしびきの 山鳥の尾の しだり尾の ながながし夜を ひとりかも寝む|あしびきの やまどりのをの しだりをの ながながしよを ひとりかもねむ|山鳥の長く垂れた尾のように長い長い夜を、ひとりで寝るのだろうか。|あしびきの~「山」にかかる枕詞~r;ひとりかも寝む~ひとりで寝るのだろうか（か＝疑問、も＝詠嘆、む＝推量）~g;上の句~「ながながし」を導く序詞~r
@@ -2865,7 +2874,9 @@ function tate(p,idx,small,who){
 const fuda=h=>`<div class="fuda">${h}</div>`;
 const FULL=[0,1,2,3,4];
 const poemLine=p=>p.k.join('　');
-function poemExp(p){return `<p class="w">${poemLine(p)}</p><p>${p.t}</p><p class="note">${p.n}番　${p.a}</p>`}
+const picUrl=p=>typeof EPIC!=='undefined'&&EPIC.has(p.n)?`e/${String(p.n).padStart(3,'0')}.jpg`:'';
+function poemPic(p,cls,alt){const u=picUrl(p);return u?`<img class="${cls}" src="${u}" alt="${alt?esc(p.n+'番の歌の情景の絵'):''}" loading="lazy" decoding="async">`:''}
+function poemExp(p){return `${poemPic(p,'pic-exp')}<p class="w">${poemLine(p)}</p><p>${p.t}</p><p class="note">${p.n}番　${p.a}</p>`}
 function options(correct,pool){const seen=new Set([correct]),ds=[];for(const x of shuffle(pool)){if(!seen.has(x)){seen.add(x);ds.push(x);if(ds.length===3)break}}const all=shuffle([correct,...ds]);return {choices:all,ans:all.indexOf(correct)}}
 const zh=s=>s?`<p class="zh">${s}</p>`:'';
 
@@ -3048,9 +3059,9 @@ deck(id){
 poem(n){
   const p=POEMS[n-1];
   return `${backBtn()}<div class="pmeta"><span class="pno">${p.n}番　${p.a}</span><span class="note">決まり字　${p.kimari}</span></div>
-  ${fuda(tate(p,FULL))}
+  ${picUrl(p)?`<div class="pic-wrap">${poemPic(p,'pic-main',true)}${fuda(tate(p,FULL))}</div>`:fuda(tate(p,FULL))}
   <p class="yomi">${p.y.join("　")}</p>
-  ${TTS.ok?`<div class="row" style="margin-top:8px"><button class="btn quiet" data-act="yomu" data-n="${p.n}">声で読み上げる</button></div>`:''}
+  ${TTS.ok||YOMI.el!==undefined?`<div class="row" style="margin-top:8px"><button class="btn quiet" data-act="yomu" data-n="${p.n}">声で読み上げる</button></div>`:''}
   <p class="yaku">${p.t}</p>${noteList(p)}${rhetoricHtml(p)}
   <div class="row" style="margin-top:16px"><button class="btn quiet" data-act="major-toggle" data-n="${n}" data-re="1" aria-pressed="${isMajor(n)}">${isMajor(n)?'重点の歌に入っている（外す）':'重点の歌に入れる'}</button></div>
   <div class="row" style="margin-top:24px">${n>1?`<button class="btn quiet" data-act="poem-jump" data-n="${n-1}">前の歌</button>`:''}${n<100?`<button class="btn quiet" data-act="poem-jump" data-n="${n+1}">次の歌</button>`:''}</div>`;
@@ -3401,7 +3412,7 @@ function kgWin(side,n){const g=KG.g;if(g.state!=='reading'||n!==g.cur)return;
     const mine=s===side,txt=g.mode==='duo'?(mine?'取った':kgWho(side)):(side==='cpu'?'相手':'取った');kgMark(el,txt,mine?'got':'lost')});
   const sec=(ms*KG.speed/1000).toFixed(1);
   g.sides.forEach(s=>{const st=g.mode==='solo'?`${sec}秒で取った`:side==='cpu'?'コンピュータが取った':g.mode==='cpu'?`あなたが取った　${sec}秒`:s===side?'取った':`${kgWho(side)}が取った`;
-    kgBody(s,`<div class="kg-shown">${motifSvg(p,36)}<div class="kg-pt"><p class="kg-meta">${g.mode==='duo'?'':st+'　'}${p.n}番　${esc(p.a)}</p><p class="kg-poem">${p.k.join('　')}</p></div>${g.mode==='duo'?'':'<button class="btn pri kg-next" data-act="karuta-next">次へ</button>'}</div>`);
+    kgBody(s,`<div class="kg-shown">${(picUrl(p)?poemPic(p,'pic-thumb'):motifSvg(p,36))}<div class="kg-pt"><p class="kg-meta">${g.mode==='duo'?'':st+'　'}${p.n}番　${esc(p.a)}</p><p class="kg-poem">${p.k.join('　')}</p></div>${g.mode==='duo'?'':'<button class="btn pri kg-next" data-act="karuta-next">次へ</button>'}</div>`);
     if(g.mode==='duo')kgStat(s,st)});
   kgQ('.kg-next').forEach(b=>b.hidden=false);kgSay(g.mode==='duo'?`${kgWho(side)}が取った`:side==='cpu'?'コンピュータが取った':'取った');
   kgHead();g.tNext=kt(kgNext,KG_SHOW)}
@@ -3424,7 +3435,7 @@ function kgReview(g){const L=g.log;let list;
   if(!list.length)return '';
   const tag=r=>r.ote?['ng','お手つき']:r.by==='cpu'?['ng','取られた']:['late','遅め'];
   return `<h2 class="sec">見直す歌</h2><ul class="res kg-rev">${list.map(r=>{const p=POEMS[r.n-1],t=tag(r);
-    return `<li><span class="kg-rm">${motifSvg(p,30)}</span><span class="m ${t[0]}">${t[1]}${r.ms&&g.mode!=='duo'&&r.by!=='cpu'?`<small>${(r.ms/1000).toFixed(1)}秒</small>`:''}</span><span><b class="kg-rk">${p.k.slice(0,3).join('　')}</b><small class="kg-rs">${p.k[3]}　${p.k[4]}</small><small>${p.n}番　${esc(p.a)}</small></span></li>`}).join('')}</ul>`}
+    return `<li><span class="kg-rm">${(picUrl(p)?poemPic(p,'pic-thumb sm'):motifSvg(p,30))}</span><span class="m ${t[0]}">${t[1]}${r.ms&&g.mode!=='duo'&&r.by!=='cpu'?`<small>${(r.ms/1000).toFixed(1)}秒</small>`:''}</span><span><b class="kg-rk">${p.k.slice(0,3).join('　')}</b><small class="kg-rs">${p.k[3]}　${p.k[4]}</small><small>${p.n}番　${esc(p.a)}</small></span></li>`}).join('')}</ul>`}
 function kgResult(){const g=KG.g,o=kgOpt();
   const head=`<p class="note">かるた取り　${KG_MODE[g.mode][0]}${g.mode==='cpu'?`（${KG_STR[g.str][0]}）`:''}　${g.poolName}から${g.num}首</p>`;
   let body;
@@ -3521,7 +3532,7 @@ function netOn(d){const g=NET.g;
   if(d.t==='won'){g.reading=false;speakStop();g.score=d.score;g.done++;const p=POEMS[d.n-1],ms=performance.now()-g.t0-1000;
     g.log.push({n:d.n,by:d.side,ms});if(d.side===NET.side)se(true);
     const el=document.querySelector(`.nf[data-n="${d.n}"]`);if(el){el.classList.add(d.side===NET.side?'got':'lost');el.querySelector('.nf-m').textContent=d.side?netWho(d.side)+'が取った':'だれも取らなかった'}
-    netStrip(`<div class="nt-show">${typeof motifSvg==='function'?`<span class="nt-mo">${motifSvg(p,34)}</span>`:''}<div><p class="nt-who">${d.side?netWho(d.side)+'が取った':'だれも取らなかった'}　${p.n}番　${esc(p.a)}</p><p class="nt-k">${p.k.join('　')}</p></div></div>`);
+    netStrip(`<div class="nt-show">${typeof motifSvg==='function'?`<span class="nt-mo">${(picUrl(p)?poemPic(p,'pic-thumb'):motifSvg(p,34))}</span>`:''}<div><p class="nt-who">${d.side?netWho(d.side)+'が取った':'だれも取らなかった'}　${p.n}番　${esc(p.a)}</p><p class="nt-k">${p.k.join('　')}</p></div></div>`);
     netHead();
     netT(()=>{if(NET.g!==g)return;const i=g.slots.indexOf(d.n);if(i>=0){g.slots[i]=d.refill||0;const s=document.querySelector(`.nf-s[data-i="${i}"]`);if(s)s.innerHTML=netCard(g.slots[i])}},1400);
     return}
