@@ -35,6 +35,7 @@ function makeWatcher(page, siteOrigin) {
   page.on('response', r => {
     const u = r.url();
     if (originOf(u) !== siteOrigin && !LIB_HOSTS.includes(hostOf(u))) return;
+    if (r.status() === 404 && /\/bg\/[^/]+w\.jpg$/.test(new URL(u).pathname)) return;   // 横長用の背景（名前w.jpg）は、無ければふつうの絵を使う作り
     if (r.status() >= 400) add('読み込み失敗', `${r.status()} ${short(u)}`);
   });
   page.on('requestfailed', rq => {
