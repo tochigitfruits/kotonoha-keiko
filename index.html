@@ -207,6 +207,26 @@ body.has-bg{background:transparent}
 .pic-thumb{width:46px;aspect-ratio:3/4;object-fit:cover;border-radius:2px;border:1px solid var(--line);flex:none}
 .pic-thumb.sm{width:36px}
 
+/* 長文の縦書き（横にスクロール） */
+.lpass.vtate{max-height:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+.lpass.vtate.static{position:static;border-top:2px solid var(--ink)}
+.vt{writing-mode:vertical-rl;-webkit-writing-mode:vertical-rl;height:calc(40vh - 16px);min-height:15rem;padding:6px 2px 1.6em;box-sizing:border-box}
+.lpass.vtate.wide .vt{height:calc(70vh - 16px)}
+.vt .honbun{border:0;margin:0;padding:0 .3em;line-height:2.2}
+.vt .honbun p{margin:0;margin-block-end:.4em;text-indent:1em}
+.vt .honbun.han{line-height:2.7;letter-spacing:.14em}
+.vt .kt-text+.kt-text{border-top:0;border-right:1px dashed var(--line);margin-right:.4em;padding-right:.4em}
+.vt .kt-label{margin:0 .3em 0 0}.vt .kt-pre,.vt .kt-notes{margin:0 .4em}
+.vt .kt-notes li{margin-block-end:.2em}
+.vt .kj{position:relative}
+.vt .kt{position:absolute;top:0;left:0;width:100%;height:1em;display:block;font-size:inherit;margin:0;letter-spacing:0;line-height:1}
+.vt .kt i,.vt .kt b{position:absolute;font-size:.5em;line-height:1.05;white-space:nowrap;min-height:0}
+.vt .kt i{left:100%;top:.5em;margin-left:1px}
+.vt .kt b{right:100%;top:.62em;margin-right:1px}
+
+.vt .honbun.han p{text-indent:0}
+.vt .tcy{text-combine-upright:all;-webkit-text-combine:horizontal}
+
 /* かるた取り */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .motif{display:block;flex:none}
@@ -3077,12 +3097,12 @@ long(id){
   const head=`${backBtn()}<p class="lead">${L.t}</p><p class="note">${L.kt?'共通テスト型　':''}${L.src}${ts?`　目標 ${mmss(ts)}`:''}${done?'':'　<span id="ltime"></span>'}</p>${L.kt?`<p class="kt-lead">${L.lead}</p>`:''}`;
   if(done){const ok=L.qs.filter((q,i)=>LQ.sel[i]===0).length;
     return `${head}<p class="score">${ok}<small>/ ${n} 問 正解</small></p><p>解くのにかかった時間 ${mmss(LQ.ms/1000)}${ts?(LQ.ms/1000<=ts?'。目標時間内です。':`。目標を ${mmss(LQ.ms/1000-ts)} 超えました。`):''}${LQ.kaki&&kan?'　書き下し文を見て解きました。':''}</p>
-    ${honbun}${tools}${kan?`<h2 class="sec">書き下し文</h2><p class="kaki">${L.kaki.replace(/\n/g,'<br>')}</p>`:''}<h2 class="sec">現代語訳</h2><p>${L.yaku.replace(/\n/g,'<br>')}</p>
+    ${S.ltate!==false?`<div class="lpass vtate static"><div class="vt">${honbun}</div></div>`:honbun}${tools}${kan?`<h2 class="sec">書き下し文</h2><p class="kaki">${L.kaki.replace(/\n/g,'<br>')}</p>`:''}<h2 class="sec">現代語訳</h2><p>${L.yaku.replace(/\n/g,'<br>')}</p>
     <h2 class="sec">設問のふりかえり</h2><ul class="res">${L.qs.map((q,i)=>`<li><span class="m ${LQ.sel[i]===0?'ok':'ng'}">${LQ.sel[i]===0?'正解':'誤り'}</span><span>${q.q}<small>${q.c[0]}</small></span></li>`).join('')}</ul>
     <div class="row" style="margin-top:24px"><button class="btn" data-act="long" data-id="${L.id}">もう一度解く</button><button class="btn pri" data-act="back">戻る</button></div>`}
   const qi=LQ.i,q=L.qs[qi],ans=LQ.sel[qi]>=0,TK=/会話|ノート|話し合|プリント|メモ/;
   const showTalk=L.talk&&(TK.test(q.q)||qi===n-1&&!L.qs.some(x=>TK.test(x.q)));
-  return `${head}<div class="lpass${LQ.wide?' wide':''}">${honbun}</div><div class="row" style="margin-bottom:6px"><button class="btn quiet" data-act="lwide">${LQ.wide?'本文の枠を戻す':'本文を広げる'}</button></div>${kan?`<p class="note">小さい字は、上が送り仮名、下の赤字が返り点。〈 〉は再読文字の二度目の読み。</p>`:''}${tools}
+  return `${head}<div class="lpass${LQ.wide?' wide':''}${S.ltate!==false?' vtate':''}">${S.ltate!==false?`<div class="vt">${honbun}</div>`:honbun}</div><div class="row" style="margin-bottom:6px"><button class="btn quiet" data-act="lwide">${LQ.wide?'本文の枠を戻す':'本文を広げる'}</button><button class="btn quiet" data-act="ltate">${S.ltate!==false?'横書きにする':'縦書きにする'}</button></div>${S.ltate!==false?'<p class="note">本文は縦書きです。左へなぞると続きが読めます。</p>':''}${kan?`<p class="note">小さい字は、${S.ltate!==false?'右が送り仮名、左の赤字が返り点':'上が送り仮名、下の赤字が返り点'}。〈 〉は再読文字の二度目の読み。</p>`:''}${tools}
   <p class="qhead" style="margin-top:14px">問 ${qi+1} / ${n}</p>${showTalk?`<div class="kt-talk">${L.talk.split('\n').map(l=>`<p>${bosen(l)}</p>`).join('')}</div>`:''}<p class="qask" style="margin-top:0">${bosen(q.q)}</p>
   <div class="choices">${LQ.ord[qi].map((ci,k)=>{let cls='',tag='';if(ans){if(ci===0){cls=' ok';tag='　〔正解〕'}else if(ci===LQ.sel[qi]){cls=' ng';tag='　〔選んだ答え〕'}}
     return `<button class="choice${cls}" data-act="lsel" data-c="${ci}"${ans?' disabled':''}><kbd>${L.kt?MARU[k]:k+1}</kbd><span>${q.c[ci]}${tag}</span></button>`}).join('')}</div>
@@ -3196,6 +3216,7 @@ const ACT={
   long:d=>{const L=LONG.find(x=>x.id===d.id);LQ={L,ord:L.qs.map(q=>shuffle(q.c.map((_,i)=>i))),wide:false,sel:L.qs.map(()=>-1),i:0,acc:0,tq:performance.now(),done:false,kaki:false,haku:false,ms:0};if(cur().name==='long')render(true);else go('long',d.id)},
   yomu:d=>{const p=POEMS[d.n-1],was=S.yomi;S.yomi=true;speakPoem(p);S.yomi=was},
   lwide:()=>{LQ.wide=!LQ.wide;render(false)},
+  ltate:()=>{S.ltate=S.ltate===false;save();render(false)},
   lkaki:()=>{LQ.kaki=true;render(false)},
   lhaku:()=>{LQ.haku=!LQ.haku;render(false)},
   lsel:d=>{if(LQ.done||LQ.sel[LQ.i]>=0)return;LQ.acc+=performance.now()-LQ.tq;LQ.sel[LQ.i]=+d.c;se(+d.c===0);render(false);const nb=document.getElementById('nextBtn');if(nb)nb.focus({preventScroll:true});const v=view.querySelector('.verdict');if(v)v.scrollIntoView({block:'center'})},
@@ -3252,6 +3273,11 @@ render(false);
 (function(){const L=typeof BG_LIST!=='undefined'?BG_LIST:[];if(S.bgOff||!L.length)return;let nm;do{nm=L[Math.floor(Math.random()*L.length)]}while(L.length>1&&nm===S.bgLast);
   const wide=innerWidth>innerHeight*1.1,tries=wide?[`bg/${nm}w.jpg`,`bg/${nm}.jpg`]:[`bg/${nm}.jpg`];
   const tryLoad=k=>{if(k>=tries.length)return;const im=new Image();im.onload=()=>{document.body.style.setProperty('--bgimg',`url("${tries[k]}")`);document.body.classList.add('has-bg');S.bgLast=nm;save()};im.onerror=()=>tryLoad(k+1);im.src=tries[k]};tryLoad(0)})();
+// 縦書きの本文は右端（書き出し）から見せる
+(HOOKS.after.long=(f=>()=>{f&&f();document.querySelectorAll('.lpass.vtate').forEach(e=>{if(!e.dataset.s){e.dataset.s=1;e.scrollLeft=e.scrollWidth;if(e.scrollLeft>0)e.scrollLeft=e.scrollWidth}})})(HOOKS.after.long));
+// 縦書きの中の数字（注1など）を縦中横にする
+(HOOKS.after.long=(f=>()=>{f&&f();document.querySelectorAll('.vt').forEach(v=>{if(v.dataset.tcy)return;v.dataset.tcy=1;const w=document.createTreeWalker(v,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())if(/[0-9０-９]/.test(w.currentNode.nodeValue))ns.push(w.currentNode);
+  ns.forEach(n=>{const sp=document.createElement('span');sp.innerHTML=n.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/[0-9０-９]{1,3}/g,m=>`<span class="tcy">${m}</span>`);n.replaceWith(...sp.childNodes)})})})(HOOKS.after.long));
 
 /* ---------- かるた取り ---------- */
 /* 小さな印（すべて自作の単色の図形。currentColor で塗る） */
