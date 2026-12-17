@@ -286,6 +286,9 @@ rt .km{text-decoration:none;-webkit-text-decoration:none;font-weight:700}
 .kaki-cap{margin-top:2px}.kaki-cap b.ai{color:var(--ai);font-weight:700}.kaki-cap b.gr{color:var(--green);font-weight:700}
 .pv .target{border-bottom:0;border-right:2px solid var(--shu)}
 
+.ani-ku.full span{color:#fff;font-weight:500}
+.ani-ku.full span:nth-child(4){margin-block-start:.7em}
+
 /* かるた取り */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .motif{display:block;flex:none}
@@ -3799,7 +3802,7 @@ function aniStart(n,silent){const box=document.getElementById('ani');if(!box)ret
   const p=POEMS[n-1],P=aniPlan(n),img=box.querySelector('img'),cv=box.querySelector('canvas'),cap=box.querySelector('.ani-ku'),g=cv.getContext('2d'),KT=aniKu(n,P);
   const W=box.clientWidth,H=box.clientHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
   const map=aniMap(img,W,H),C=P.cam.map(c=>{const [x,y]=map(c[2],c[3]);return [c[0],c[1],x,y,c[4]]});
-  box.classList.add('on');box.classList.toggle('silent',!!silent);cap.textContent='';cap.style.opacity=0;
+  box.dataset.n=n;box.classList.add('on');box.classList.toggle('silent',!!silent);cap.classList.remove('full');cap.textContent='';cap.style.opacity=0;
   // 主題（ANI_DATA の b）が右寄りなら句は左端、左寄りなら右端
   cap.classList.toggle('l',P.bx>=.5);cap.classList.toggle('r',P.bx<.5);aniKuFit(cap,p,H);
   const el=silent?null:yomiEl();let useAudio=false;ANI.t0=performance.now();
@@ -3826,16 +3829,20 @@ function aniStart(n,silent){const box=document.getElementById('ani');if(!box)ret
       else if(i!==lastI&&cap.children.length){[...cap.children].forEach((e,k)=>e.classList.toggle('cur',k===li));cap.dataset.i=i}
       lastI=i;ANI.ku=i}
     g.clearRect(0,0,W,H);if(!still)aniFx(g,P.fx,c.q,dt,W,H,c.s,(x,y)=>{const [bx,by]=map(x,y);return [c.tx+bx*W*c.s,c.ty+by*H*c.s]},P);
-    if(t>=end+.4||useAudio&&el.ended){place(end);aniEnd(box);return}
+    if(t>=end+.4||useAudio&&el.ended){place(end);aniEnd(box,n);return}
     ANI.raf=requestAnimationFrame(frame)};
   ANI.raf=requestAnimationFrame(frame)}
-function aniEnd(box){box.classList.remove('on','silent');const cap=box.querySelector('.ani-ku'),c=box.querySelector('canvas');if(cap){cap.style.opacity='';cap.textContent='';delete cap.dataset.i}ANI.ku=-1;
-  c.getContext('2d').clearRect(0,0,c.width,c.height);ANI.n=0}
+function aniEnd(box,n){box.classList.remove('on','silent');const cap=box.querySelector('.ani-ku'),c=box.querySelector('canvas');if(cap){cap.style.opacity='';cap.textContent='';cap.classList.remove('full');delete cap.dataset.i}ANI.ku=-1;
+  c.getContext('2d').clearRect(0,0,c.width,c.height);ANI.n=0;aniFull(box,n)}
+// 動き終わったあと（止めたとき・動かさないときも）は、絵の端に歌の全文を縦書きで出したままにする
+function aniFull(box,n){n=+n||+(box.dataset.n||0);const cap=box&&box.querySelector('.ani-ku');if(!cap||!n||!POEMS[n-1])return;const p=POEMS[n-1],P=aniPlan(n);
+  cap.classList.toggle('l',P.bx>=.5);cap.classList.toggle('r',P.bx<.5);cap.classList.add('full');aniKuFit(cap,p,box.clientHeight);
+  cap.style.fontSize=(parseFloat(cap.style.fontSize)*.9)+'px';cap.innerHTML=p.k.map(k=>`<span>${k}</span>`).join('');cap.style.opacity=1}
 // 歌のページを開いたとき：絵が読めたら音なしで一度だけ動かし、全景で止める（動きを減らす設定のときは動かさない）
-function aniAuto(n,keep){const box=document.getElementById('ani');if(!box||keep||aniStill())return;const img=box.querySelector('img');
+function aniAuto(n,keep){const box=document.getElementById('ani');if(!box)return;box.dataset.n=n;if(keep||aniStill()){aniFull(box,n);return}const img=box.querySelector('img');
   const go=()=>{if(document.getElementById('ani')===box&&!ANI.n)aniStart(n,true)};
   if(img.complete&&img.naturalWidth)go();else img.addEventListener('load',go,{once:true})}
-Object.assign(ACT,{'ani-play':d=>aniStart(+d.n,false),'ani-stop':()=>{const b=document.getElementById('ani');aniStop();if(b){aniEnd(b);b.querySelector('img').style.transform=''}}});
+Object.assign(ACT,{'ani-play':d=>aniStart(+d.n,false),'ani-stop':()=>{const b=document.getElementById('ani');aniStop();if(b){aniEnd(b,b.dataset.n);b.querySelector('img').style.transform=''}}});
 
 </script>
 </body>
