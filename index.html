@@ -234,9 +234,11 @@ body.has-bg{background:transparent}
 .ani{position:relative;width:100%;max-width:300px;aspect-ratio:3/4;overflow:hidden;border-radius:3px;border:1px solid var(--line);background:var(--card)}
 .ani img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:0 0;will-change:transform}
 .ani canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ani-cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:18px 10px 8px;font-family:var(--mincho);font-size:1.25rem;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.55));opacity:0;transition:opacity var(--dur,200ms)}
+.ani-cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:18px 10px 8px;font-family:var(--mincho);font-size:1.25rem;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.55));opacity:0;transition:opacity .35s ease}
 .ani.on .ani-cap{opacity:1}
 @media (max-width:520px){.ani{max-width:none}}
+
+.ani img{transition:transform 1.2s ease}.ani.on img{transition:none}
 
 /* かるた取り */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -3630,8 +3632,10 @@ Object.assign(ACT,{
 
 /* ---------- 歌の絵を句ごとに動かして見せる ---------- */
 // t: 各場面の始まり（秒、yomi2 の音声に合わせる）。shots: [句の番号, 始めの拡大, 終わりの拡大, 見る位置x, y, 終わりの位置x, y, 雪などの量]
-const ANIME={4:{fx:'snow',t:[0.05,1.88,4.04,6.56,8.68,11.98,14.10,16.6],shots:[
-  [0,1.9,1.7,.55,.74,.45,.72,.3],[1,2.0,1.25,.37,.82,.5,.62,.4],[2,1.5,1.9,.6,.34,.67,.29,.6],[3,1.9,2.05,.67,.28,.67,.26,.8],[4,1.12,1.0,.5,.5,.5,.5,1.6],[3,1.7,1.9,.66,.3,.67,.27,1.0],[4,1.25,1.0,.45,.6,.5,.5,1.8]]}};
+// t: 句の始まり（秒、yomi2 の音声に合わせる）と終わり。cap: 各句に出す句の番号。
+// cam: カメラの通り道 [秒, 拡大, 見る位置x, y, 雪などの量]。点と点の間はなめらかな曲線でつなぎ、場面を切り替えずに一続きで動かす
+const ANIME={4:{fx:'snow',t:[0.05,1.88,4.04,6.56,8.68,11.98,14.10,16.6],cap:[0,1,2,3,4,3,4],
+  cam:[[0,1.5,.42,.80,.25],[6.3,1.5,.60,.40,.55],[11.4,1.72,.66,.30,1.0],[16.6,1.0,.5,.5,1.6]]}};
 const ANI={raf:0,n:0,t0:0,ps:[]};
 function aniStop(){cancelAnimationFrame(ANI.raf);ANI.raf=0;ANI.n=0;speakStop()}
 HOOKS.leave.push(aniStop);
@@ -3645,18 +3649,23 @@ function aniStart(n){const A=ANIME[n],box=document.getElementById('ani');if(!A||
   const end=A.t[A.t.length-1],ease=x=>x*x*(3-2*x),still=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=performance.now(),lastCap=-1;
   const frame=now=>{if(ANI.n!==n||!document.body.contains(box))return;const dt=Math.min(.05,(now-last)/1000);last=now;
     const t=useAudio&&!el.paused?el.currentTime:useAudio&&el.ended?end:useAudio?el.currentTime:(now-ANI.t0)/1000*(S.yomiRate||1);
-    let i=0;while(i<A.shots.length-1&&t>=A.t[i+1])i++;const sh=A.shots[i],u=ease(Math.max(0,Math.min(1,(t-A.t[i])/(A.t[i+1]-A.t[i]))));
-    const s=still?1:sh[1]+(sh[2]-sh[1])*u,fx=sh[3]+(sh[5]-sh[3])*u,fy=sh[4]+(sh[6]-sh[4])*u;
+    const C=A.cam,tc=Math.max(C[0][0],Math.min(C[C.length-1][0],t));let i=0;while(i<C.length-2&&tc>=C[i+1][0])i++;
+    const u=(tc-C[i][0])/(C[i+1][0]-C[i][0]),P0=C[Math.max(0,i-1)],P1=C[i],P2=C[i+1],P3=C[Math.min(C.length-1,i+2)];
+    // Catmull-Rom（端は速度0）。行き過ぎを防ぐため前後の値の範囲に収める
+    const cr=k=>{const m1=i>0?(P2[k]-P0[k])/(P2[0]-P0[0])*(P2[0]-P1[0]):0,m2=i<C.length-2?(P3[k]-P1[k])/(P3[0]-P1[0])*(P2[0]-P1[0]):0,u2=u*u,u3=u2*u;
+      const v=(2*u3-3*u2+1)*P1[k]+(u3-2*u2+u)*m1+(-2*u3+3*u2)*P2[k]+(u3-u2)*m2;return Math.max(Math.min(P1[k],P2[k]),Math.min(Math.max(P1[k],P2[k]),v))};
+    const s=still?1:cr(1),fx=cr(2),fy=cr(3),snow=cr(4);
     const tx=Math.min(0,Math.max(W-W*s,W/2-fx*W*s)),ty=Math.min(0,Math.max(H-H*s,H/2-fy*H*s));
-    img.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
-    if(sh[0]!==lastCap){lastCap=sh[0];cap.textContent=p.k[sh[0]]}
-    g.clearRect(0,0,W,H);if(A.fx==='snow'&&!still){const cnt=Math.min(ANI.ps.length,Math.round(45*sh[7]));g.fillStyle='rgba(255,255,255,.9)';
-      for(let k=0;k<cnt;k++){const q=ANI.ps[k];q.y+=q.v*dt*(1+q.k);q.w+=dt*1.5;q.x+=Math.sin(q.w)*.0008;if(q.y>1.03){q.y=-.03;q.x=Math.random()}
+    img.style.transform=`translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
+    let ci=0;while(ci<A.cap.length-1&&t>=A.t[ci+1])ci++;
+    if(ci!==lastCap){lastCap=ci;const txt=p.k[A.cap[ci]];cap.style.opacity=0;setTimeout(()=>{if(ANI.n===n){cap.textContent=txt;cap.style.opacity=1}},cap.textContent?350:0)}
+    g.clearRect(0,0,W,H);if(A.fx==='snow'&&!still){const cnt=Math.min(ANI.ps.length,Math.round(45*snow));g.fillStyle='rgba(255,255,255,.9)';
+      for(let k=0;k<cnt;k++){const q=ANI.ps[k];q.y+=q.v*dt*(.6+q.k*.6);q.w+=dt*1.5;q.x+=Math.sin(q.w)*.0008;if(q.y>1.03){q.y=-.03;q.x=Math.random()}
         g.globalAlpha=.45+.5*q.k;g.beginPath();g.arc(q.x*W,q.y*H,q.r*(.8+s*.25),0,6.3);g.fill()}g.globalAlpha=1}
-    if(t>=end+.4||useAudio&&el.ended){box.classList.remove('on');img.style.transform='';g.clearRect(0,0,W,H);cap.textContent='';ANI.n=0;return}
+    if(t>=end+.4||useAudio&&el.ended){box.classList.remove('on');cap.style.opacity='';g.clearRect(0,0,W,H);cap.textContent='';ANI.n=0;return}
     ANI.raf=requestAnimationFrame(frame)};
   ANI.raf=requestAnimationFrame(frame)}
-Object.assign(ACT,{'ani-play':d=>aniStart(+d.n),'ani-stop':()=>{const b=document.getElementById('ani');aniStop();if(b){b.classList.remove('on');b.querySelector('img').style.transform='';b.querySelector('.ani-cap').textContent='';const c=b.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height)}}});
+Object.assign(ACT,{'ani-play':d=>aniStart(+d.n),'ani-stop':()=>{const b=document.getElementById('ani');aniStop();if(b){b.classList.remove('on');b.querySelector('img').style.transform='';b.querySelector('.ani-cap').textContent='';b.querySelector('.ani-cap').style.opacity='';const c=b.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height)}}});
 
 </script>
 </body>
