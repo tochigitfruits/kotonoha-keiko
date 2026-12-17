@@ -230,6 +230,14 @@ body.has-bg{background:transparent}
 .vt .honbun.han p{text-indent:0}
 .vt .tcy{text-combine-upright:all;-webkit-text-combine:horizontal}
 
+/* 絵を句ごとに動かす */
+.ani{position:relative;width:100%;max-width:300px;aspect-ratio:3/4;overflow:hidden;border-radius:3px;border:1px solid var(--line);background:var(--card)}
+.ani img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:0 0;will-change:transform}
+.ani canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ani-cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:18px 10px 8px;font-family:var(--mincho);font-size:1.25rem;color:#fff;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.55));opacity:0;transition:opacity var(--dur,200ms)}
+.ani.on .ani-cap{opacity:1}
+@media (max-width:520px){.ani{max-width:none}}
+
 /* かるた取り */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .motif{display:block;flex:none}
@@ -3087,7 +3095,7 @@ deck(id){
 poem(n){
   const p=POEMS[n-1];
   return `${backBtn()}<div class="pmeta"><span class="pno">${p.n}番　${p.a}</span><span class="note">決まり字　${p.kimari}</span></div>
-  ${picUrl(p)?`<div class="pic-wrap">${poemPic(p,'pic-main',true)}${fuda(tate(p,FULL))}</div>`:fuda(tate(p,FULL))}
+  ${picUrl(p)?`<div class="pic-wrap">${typeof ANIME!=='undefined'&&ANIME[p.n]?`<div><div class="ani" id="ani"><img src="${picUrl(p)}" alt="${p.n}番の歌の情景の絵"><canvas aria-hidden="true"></canvas><p class="ani-cap" aria-live="off"></p></div><div class="row" style="margin-top:8px"><button class="btn" data-act="ani-play" data-n="${p.n}">絵を動かして読む</button><button class="btn quiet" data-act="ani-stop">止める</button></div></div>`:poemPic(p,'pic-main',true)}${fuda(tate(p,FULL))}</div>`:fuda(tate(p,FULL))}
   <p class="yomi">${p.y.join("　")}</p>
   ${TTS.ok||YOMI.el!==undefined?`<div class="row" style="margin-top:8px"><button class="btn quiet" data-act="yomu" data-n="${p.n}">声で読み上げる</button></div>`:''}
   <p class="yaku">${p.t}</p>${noteList(p)}${rhetoricHtml(p)}
@@ -3619,6 +3627,36 @@ Object.assign(ACT,{
   'net-quit':()=>{netSend({t:'quit'});NET.st='end';NET.left=false;speakStop();render(false)},
   'net-leave':()=>{netClose();stack=[{name:stack[0].name}];go('netMenu')}
 });
+
+/* ---------- 歌の絵を句ごとに動かして見せる ---------- */
+// t: 各場面の始まり（秒、yomi2 の音声に合わせる）。shots: [句の番号, 始めの拡大, 終わりの拡大, 見る位置x, y, 終わりの位置x, y, 雪などの量]
+const ANIME={4:{fx:'snow',t:[0.05,1.88,4.04,6.56,8.68,11.98,14.10,16.6],shots:[
+  [0,1.9,1.7,.55,.74,.45,.72,.3],[1,2.0,1.25,.37,.82,.5,.62,.4],[2,1.5,1.9,.6,.34,.67,.29,.6],[3,1.9,2.05,.67,.28,.67,.26,.8],[4,1.12,1.0,.5,.5,.5,.5,1.6],[3,1.7,1.9,.66,.3,.67,.27,1.0],[4,1.25,1.0,.45,.6,.5,.5,1.8]]}};
+const ANI={raf:0,n:0,t0:0,ps:[]};
+function aniStop(){cancelAnimationFrame(ANI.raf);ANI.raf=0;ANI.n=0;speakStop()}
+HOOKS.leave.push(aniStop);
+function aniStart(n){const A=ANIME[n],box=document.getElementById('ani');if(!A||!box)return;aniStop();ANI.n=n;
+  const p=POEMS[n-1],img=box.querySelector('img'),cv=box.querySelector('canvas'),cap=box.querySelector('.ani-cap'),g=cv.getContext('2d');
+  const W=box.clientWidth,H=box.clientHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  box.classList.add('on');const el=yomiEl();let useAudio=false;ANI.t0=performance.now();
+  if(el&&S.yomiVoice!=='tts'){try{if(TTS.ok)speechSynthesis.cancel()}catch(e){}el.onended=null;el.onerror=()=>{useAudio=false;ANI.t0=performance.now()};el.muted=false;el.src='yomi2/'+String(n).padStart(3,'0')+'.mp3';
+    try{el.playbackRate=S.yomiRate||1;const pr=el.play();useAudio=true;if(pr&&pr.catch)pr.catch(()=>{useAudio=false;ANI.t0=performance.now()})}catch(e){}}
+  ANI.ps=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:.8+Math.random()*1.8,v:.05+Math.random()*.09,w:Math.random()*6.3,k:Math.random()}));
+  const end=A.t[A.t.length-1],ease=x=>x*x*(3-2*x),still=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=performance.now(),lastCap=-1;
+  const frame=now=>{if(ANI.n!==n||!document.body.contains(box))return;const dt=Math.min(.05,(now-last)/1000);last=now;
+    const t=useAudio&&!el.paused?el.currentTime:useAudio&&el.ended?end:useAudio?el.currentTime:(now-ANI.t0)/1000*(S.yomiRate||1);
+    let i=0;while(i<A.shots.length-1&&t>=A.t[i+1])i++;const sh=A.shots[i],u=ease(Math.max(0,Math.min(1,(t-A.t[i])/(A.t[i+1]-A.t[i]))));
+    const s=still?1:sh[1]+(sh[2]-sh[1])*u,fx=sh[3]+(sh[5]-sh[3])*u,fy=sh[4]+(sh[6]-sh[4])*u;
+    const tx=Math.min(0,Math.max(W-W*s,W/2-fx*W*s)),ty=Math.min(0,Math.max(H-H*s,H/2-fy*H*s));
+    img.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+    if(sh[0]!==lastCap){lastCap=sh[0];cap.textContent=p.k[sh[0]]}
+    g.clearRect(0,0,W,H);if(A.fx==='snow'&&!still){const cnt=Math.min(ANI.ps.length,Math.round(45*sh[7]));g.fillStyle='rgba(255,255,255,.9)';
+      for(let k=0;k<cnt;k++){const q=ANI.ps[k];q.y+=q.v*dt*(1+q.k);q.w+=dt*1.5;q.x+=Math.sin(q.w)*.0008;if(q.y>1.03){q.y=-.03;q.x=Math.random()}
+        g.globalAlpha=.45+.5*q.k;g.beginPath();g.arc(q.x*W,q.y*H,q.r*(.8+s*.25),0,6.3);g.fill()}g.globalAlpha=1}
+    if(t>=end+.4||useAudio&&el.ended){box.classList.remove('on');img.style.transform='';g.clearRect(0,0,W,H);cap.textContent='';ANI.n=0;return}
+    ANI.raf=requestAnimationFrame(frame)};
+  ANI.raf=requestAnimationFrame(frame)}
+Object.assign(ACT,{'ani-play':d=>aniStart(+d.n),'ani-stop':()=>{const b=document.getElementById('ani');aniStop();if(b){b.classList.remove('on');b.querySelector('img').style.transform='';b.querySelector('.ani-cap').textContent='';const c=b.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height)}}});
 
 </script>
 </body>
