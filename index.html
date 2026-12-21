@@ -289,6 +289,10 @@ rt .km{text-decoration:none;-webkit-text-decoration:none;font-weight:700}
 .ani-ku.full span{color:#fff;font-weight:500}
 .ani-ku.full span:nth-child(4){margin-block-start:.7em}
 
+.sel{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;border:1px solid var(--ink);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;font-size:1rem}
+.qbar b{font-weight:700;color:var(--ink)}
+.btn[disabled]{opacity:.45}
+
 /* かるた取り */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .motif{display:block;flex:none}
@@ -2943,6 +2947,12 @@ let saveOK=true;
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){saveOK=false}
 if(S.se===undefined){S.se=S.sound!==false;S.bgm=S.sound!==false;S.vol=1}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveOK=true}catch(e){saveOK=false}}
+// 早回しの記録（古い保存データでも壊れないよう毎回整える）
+function spInit(){const o=S.sp&&typeof S.sp==='object'?S.sp:{},sp=S.sp=Object.assign({range:'major',len:10,seq:0,last:{},best:{}},o);
+  if(!sp.last||typeof sp.last!=='object')sp.last={};if(!sp.best||typeof sp.best!=='object')sp.best={};
+  if(!(sp.range==='major'||sp.range==='all'||(Number.isInteger(sp.range)&&sp.range>=0&&sp.range<10)))sp.range='major';
+  if(![0,10,20,50].includes(sp.len))sp.len=10;if(!Number.isFinite(sp.seq))sp.seq=0}
+spInit();
 const TEMPI={adagio:{n:'計らない',d:'自分の速さで解く',sec:0},andante:{n:'ゆっくり',d:'1問 およそ15秒',sec:15},allegro:{n:'ふつう',d:'1問 およそ9秒',sec:9},presto:{n:'速い',d:'1問 およそ5秒',sec:5}};
 function grade(id,ok,late){
   const it=S.items[id]||(S.items[id]={b:0,d:TODAY,n:0});it.n++;
@@ -3250,6 +3260,7 @@ hyaku(){
     const m=ps.map(p=>mastered('h'+p.n+'c')?'b':box('h'+p.n+'a')>=1?'a':'');
     return `<li><button class="item" data-act="deck" data-id="${id}"><span class="t"><b>${DECKS[id].title}</b><small>${DECKS[id].sub}</small></span><span class="marks" role="img" aria-label="通しで言える ${m.filter(x=>x==='b').length}首、下の句が分かる ${m.filter(x=>x==='a').length}首">${m.map(x=>`<i class="mk ${x}"></i>`).join('')}</span></button></li>`}).join('')}</ul>
   <h2 class="sec">修辞と文法</h2><ul class="list">${ORDER.hyakuR.map(id=>{const d=DECKS[id],s=stat(d.ids);return `<li><button class="item" data-act="deck" data-id="${id}"><span class="t"><b>${d.title}</b><small>${d.sub}</small></span><span class="n">${s.done} / ${s.total}</span></button></li>`}).join('')}</ul>
+  <h2 class="sec">テスト前の早回し</h2><ul class="list"><li><button class="item" data-act="go-sprint"><span class="t"><b>早回しで確かめる</b><small>1首1問。正解ならすぐ次へ。しばらく出ていない歌から出す</small></span><span class="go">始める</span></button></li></ul>
   <h2 class="sec">重点の歌</h2><ul class="list"><li><button class="item" data-act="major-start"><span class="t"><b>重点の歌だけを稽古する</b><small>${S.major.length} 首。作者、現代語訳、修辞、文法、句切れまで</small></span><span class="n">${(s=>s.done+' / '+s.total)(stat(majorIds()))}</span></button></li><li><button class="item" data-act="major-edit"><span class="t"><b>重点の歌を選び直す</b><small>学校の範囲に合わせて一首ずつ入れ替える</small></span><span class="go">選ぶ</span></button></li></ul>
   <h2 class="sec">かるた取り</h2><ul class="list"><li><button class="item" data-act="karuta-menu"><span class="t"><b>かるた取り</b><small>読まれた歌の札を取る。ひとり、コンピュータ相手、ふたり対戦</small></span><span class="go">遊ぶ</span></button></li><li><button class="item" data-act="net-menu"><span class="t"><b>離れた相手とかるた</b><small>2台のスマホで、合言葉の部屋に入って対戦する</small></span><span class="go">遊ぶ</span></button></li></ul>
   <p class="note" style="margin-top:10px">印は一首ずつ。半分塗りは下の句が分かる歌、全部塗りは通しで言える歌。</p>`;
@@ -3336,10 +3347,25 @@ meibun(){
   <div class="han">${m.han.map((l,i)=>`<div>${m.py?`<span class="py" lang="zh-Latn">${m.py[i]}</span>`:''}${l}</div>`).join('')}</div>
   <div class="kaki">${m.kaki.map(l=>`<div>${l}</div>`).join('')}</div><p style="margin-top:8px">${m.yaku}</p>${m.tip?`<p class="note">${m.tip}</p>`:''}</section>`).join('')}`;
 },
+sprint(){
+  const sp=S.sp,pool=spPool(),np=pool.length,key=String(sp.range),best=sp.best[key]||0,opt=(v,t)=>`<option value="${v}"${String(sp.range)===String(v)?' selected':''}>${t}</option>`,off=np?'':' disabled';
+  return `${backBtn()}<p class="lead">テスト前の早回し</p>
+  <p class="note">通しの暗唱と長い訳の読み比べは出しません。間違えた歌は少しあとでもう一度出します。</p>
+  <label class="nt-lbl" for="sp-r" style="margin-top:14px">範囲</label>
+  <select id="sp-r" class="sel" data-chg="sp-range">${opt('major',`重点の歌（${S.major.length}首）`)}${opt('all','百首すべて')}${KAN.map((k,g)=>opt(g,`第${k}組（${g*10+1}〜${g*10+10}番）`)).join('')}</select>
+  ${np?'':'<p class="note">この範囲には歌がありません。重点の歌を選ぶか、ほかの範囲にしてください。</p>'}
+  <h2 class="sec">一巡りする</h2>
+  <p class="note" id="spl">1首1問で、範囲の歌を何首出すか</p>
+  <div class="row" role="radiogroup" aria-labelledby="spl">${[[10,'10首'],[20,'20首'],[50,'50首'],[0,'全部']].map(([v,t])=>`<button class="opt seg" role="radio" aria-checked="${sp.len===v}" data-act="sp-len" data-v="${v}"><b>${t}</b></button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="btn pri big" data-act="sp-go" data-m="round"${off}>一巡りする（${Math.min(sp.len||np,np)}首）</button></div>
+  <h2 class="sec">3分でどこまで</h2>
+  <p class="note">3分のあいだに、いくつ正解できるか。${best?`この範囲の自己最高　<b>${best} 問</b>`:'この範囲の記録はまだありません。'}</p>
+  <div class="row" style="margin-top:12px"><button class="btn big" data-act="sp-go" data-m="ta"${off}>3分でどこまで</button></div>`;
+},
 quiz(){
   const q=Q.cur,done=Q.i,total=Q.list.length,T=TEMPI[S.tempo];
-  let h=`<div class="quiz"><div class="qbar"><button class="back" data-act="quit">やめる</button><span>${done+1} / ${total}</span><span>${T.sec&&q.kind!=='learn'?T.n:''}</span></div>
-  <div class="time" id="time"><i></i></div><p class="qhead">${q.head}</p>`;
+  let h=`<div class="quiz"><div class="qbar"><button class="back" data-act="quit">やめる</button>${Q.sprint==='ta'?`<span>残り <b id="taT">${mmss(Math.max(0,Math.ceil((Q.taEnd-performance.now())/1000)))}</b></span><span>正解 ${Q.results.filter(r=>r.ok).length}</span>`:`<span>${done+1} / ${total}</span><span>${Q.sprint?'早回し':T.sec&&q.kind!=='learn'?T.n:''}</span>`}</div>
+  <div class="time" id="time"><i></i></div><p class="qhead">${q.head}${Q.retry?'　もう一度':''}</p>`;
   if(q.word)h+=`<p class="qword">${q.word}</p>`;
   if(q.sub)h+=`<p class="qsub">${q.sub}</p>`;
   if(q.body)h+=q.body;
@@ -3350,13 +3376,15 @@ quiz(){
       return `<button class="choice${q.mincho?' mincho':''}${cls}" data-act="choose" data-i="${i}"${Q.answered?' disabled':''}><kbd>${q.maru?MARU[i]:i+1}</kbd><span>${c}${tag}</span></button>`}).join('')}</div>`;
   }else if(!Q.revealed){h+=`<div class="qfoot"><button class="btn pri big" data-act="reveal">答えを見る</button></div>`}
   else if(!Q.answered){h+=`<div class="exp" style="margin-top:16px">${q.exp}</div><div class="qfoot row"><button class="btn pri" style="flex:1" data-act="self" data-ok="1">${q.yes}</button><button class="btn" style="flex:1" data-act="self" data-ok="0">${q.no}</button></div>`}
-  if(Q.answered){const r=Q.last;
-    h+=`<p class="verdict ${r.ok?(r.late?'late':'ok'):'ng'}" role="status">${r.ok?(r.late?`正解。ただし時間超過（${(r.ms/1000).toFixed(1)}秒）`:'正解'):(q.kind==='recall'?'もう一度出します':'不正解')}</p>`;
+  if(Q.answered){const r=Q.last,auto=Q.sprint&&(r.ok||Q.sprint==='ta');
+    h+=`<p class="verdict ${r.ok?(r.late?'late':'ok'):'ng'}" role="status">${r.ok?(r.late?`正解。ただし時間超過（${(r.ms/1000).toFixed(1)}秒）`:'正解'):(q.kind==='recall'?'もう一度出します':Q.sprint===true&&!Q.retry?'不正解。少しあとでもう一度出します':'不正解')}</p>`;
+    if(auto)return h+'</div>';
     if(q.kind==='choice')h+=`<div class="exp">${q.exp}</div>`;
     h+=`<div class="qfoot"><button class="btn pri big" data-act="next" id="nextBtn">${Q.i+1<Q.list.length?'次へ':'結果を見る'}</button></div>`}
   return h+'</div>';
 },
 result(){
+  if(Q.sprint)return spResult();
   const R=Q.results,ok=R.filter(r=>r.ok).length,late=R.filter(r=>r.ok&&r.late).length,avg=R.length?R.reduce((a,r)=>a+r.ms,0)/R.length/1000:0;
   const bad=R.filter(r=>!r.ok||r.late);
   return `<p class="note">${Q.title}</p><p class="score">${ok}<small>/ ${R.length} 問 正解</small></p>
@@ -3402,17 +3430,51 @@ function bgmMode(){const v=cur();
   if((v.name==='quiz'||v.name==='result')&&Q&&Q.sub)return Q.sub==='kanbun'?'kan':'wa';
   return stack[0].name==='kanbun'?'kan':'wa'}
 function begin(list,title,again,sub){if(!list.length)return;Q={list,i:0,results:[],title,again,sub,retried:new Set()};load();stack.push({name:'quiz'});render(true)}
-function load(){Q.cur=makeQ(Q.list[Q.i]);Q.answered=false;Q.revealed=false;Q.chosen=-1;Q.t0=performance.now()}
-function limitMs(){const T=TEMPI[S.tempo];return Q.cur.kind==='learn'?0:T.sec*1000*(Q.cur.w||1)}
+function load(){clearTimeout(spT);
+  if(Q.sprint){const e=Q.sprint==='ta'?spTaNext():Q.list[Q.i];Q.retry=typeof e==='string';let id=e;
+    if(!Q.retry){id=spId(e);S.sp.last[e]=++S.sp.seq;save()}
+    Q.cur=makeQ(id);if(Q.cur.kind!=='choice')Q.cur=makeQ('h'+parseInt(id.slice(1))+'a')}
+  else Q.cur=makeQ(Q.list[Q.i]);Q.answered=false;Q.revealed=false;Q.chosen=-1;Q.t0=performance.now()}
+function limitMs(){if(Q.sprint)return Q.sprint==='ta'?0:6000*(Q.cur.w||1);const T=TEMPI[S.tempo];return Q.cur.kind==='learn'?0:T.sec*1000*(Q.cur.w||1)}
 function startTimer(){cancelAnimationFrame(raf);const el=document.getElementById('time');if(!el)return;const lim=limitMs();if(!lim||Q.answered||Q.revealed){el.style.visibility=lim?'visible':'hidden';return}
   const bar=el.firstElementChild;const tick=()=>{if(!Q||Q.answered||Q.revealed||!bar.isConnected)return;const r=(performance.now()-Q.t0)/lim;bar.style.width=Math.min(100,r*100)+'%';el.classList.toggle('over',r>=1);raf=requestAnimationFrame(tick)};tick()}
 function settle(ok){
-  const q=Q.cur,ms=Q.tAns-Q.t0,lim=limitMs(),late=ok&&lim>0&&ms>lim,retry=Q.retried.has(q.id);
+  const q=Q.cur,ms=Q.tAns-Q.t0,lim=limitMs(),late=ok&&lim>0&&ms>lim,sp=Q.sprint,retry=sp?Q.retry:Q.retried.has(q.id),n=sp?parseInt(q.id.slice(1)):0;
   Q.answered=true;Q.last={ok,late,ms};
-  if(!retry){grade(q.id,ok,late);Q.results.push({ok,late,ms,label:q.label,ansText:q.ansText});if(!ok){Q.retried.add(q.id);Q.list.push(q.id)}}
+  if(!retry){grade(q.id,ok,late);Q.results.push({ok,late,ms,label:q.label,ansText:q.ansText,n});if(!ok){if(!sp){Q.retried.add(q.id);Q.list.push(q.id)}else if(sp===true)spRetry(n,q.id)}}
+  else if(sp){const r=Q.results.find(x=>x.n===n);if(r)r.later=ok}
   se(ok);
   render(false);const nb=document.getElementById('nextBtn');if(nb)nb.focus({preventScroll:true});
+  if(sp&&(ok||sp==='ta'))spT=setTimeout(()=>{if(Q&&Q.answered&&cur().name==='quiz')ACT.next()},ok?500:1000);
 }
+/* ---------- 早回し ---------- */
+let spT=0,spIv=0;
+const spPool=()=>{const r=S.sp.range;return r==='major'?S.major.slice().sort((a,b)=>a-b):r==='all'?POEMS.map(p=>p.n):POEMS.slice(r*10,r*10+10).map(p=>p.n)};
+const spName=()=>{const r=S.sp.range;return r==='major'?'重点の歌':r==='all'?'百首すべて':`第${KAN[r]}組`};
+const spOrder=ns=>shuffle(ns).sort((a,b)=>(S.sp.last[a]||0)-(S.sp.last[b]||0));
+const spCands=n=>{const h='h'+n,a=[h+'a',h+'b',h+'f'];if(isMajor(n))a.push(h+'s',h+'u',...(KUGIRE[n]?[h+'q']:[]),...POEMS[n-1].notes.map((_,i)=>h+'n'+i));return a};
+function spId(n,ex){const c=spCands(n).filter(id=>id!==ex);if(!c.length)return ex;const k=id=>{const it=S.items[id];return it?[it.n||0,it.b||0]:[0,0]};
+  return shuffle(c).sort((x,y)=>{const a=k(x),b=k(y);return a[0]-b[0]||a[1]-b[1]})[0]}
+function spRetry(n,id){if(Q.ins.has(n))return;Q.ins.add(n);Q.list.splice(Math.min(Q.i+6,Q.list.length),0,spId(n,id))}
+function spTaNext(){if(!Q.tq.length){const pool=spPool();Q.tq=shuffle(spOrder(pool).slice(0,Math.min(20,pool.length)));if(Q.tq.length>1&&Q.tq[0]===Q.prevN)[Q.tq[0],Q.tq[1]]=[Q.tq[1],Q.tq[0]]}
+  return Q.prevN=Q.tq.shift()}
+function spBegin(m){const pool=spPool();if(!pool.length)return;const t0=performance.now(),base={i:0,results:[],again:1,sub:'wa',retried:new Set(),ins:new Set(),tStart:t0};
+  if(m==='ta')Q=Object.assign(base,{list:[],title:`3分でどこまで　${spName()}`,sprint:'ta',tq:[],prevN:0,taEnd:t0+18e4});
+  else Q=Object.assign(base,{list:shuffle(spOrder(pool).slice(0,Math.min(S.sp.len||pool.length,pool.length))),title:`早回し　${spName()}`,sprint:true});
+  load();stack.push({name:'quiz'});render(true);if(m==='ta'){clearInterval(spIv);spIv=setInterval(spTick,200)}}
+function spTick(){if(!Q||Q.sprint!=='ta'||Q.done||cur().name!=='quiz'){clearInterval(spIv);return}
+  const left=Q.taEnd-performance.now();if(left<=0){clearInterval(spIv);clearTimeout(spT);endQ(true);return}
+  const e=document.getElementById('taT');if(e)e.textContent=mmss(Math.ceil(left/1000))}
+function endQ(ch){if(Q.sprint&&!Q.done){Q.done=true;Q.dur=Math.min(performance.now()-Q.tStart,Q.sprint==='ta'?18e4:1/0);
+    if(Q.sprint==='ta'){const k=String(S.sp.range),ok=Q.results.filter(r=>r.ok).length;Q.prevBest=S.sp.best[k]||0;if(ok>Q.prevBest){S.sp.best[k]=ok;Q.newBest=true;save()}}}
+  stack.pop();stack.push({name:'result'});render(true);if(ch)chime()}
+function spResult(){
+  const R=Q.results,ok=R.filter(r=>r.ok).length,wrong=R.filter(r=>!r.ok),later=wrong.filter(r=>r.later).length,ta=Q.sprint==='ta';
+  const rows=wrong.map(r=>{const p=POEMS[r.n-1];return `<li><button class="item" data-act="poem" data-n="${r.n}"><span class="n">${r.n}</span><span class="t"><b style="font-family:var(--mincho)">${p.k[0]}　${p.k[1]}</b><small>${p.a}</small></span><span class="n">${r.later?'あとで正解':''}</span></button></li>`}).join('');
+  return `<p class="note">${Q.title}</p><p class="score">${ok}<small>/ ${R.length} ${ta?'問 正解':'首 正解'}</small></p>
+  <p>${ta?(Q.newBest?`自己最高を更新しました（前回 ${Q.prevBest} 問）。`:`この範囲の自己最高は ${S.sp.best[String(S.sp.range)]||0} 問です。`):`かかった時間 ${mmss(Q.dur/1000)}。`}${R.length?(wrong.length?(ta?`間違えたのは ${wrong.length} 問。`:`間違えた ${wrong.length} 首のうち、あとで正解できたのは ${later} 首。`):'すべて正解です。'):''}</p>
+  ${wrong.length?`<h2 class="sec">間違えた歌</h2><ul class="list">${rows}</ul><p class="note" style="margin-top:6px">押すと歌のページを開きます。</p>`:''}
+  <div class="row" style="margin-top:24px"><button class="btn pri" data-act="again">${ta?'もう一度（3分）':'もう一巡り'}</button><button class="btn" data-act="finish">戻る</button></div>`}
 
 const ACT={
   tab:d=>tab(d.k),back,
@@ -3447,9 +3509,13 @@ const ACT={
   choose:d=>{if(!Q||Q.answered)return;Q.tAns=performance.now();Q.chosen=+d.i;settle(Q.chosen===Q.cur.ans)},
   reveal:()=>{Q.tAns=performance.now();Q.revealed=true;render(false)},
   self:d=>settle(d.ok==='1'),
-  next:()=>{Q.i++;if(Q.i>=Q.list.length){stack.pop();stack.push({name:'result'});render(true);chime()}else{load();render(true)}},
-  quit:()=>{if(Q&&Q.results.length){stack.pop();stack.push({name:'result'});render(true)}else{Q=null;back()}},
-  again:()=>{const f=Q.again,t=Q.title,s=Q.sub;stack.pop();const l=f();if(l.length)begin(l,t,f,s);else render(true)},
+  next:()=>{Q.i++;if(Q.sprint!=='ta'&&Q.i>=Q.list.length)endQ(true);else{load();render(true)}},
+  quit:()=>{if(Q&&Q.results.length)endQ(false);else{Q=null;back()}},
+  'go-sprint':()=>go('sprint'),
+  'sp-range':d=>{S.sp.range=d.v==='major'||d.v==='all'?d.v:+d.v;save();render(false);const e=document.getElementById('sp-r');if(e)e.focus()},
+  'sp-len':d=>{S.sp.len=+d.v;save();render(false);const b=view.querySelector(`[data-act=sp-len][data-v="${d.v}"]`);if(b)b.focus()},
+  'sp-go':d=>spBegin(d.m),
+  again:()=>{if(Q.sprint){const m=Q.sprint==='ta'?'ta':'round';stack.pop();spBegin(m);return}const f=Q.again,t=Q.title,s=Q.sub;stack.pop();const l=f();if(l.length)begin(l,t,f,s);else render(true)},
   finish:()=>{Q=null;back()},
   'sound-open':d=>openDlg(`<h2 id="dt">音</h2><p class="note">BGMは和風、漢文の稽古中は中国風に替わります。</p>
     <button class="opt" role="switch" aria-checked="${S.bgm}" data-act="tg" data-k="bgm"><b>BGM</b><small>${S.bgm?'あり':'なし'}</small></button>
@@ -3471,13 +3537,14 @@ const ACT={
     <div role="radiogroup" aria-labelledby="dt">${Object.entries(TEMPI).map(([k,t])=>`<button class="opt" role="radio" aria-checked="${k===S.tempo}" data-act="tempo" data-k="${k}"><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>`),
   tempo:d=>{S.tempo=d.k;save();closeDlg();render(false)},
   reset:()=>openDlg(`<h2>記録を消しますか</h2><p>これまでの進み具合がすべて消え、元に戻せません。</p><div class="row" style="margin-top:16px"><button class="btn" data-act="reset-yes">消す</button><button class="btn pri" data-act="dlg-close">やめる</button></div>`),
-  'reset-yes':()=>{S.items={};S.days=[];S.long={};save();closeDlg();tab('home')},
+  'reset-yes':()=>{S.items={};S.days=[];S.long={};S.sp=null;spInit();save();closeDlg();tab('home')},
   'dlg-close':()=>closeDlg()
 };
 let lastFocus=null;
 function openDlg(html,sel){if(dlg.hidden)lastFocus=document.activeElement;dlg.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;dlg.hidden=false;const f=(sel&&dlg.querySelector(sel))||dlg.querySelector('[aria-checked=true]')||dlg.querySelector('button');if(f)f.focus()}
 function closeDlg(){dlg.hidden=true;dlg.innerHTML='';if(lastFocus&&lastFocus.isConnected)lastFocus.focus()}
 document.addEventListener('click',e=>{if(e.target===dlg){closeDlg();return}const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f)f(el.dataset);setBgm(bgmMode())});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-chg]');if(el&&ACT[el.dataset.chg])ACT[el.dataset.chg](Object.assign({},el.dataset,{v:el.value}))});
 document.addEventListener('keydown',e=>{
   if(!dlg.hidden){if(e.key==='Escape')closeDlg();else if(e.key==='Tab'){const b=[...dlg.querySelectorAll('button')];if(e.shiftKey&&document.activeElement===b[0]){e.preventDefault();b[b.length-1].focus()}else if(!e.shiftKey&&document.activeElement===b[b.length-1]){e.preventDefault();b[0].focus()}}return}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
@@ -3488,6 +3555,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){if(Q.answered||q.kind==='learn'){e.preventDefault();ACT.next()}else if(q.kind==='recall'&&!Q.revealed){e.preventDefault();ACT.reveal()}}
 });
 HOOKS.leave.push(()=>speakStop());
+HOOKS.leave.push(()=>{if(cur().name!=='quiz'){clearTimeout(spT);clearInterval(spIv)}});
 render(false);
 
 // 背景の絵：bg/ にある絵（景色・柄）から、起動のたびに前回と違う一枚を選ぶ。横長の画面では「名前w.jpg」があればそちら
