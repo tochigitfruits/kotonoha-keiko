@@ -313,7 +313,13 @@ rt .km{text-decoration:none;-webkit-text-decoration:none;font-weight:700}
 .kg [hidden]{display:none!important}
 .kg-bar,.kg-mid{flex:none;height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.875rem;color:var(--sub);font-variant-numeric:tabular-nums}
 .kg-bar .btn,.kg-mid .btn{min-height:44px;padding:6px 14px}
-.kg-score{color:var(--ink);font-weight:700;white-space:nowrap}
+.kg-score{color:var(--ink);font-weight:700;overflow-wrap:normal;word-break:keep-all;text-align:right;line-height:1.4}
+.kg-bar,.kg-mid{gap:8px}
+.kg-bar .btn,.kg-mid .btn{flex:none;white-space:nowrap;padding:6px 10px}
+@media(max-width:360px){.kg-bar,.kg-mid{gap:5px;font-size:.8125rem}.kg-bar .btn,.kg-mid .btn{padding:6px;min-width:44px}}
+.kg>.kg-pause{position:absolute;inset:0;z-index:5;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:var(--paper)}
+.kg-pause h2{font-family:var(--mincho);font-size:1.5rem;letter-spacing:.1em}
+.kg-pause .btn.big{max-width:280px}
 .kg-prog{white-space:nowrap}
 .kg-mid{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
 .kg-mid .kg-next[hidden]{display:inline-flex!important;visibility:hidden}
@@ -2873,22 +2879,30 @@ function ttsTest(out){
   try{speechSynthesis.speak(u)}catch(e){out.textContent='読み上げに失敗しました（'+e.message+'）。';return}
   setTimeout(()=>{if(!started&&out.isConnected)out.textContent=`3秒待っても読み上げが始まりませんでした。声の数 ${vs.length}、日本語の声 ${ja.length}。`},3000);
 }
-function speakStop(){if(TTS.ok)try{speechSynthesis.cancel()}catch(e){}try{YOMI.el&&YOMI.el.pause()}catch(e){}}
+function speakStop(){YOMI.held=null;if(TTS.ok)try{speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}try{YOMI.el&&YOMI.el.pause()}catch(e){}}
+// 一時停止と再開。録音の声と合成音声のどちらで読んでいても、続きから読む
+function speakHold(){if(YOMI.held)return;const h=YOMI.held={rec:false,tts:false,later:null},el=YOMI.el;
+  try{if(el&&!el.paused&&!el.ended){h.rec=true;el.pause()}}catch(e){}
+  try{if(TTS.ok&&(speechSynthesis.speaking||speechSynthesis.pending)){h.tts=true;speechSynthesis.pause()}}catch(e){}}
+function speakResume(){const h=YOMI.held;if(!h)return;YOMI.held=null;
+  if(h.later){h.later();return}
+  if(h.rec)try{const pr=YOMI.el.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
+  if(h.tts)try{speechSynthesis.resume()}catch(e){}}
 // 録音した読み上げ（yomi/001.mp3〜100.m4a）。読めなければ合成音声で読む
-const YOMI={el:null,ok:true,unlocked:false};
+const YOMI={el:null,ok:true,unlocked:false,held:null};
 function yomiEl(){if(!YOMI.el&&typeof Audio!=='undefined'){YOMI.el=new Audio();YOMI.el.preload='auto'}return YOMI.el}
-function yomiUnlock(){if(YOMI.unlocked)return;const el=yomiEl();if(!el)return;YOMI.unlocked=true;
+function yomiUnlock(){if(YOMI.unlocked||YOMI.held)return;const el=yomiEl();if(!el)return;YOMI.unlocked=true;
   try{el.muted=true;el.src='yomi/001.mp3';const pr=el.play();if(pr&&pr.then)pr.then(()=>{el.pause();el.muted=false},()=>{el.muted=false;YOMI.unlocked=false});else{el.pause();el.muted=false}}catch(e){el.muted=false}}
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,yomiUnlock,{capture:true,passive:true}));
 function speakPoem(p,onend){
   if(S.yomi===false)return false;const el=yomiEl(),tts=()=>speak(yomiKami(p)+'。'+yomiShimo(p),onend);
   if(!el||!YOMI.ok||S.yomiVoice==='tts')return tts();
   try{if(TTS.ok)speechSynthesis.cancel()}catch(e){}
-  let done=false;const fail=()=>{if(done)return;done=true;tts()};
+  let done=false;const fail=()=>{if(done)return;if(YOMI.held){YOMI.held.later=fail;return}done=true;tts()};
   el.onended=()=>{if(!done){done=true;onend&&onend()}};el.onerror=fail;
   el.muted=false;el.src=(S.yomiStyle==='plain'?'yomi/':'yomi2/')+String(p.n).padStart(3,'0')+'.mp3';
   try{el.preservesPitch=true;el.webkitPreservesPitch=true;el.defaultPlaybackRate=el.playbackRate=S.yomiRate||1}catch(e){}
-  try{const pr=el.play();if(pr&&pr.catch)pr.catch(fail);try{el.playbackRate=S.yomiRate||1}catch(e){}}catch(e){fail()}
+  try{const pr=el.play();if(pr&&pr.then)pr.then(()=>{YOMI.unlocked=true},e=>{if(!(e&&e.name==='AbortError'))fail()});try{el.playbackRate=S.yomiRate||1}catch(e){}}catch(e){fail()}
   return true}
 
 // 読む速さのスライダー（音の設定）
@@ -2953,6 +2967,9 @@ function spInit(){const o=S.sp&&typeof S.sp==='object'?S.sp:{},sp=S.sp=Object.as
   if(!(sp.range==='major'||sp.range==='all'||(Number.isInteger(sp.range)&&sp.range>=0&&sp.range<10)))sp.range='major';
   if(![0,10,20,50].includes(sp.len))sp.len=10;if(!Number.isFinite(sp.seq))sp.seq=0}
 spInit();
+// 百首の通し稽古：pos は次に出す歌の位置（0始まり）、lap は何周目か
+function lapInit(){const o=S.lap;if(!(o&&Number.isInteger(o.pos)&&o.pos>=0&&o.pos<100&&Number.isInteger(o.lap)&&o.lap>=1))S.lap={pos:0,lap:1}}
+lapInit();
 const TEMPI={adagio:{n:'計らない',d:'自分の速さで解く',sec:0},andante:{n:'ゆっくり',d:'1問 およそ15秒',sec:15},allegro:{n:'ふつう',d:'1問 およそ9秒',sec:9},presto:{n:'速い',d:'1問 およそ5秒',sec:5}};
 function grade(id,ok,late){
   const it=S.items[id]||(S.items[id]={b:0,d:TODAY,n:0});it.n++;
@@ -3074,6 +3091,16 @@ function subjectPlan(s){
   if(out.length<n){const rest=ids.filter(id=>S.items[id]&&!out.includes(id)).sort((a,b)=>S.items[a].d-S.items[b].d);out=out.concat(rest.slice(0,n-out.length))}
   return {due:due.length,fresh:fresh.length,ahead:out.length-due.length-fresh.length,list:withLearn(shuffle(out))};
 }
+const lapName=k=>(k<=10?KAN[k-1]:k)+'周目';
+const lapRange=()=>{const from=S.lap.pos,to=Math.min(100,from+(S.len||20));return {from,to,lap:S.lap.lap}};
+const lapText=r=>`${lapName(r.lap)}　${r.from+1}〜${r.to}番（${r.to-r.from}首）`;
+// 二周目からは、その歌の問題のうち出た回数が少ないもの（同じなら身についていないもの）を1問
+function lapId(n){const k=id=>{const it=S.items[id];return it?[it.n||0,it.b||0]:[0,-1]};
+  return shuffle(poemIds(POEMS[n-1])).sort((x,y)=>{const a=k(x),b=k(y);return a[0]-b[0]||a[1]-b[1]})[0]}
+function lapPlan(){const r=lapRange(),ns=POEMS.slice(r.from,r.to).map(p=>p.n);
+  if(r.lap>1)r.list=shuffle(ns.map(lapId));
+  else{r.list=[];for(let i=0;i<ns.length;i+=5){const ids=ns.slice(i,i+5).map(n=>'h'+n+'a');r.list.push(...withLearn(ids).slice(0,-ids.length),...shuffle(ids))}}
+  return r}
 const mmss=s=>{s=Math.round(s);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
 
 /* ---------- 表示の部品 ---------- */
@@ -3234,7 +3261,8 @@ home(){
     <p>科目を一つ選んで始めます。${st>1?`${st}日つづいています。`:''}</p>
     <p class="note" id="lenl" style="margin-top:12px">一回の問題数</p>
     <div class="row" role="radiogroup" aria-labelledby="lenl">${[10,20,30].map(v=>`<button class="opt seg" role="radio" aria-checked="${(S.len||20)===v}" data-act="len" data-v="${v}"><b>${v}問</b></button>`).join('')}</div>
-    <ul class="list" style="margin-top:10px">${Object.keys(SUBJ).map(s=>{const pl=subjectPlan(s);return `<li><button class="item" data-act="subject" data-s="${s}"><span class="t"><b>${SUBJ[s].t}</b><small>復習 ${pl.due}、新しい問題 ${pl.fresh}${pl.ahead?`、先取りの復習 ${pl.ahead}`:''}</small></span><span class="go">始める</span></button></li>`}).join('')}
+    <p class="note" style="margin-top:6px">百人一首は、選んだ数だけ歌を進めます。</p>
+    <ul class="list" style="margin-top:10px">${Object.keys(SUBJ).map(s=>{if(s==='hyaku')return `<li><button class="item" data-act="subject" data-s="${s}"><span class="t"><b>${SUBJ[s].t}</b><small>${lapText(lapRange())}</small></span><span class="go">始める</span></button></li>`;const pl=subjectPlan(s);return `<li><button class="item" data-act="subject" data-s="${s}"><span class="t"><b>${SUBJ[s].t}</b><small>復習 ${pl.due}、新しい問題 ${pl.fresh}${pl.ahead?`、先取りの復習 ${pl.ahead}`:''}</small></span><span class="go">始める</span></button></li>`}).join('')}
       <li><button class="item" data-act="karuta-menu"><span class="t"><b>かるた取り</b><small>読まれた歌の札を取る。ひとり、コンピュータ相手、ふたり対戦</small></span><span class="go">遊ぶ</span></button></li><li><button class="item" data-act="net-menu"><span class="t"><b>離れた相手とかるた</b><small>2台のスマホで、合言葉の部屋に入って対戦する</small></span><span class="go">遊ぶ</span></button></li>
       <li><button class="item" data-act="longlist" data-s="kobun"><span class="t"><b>古文の長文</b><small>${LONG.filter(x=>x.sub==='kobun').length}編。時間を計って読む</small></span><span class="go">選ぶ</span></button></li>
       <li><button class="item" data-act="longlist" data-s="kanbun"><span class="t"><b>漢文の長文</b><small>${LONG.filter(x=>x.sub==='kanbun').length}編。時間を計って読む</small></span><span class="go">選ぶ</span></button></li></ul>
@@ -3255,7 +3283,9 @@ home(){
   ${seen?`<p style="margin-top:28px"><button class="back" data-act="reset">記録を消してはじめからやり直す</button></p>`:''}`;
 },
 hyaku(){
-  return `<p class="lead">百首を十組に分けて覚える</p><p class="note">どの歌も、上の句と下の句の組み合わせ、穴埋め、通しの暗唱を出します。重点の歌（いま ${S.major.length} 首）は、作者、現代語訳、修辞、文法、句切れまで出します。</p>
+  return `<p class="lead">百首を順に、組ごとに覚える</p>
+  <h2 class="sec">通し稽古</h2><ul class="list"><li><button class="item" data-act="lap-menu"><span class="t"><b>百首を順に通す</b><small>いま${lapName(S.lap.lap)}の${S.lap.pos+1}番から。10・20・30首ずつ進める</small></span><span class="go">選ぶ</span></button></li></ul>
+  <h2 class="sec">組ごとの稽古</h2><p class="note">苦手な組だけを固めたいときは、組ごとに稽古できます。どの歌も、上の句と下の句の組み合わせ、穴埋め、通しの暗唱を出します。重点の歌（いま ${S.major.length} 首）は、作者、現代語訳、修辞、文法、句切れまで出します。</p>
   <ul class="list" style="margin-top:12px">${ORDER.hyaku.map((id,g)=>{const ps=POEMS.slice(g*10,g*10+10);
     const m=ps.map(p=>mastered('h'+p.n+'c')?'b':box('h'+p.n+'a')>=1?'a':'');
     return `<li><button class="item" data-act="deck" data-id="${id}"><span class="t"><b>${DECKS[id].title}</b><small>${DECKS[id].sub}</small></span><span class="marks" role="img" aria-label="通しで言える ${m.filter(x=>x==='b').length}首、下の句が分かる ${m.filter(x=>x==='a').length}首">${m.map(x=>`<i class="mk ${x}"></i>`).join('')}</span></button></li>`}).join('')}</ul>
@@ -3347,6 +3377,17 @@ meibun(){
   <div class="han">${m.han.map((l,i)=>`<div>${m.py?`<span class="py" lang="zh-Latn">${m.py[i]}</span>`:''}${l}</div>`).join('')}</div>
   <div class="kaki">${m.kaki.map(l=>`<div>${l}</div>`).join('')}</div><p style="margin-top:8px">${m.yaku}</p>${m.tip?`<p class="note">${m.tip}</p>`:''}</section>`).join('')}`;
 },
+lap(){
+  const r=lapRange(),n=S.len||20;
+  return `${backBtn()}<p class="lead">通し稽古</p>
+  <p class="note">百首を1番から順に進めます。一周目は歌を紹介してから下の句を答え、二周目からは1首につき1問を出します。最後まで終えると、次の範囲に進みます。</p>
+  <p style="margin-top:12px">次は　<b>${lapText(r)}</b></p>
+  <h2 class="sec" id="lapl">一回に進める首数</h2>
+  <div class="row" role="radiogroup" aria-labelledby="lapl">${[10,20,30].map(v=>`<button class="opt seg" role="radio" aria-checked="${n===v}" data-act="len" data-v="${v}"><b>${v}首</b></button>`).join('')}</div>
+  <p class="note" style="margin-top:6px">稽古タブの問題数と同じ設定です。</p>
+  <div class="row" style="margin-top:16px"><button class="btn pri big" data-act="lap-go">始める</button></div>
+  <p style="margin-top:28px"><button class="back" data-act="lap-reset">はじめからやり直す</button></p>`;
+},
 sprint(){
   const sp=S.sp,pool=spPool(),np=pool.length,key=String(sp.range),best=sp.best[key]||0,opt=(v,t)=>`<option value="${v}"${String(sp.range)===String(v)?' selected':''}>${t}</option>`,off=np?'':' disabled';
   return `${backBtn()}<p class="lead">テスト前の早回し</p>
@@ -3387,8 +3428,9 @@ result(){
   if(Q.sprint)return spResult();
   const R=Q.results,ok=R.filter(r=>r.ok).length,late=R.filter(r=>r.ok&&r.late).length,avg=R.length?R.reduce((a,r)=>a+r.ms,0)/R.length/1000:0;
   const bad=R.filter(r=>!r.ok||r.late);
+  const lapLine=Q.lapRun?`<p><b>${Q.lapMsg||'途中でやめたので、次も同じ範囲から始めます。'}</b></p>`:'';
   return `<p class="note">${Q.title}</p><p class="score">${ok}<small>/ ${R.length} 問 正解</small></p>
-  <p>${R.length?`1問あたり平均 ${avg.toFixed(1)} 秒。`:''}${late?`正解のうち ${late} 問は時間超過でした。`:''}${R.length&&!bad.length?'すべて時間内に正解です。':''}</p>
+  ${lapLine}<p>${R.length?`1問あたり平均 ${avg.toFixed(1)} 秒。`:''}${late?`正解のうち ${late} 問は時間超過でした。`:''}${R.length&&!bad.length?'すべて時間内に正解です。':''}</p>
   ${bad.length?`<h2 class="sec">明日もう一度出る問題</h2><ul class="res">${bad.map(r=>`<li><span class="m ${r.ok?'late':'ng'}">${r.ok?'遅い':'誤り'}</span><span>${r.label}<small>${r.ansText}</small></span></li>`).join('')}</ul>`:''}
   <div class="row" style="margin-top:24px">${Q.again?`<button class="btn pri" data-act="again">つづけて稽古する</button>`:''}<button class="btn" data-act="finish">終わる</button></div>`;
 }};
@@ -3465,7 +3507,13 @@ function spBegin(m){const pool=spPool();if(!pool.length)return;const t0=performa
 function spTick(){if(!Q||Q.sprint!=='ta'||Q.done||cur().name!=='quiz'){clearInterval(spIv);return}
   const left=Q.taEnd-performance.now();if(left<=0){clearInterval(spIv);clearTimeout(spT);endQ(true);return}
   const e=document.getElementById('taT');if(e)e.textContent=mmss(Math.ceil(left/1000))}
-function endQ(ch){if(Q.sprint&&!Q.done){Q.done=true;Q.dur=Math.min(performance.now()-Q.tStart,Q.sprint==='ta'?18e4:1/0);
+function lapBegin(){const r=lapPlan();begin(r.list,`百人一首　通し稽古　${lapText(r)}`,lapBegin,'wa');Q.lapRun=r}
+// 最後まで終えたときだけ先へ進める（ch は最後まで終えたとき true）
+function lapDone(){const r=Q.lapRun;if(S.lap.lap!==r.lap||S.lap.pos!==r.from)return;
+  if(r.to>=100){S.lap={pos:0,lap:r.lap+1};Q.lapMsg=`百首を一通り終えました。次は${lapName(r.lap+1)}です。`}
+  else{S.lap.pos=r.to;Q.lapMsg=`${lapName(r.lap)}　${r.to} / 100首まで進みました。`}
+  save()}
+function endQ(ch){if(ch&&Q.lapRun)lapDone();if(Q.sprint&&!Q.done){Q.done=true;Q.dur=Math.min(performance.now()-Q.tStart,Q.sprint==='ta'?18e4:1/0);
     if(Q.sprint==='ta'){const k=String(S.sp.range),ok=Q.results.filter(r=>r.ok).length;Q.prevBest=S.sp.best[k]||0;if(ok>Q.prevBest){S.sp.best[k]=ok;Q.newBest=true;save()}}}
   stack.pop();stack.push({name:'result'});render(true);if(ch)chime()}
 function spResult(){
@@ -3482,12 +3530,12 @@ const ACT={
   poem:d=>go('poem',+d.n),
   'poem-jump':d=>{cur().arg=+d.n;render(true)},
   meibun:()=>go('meibun'),
-  start:d=>{const k=DECKS[d.id],n=S.len||20,f=()=>pick(k.ids,n,k.tab==='hyaku'?Math.min(10,n):n);if(k.tab==='hyakuR'){const g=()=>pick(k.ids,n,n);begin(g(),k.title,g,'wa');return}begin(f(),k.title,f,k.tab==='kanbun'?'kanbun':'wa')},
-  subject:d=>{begin(subjectPlan(d.s).list,SUBJ[d.s].t,()=>subjectPlan(d.s).list,d.s)},
+  start:d=>{const k=DECKS[d.id],n=S.len||20,f=()=>pick(k.ids,n,n);begin(f(),k.title,f,k.tab==='kanbun'?'kanbun':'wa')},
+  subject:d=>{if(d.s==='hyaku'){lapBegin();return}begin(subjectPlan(d.s).list,SUBJ[d.s].t,()=>subjectPlan(d.s).list,d.s)},
   len:d=>{S.len=+d.v;save();render(false);const b=view.querySelector(`[data-act=len][data-v="${d.v}"]`);if(b)b.focus()},
   longlist:d=>go('longlist',d.s),
   'major-edit':()=>go('major'),
-  'major-start':()=>{const n=S.len||20,f=()=>pick(majorIds(),n,Math.min(10,n));begin(f(),'重点の歌',f,'wa')},
+  'major-start':()=>{const n=S.len||20,f=()=>pick(majorIds(),n,n);begin(f(),'重点の歌',f,'wa')},
   'major-toggle':d=>{const n=+d.n,i=S.major.indexOf(n);if(i>=0)S.major.splice(i,1);else S.major.push(n);save();rebuildHyaku();
     if(d.re){render(false);return}
     const b=view.querySelector(`[data-act=major-toggle][data-n="${n}"]`);if(b){b.setAttribute('aria-pressed',isMajor(n));b.querySelector('.mj').textContent=isMajor(n)?'重点':'—'}
@@ -3510,12 +3558,16 @@ const ACT={
   reveal:()=>{Q.tAns=performance.now();Q.revealed=true;render(false)},
   self:d=>settle(d.ok==='1'),
   next:()=>{Q.i++;if(Q.sprint!=='ta'&&Q.i>=Q.list.length)endQ(true);else{load();render(true)}},
-  quit:()=>{if(Q&&Q.results.length)endQ(false);else{Q=null;back()}},
+  'lap-menu':()=>go('lap'),
+  'lap-go':()=>lapBegin(),
+  'lap-reset':()=>openDlg(`<h2>はじめからやり直しますか</h2><p>通し稽古の位置を一周目の1番に戻します。これまでの正解の記録は残ります。</p><div class="row" style="margin-top:16px"><button class="btn" data-act="lap-reset-yes">1番に戻す</button><button class="btn pri" data-act="dlg-close">やめる</button></div>`),
+  'lap-reset-yes':()=>{S.lap={pos:0,lap:1};save();closeDlg();render(false)},
+  quit:()=>{if(Q&&Q.lapRun&&Q.answered&&Q.i+1>=Q.list.length){ACT.next();return}if(Q&&Q.results.length)endQ(false);else{Q=null;back()}},
   'go-sprint':()=>go('sprint'),
   'sp-range':d=>{S.sp.range=d.v==='major'||d.v==='all'?d.v:+d.v;save();render(false);const e=document.getElementById('sp-r');if(e)e.focus()},
   'sp-len':d=>{S.sp.len=+d.v;save();render(false);const b=view.querySelector(`[data-act=sp-len][data-v="${d.v}"]`);if(b)b.focus()},
   'sp-go':d=>spBegin(d.m),
-  again:()=>{if(Q.sprint){const m=Q.sprint==='ta'?'ta':'round';stack.pop();spBegin(m);return}const f=Q.again,t=Q.title,s=Q.sub;stack.pop();const l=f();if(l.length)begin(l,t,f,s);else render(true)},
+  again:()=>{if(Q.lapRun){stack.pop();lapBegin();return}if(Q.sprint){const m=Q.sprint==='ta'?'ta':'round';stack.pop();spBegin(m);return}const f=Q.again,t=Q.title,s=Q.sub;stack.pop();const l=f();if(l.length)begin(l,t,f,s);else render(true)},
   finish:()=>{Q=null;back()},
   'sound-open':d=>openDlg(`<h2 id="dt">音</h2><p class="note">BGMは和風、漢文の稽古中は中国風に替わります。</p>
     <button class="opt" role="switch" aria-checked="${S.bgm}" data-act="tg" data-k="bgm"><b>BGM</b><small>${S.bgm?'あり':'なし'}</small></button>
@@ -3537,7 +3589,7 @@ const ACT={
     <div role="radiogroup" aria-labelledby="dt">${Object.entries(TEMPI).map(([k,t])=>`<button class="opt" role="radio" aria-checked="${k===S.tempo}" data-act="tempo" data-k="${k}"><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>`),
   tempo:d=>{S.tempo=d.k;save();closeDlg();render(false)},
   reset:()=>openDlg(`<h2>記録を消しますか</h2><p>これまでの進み具合がすべて消え、元に戻せません。</p><div class="row" style="margin-top:16px"><button class="btn" data-act="reset-yes">消す</button><button class="btn pri" data-act="dlg-close">やめる</button></div>`),
-  'reset-yes':()=>{S.items={};S.days=[];S.long={};S.sp=null;spInit();save();closeDlg();tab('home')},
+  'reset-yes':()=>{S.items={};S.days=[];S.long={};S.sp=null;spInit();S.lap=null;lapInit();save();closeDlg();tab('home')},
   'dlg-close':()=>closeDlg()
 };
 let lastFocus=null;
@@ -3623,14 +3675,16 @@ function motifSvg(p,size){const m=MOTIF[typeof p==='string'?p:motifOf(p)];size=s
   return `<svg class="motif" viewBox="0 0 32 32" width="${size}" height="${size}" role="img" aria-label="${m[0]}の印" focusable="false">${m[1]}</svg>`}
 
 /* 進行の状態。テストでは KG.speed を上げて時間を縮める */
-const KG={speed:1,g:null,timers:new Set(),ticks:0};
+const KG={speed:1,g:null,timers:new Set(),ticks:0,paused:0};
 const KG_CH=260,KG_PAUSE=520,KG_READY=1000,KG_SHOW=1800,KG_LOCK=1500,KG_OTE=700;
 const KG_STR={weak:['弱い',800,2500],mid:['ふつう',1200,2500],strong:['強い',400,1000]};
 const KG_MODE={solo:['ひとりで','相手なし。取るまでの時間とお手つきを計る'],cpu:['コンピュータと','コンピュータと取り合う'],duo:['ふたりで','一台の画面を向かい合って囲む']};
 const KG_GAP=8,KG_PAD=12,KG_BAR=56,KG_MID=56,KG_A=.68;
-function kt(fn,ms){const id=setTimeout(()=>{KG.timers.delete(id);fn()},ms/KG.speed);KG.timers.add(id);return id}
-function ktClear(id){if(id){clearTimeout(id);KG.timers.delete(id)}}
-function kgStopAll(){KG.timers.forEach(clearTimeout);KG.timers.clear();speakStop();window.removeEventListener('resize',kgResize)}
+// タイマーは残り時間を覚えておき、一時停止で止めて、再開で残りぶんをかけ直す
+function ktArm(t){t.at=performance.now();t.id=setTimeout(()=>{KG.timers.delete(t);t.fn()},t.left)}
+function kt(fn,ms){const t={fn,left:ms/KG.speed,at:0,id:0};KG.timers.add(t);if(!KG.paused)ktArm(t);return t}
+function ktClear(t){if(t){clearTimeout(t.id);KG.timers.delete(t)}}
+function kgStopAll(){KG.timers.forEach(t=>clearTimeout(t.id));KG.timers.clear();KG.paused=0;speakStop();window.removeEventListener('resize',kgResize)}
 
 const kgLearned=()=>POEMS.filter(p=>S.items['h'+p.n+'a']);
 const kgCanListen=()=>TTS.ok&&S.yomi!==false;
@@ -3684,16 +3738,16 @@ function kgSide(side){const g=KG.g;
   return `<section class="kg-side ${side}" data-side="${side}" aria-label="${g.mode==='duo'?kgWho(side)+'の札':'札'}">${kgStrip(side)}
   <div class="kg-fw"><div class="kg-field">${g.slots[side].map((n,i)=>`<div class="kf-s" data-i="${i}">${kgCard(n)}</div>`).join('')}</div><p class="kg-lock" hidden>お手つき　少しのあいだ取れません</p></div></section>`}
 function kgScoreText(){const g=KG.g;
-  if(g.mode==='solo')return `取った ${g.score.near}　お手つき ${g.ote.near}`;
-  if(g.mode==='cpu')return `あなた ${g.score.near}　コンピュータ ${g.score.cpu}`;
+  if(g.mode==='solo')return `取った\u00a0${g.score.near}　お手つき\u00a0${g.ote.near}`;
+  if(g.mode==='cpu')return `あなた\u00a0${g.score.near}　コンピュータ\u00a0${g.score.cpu}`;
   return ''}
 function kgProg(){const g=KG.g;return `${Math.min(g.done+(g.state==='shown'?0:1),g.num)} / ${g.num}首`}
 function kgPlay(){const g=KG.g;
   if(g.mode==='duo')return `<div class="kg duo" id="kg" style="${kgStyle()}">${kgSide('far')}
-    <div class="kg-mid"><button class="btn quiet" data-act="karuta-quit">やめる</button><span class="kg-prog">${kgProg()}</span><button class="btn pri kg-next" data-act="karuta-next" hidden>次の歌へ</button></div>
-    ${kgSide('near')}<p class="vh" aria-live="polite" id="kg-say"></p></div>`;
-  return `<div class="kg ${g.mode}" id="kg" style="${kgStyle()}"><div class="kg-bar"><button class="btn quiet" data-act="karuta-quit">やめる</button><span class="kg-prog">${kgProg()}</span><span class="kg-score">${kgScoreText()}</span></div>
-    ${kgSide('near')}<p class="vh" aria-live="polite" id="kg-say"></p></div>`}
+    <div class="kg-mid"><button class="btn quiet" data-act="karuta-quit">やめる</button>${KG_PBTN}<span class="kg-prog">${kgProg()}</span><button class="btn pri kg-next" data-act="karuta-next" hidden>次の歌へ</button></div>
+    ${kgSide('near')}<p class="vh" aria-live="polite" id="kg-say"></p>${KG_COVER}</div>`;
+  return `<div class="kg ${g.mode}" id="kg" style="${kgStyle()}"><div class="kg-bar"><button class="btn quiet" data-act="karuta-quit">やめる</button>${KG_PBTN}<span class="kg-prog">${kgProg()}</span><span class="kg-score">${kgScoreText()}</span></div>
+    ${kgSide('near')}<p class="vh" aria-live="polite" id="kg-say"></p>${KG_COVER}</div>`}
 function kgQ(sel){return document.querySelectorAll('#kg '+sel)}
 function kgSay(t){const el=document.getElementById('kg-say');if(el)el.textContent=t}
 function kgHead(){kgQ('.kg-prog').forEach(e=>e.textContent=kgProg());kgQ('.kg-score').forEach(e=>e.textContent=kgScoreText());
@@ -3720,7 +3774,7 @@ function kgRead(){const g=KG.g,p=POEMS[g.cur-1];g.state='reading';g.t0=performan
       if(i<at.length)g.tRev=kt(step,at[i]-at[i-1])};step()}
   // 強い・ふつうは決まり字が読まれたあと、弱いは下の句に入ってから取る
   if(g.mode==='cpu'){const s=KG_STR[g.str],k=Math.min(p.kimari.length,at.length)-1,base=g.str==='weak'?shimoAt:at[k]+KG_CH;g.cpuAt=base+s[1]+Math.random()*(s[2]-s[1]);g.tCpu=kt(()=>kgWin('cpu',g.cur),g.cpuAt)}}
-function kgTap(side,n,el){const g=KG.g;if(!g||g.state!=='reading'||g.finished)return;
+function kgTap(side,n,el){const g=KG.g;if(!g||g.state!=='reading'||g.finished||KG.paused)return;
   if(g.mode!=='solo'&&g.lock[side]>performance.now())return;
   if(n===g.cur){kgWin(side,n);return}
   g.ote[side]++;const rec=g.log.find(r=>r.n===g.cur);if(!rec)g.log.push({n:g.cur,ote:1});else rec.ote++;
@@ -3744,7 +3798,7 @@ function kgWin(side,n){const g=KG.g;if(g.state!=='reading'||n!==g.cur)return;
     if(g.mode==='duo')kgStat(s,st)});
   kgQ('.kg-next').forEach(b=>b.hidden=false);kgSay(g.mode==='duo'?`${kgWho(side)}が取った`:side==='cpu'?'コンピュータが取った':'取った');
   kgHead();g.tNext=kt(kgNext,KG_SHOW)}
-function kgNext(){const g=KG.g;if(!g||g.state!=='shown')return;ktClear(g.tNext);
+function kgNext(){const g=KG.g;if(!g||g.state!=='shown'||KG.paused)return;ktClear(g.tNext);
   kgRefill(g.cur);if(g.done>=g.num){kgFinish();return}kgReady()}
 function kgFinish(){const g=KG.g;g.finished=true;g.state='end';kgStopAll();
   const B=S.karuta.best;
@@ -3753,6 +3807,26 @@ function kgFinish(){const g=KG.g;g.finished=true;g.state='end';kgStopAll();
   if(g.mode==='cpu'){const b=B.cpu[g.str]||(B.cpu[g.str]={w:0,p:0});b.p++;if(g.score.near>g.score.cpu)b.w++}
   if(g.mode!=='duo'&&S.days[S.days.length-1]!==TODAY)S.days.push(TODAY);
   save();render(true);chime()}
+
+/* 一時停止 */
+function kgCover(on){const root=document.getElementById('kg'),box=root&&root.querySelector('.kg-pause');if(!box)return;box.hidden=!on;
+  for(const e of root.children)if(e!==box)e.inert=on;
+  const f=root.querySelector(on?'[data-act=karuta-resume]':'[data-act=karuta-pause]');if(f)f.focus({preventScroll:true})}
+function kgPause(){const g=KG.g;if(!g||g.finished||KG.paused||!document.getElementById('kg'))return;
+  const now=performance.now();KG.paused=now;
+  KG.timers.forEach(t=>{clearTimeout(t.id);t.left=Math.max(0,t.left-(now-t.at))});
+  speakHold();kgCover(true)}
+function kgResume(){const g=KG.g;if(!g||!KG.paused)return;
+  const now=performance.now(),d=now-KG.paused;
+  // 止まっていた時間は、取るまでの時間とお手つきの休みに入れない
+  if(g.t0)g.t0+=d;g.sides.forEach(s=>{if(g.lock[s]>KG.paused)g.lock[s]+=d});
+  KG.paused=0;KG.timers.forEach(ktArm);speakResume();kgCover(false)}
+const KG_PBTN='<button class="btn quiet" data-act="karuta-pause">一時停止</button>';
+const KG_COVER=`<div class="kg-pause" role="dialog" aria-modal="true" aria-labelledby="kg-pt" hidden><h2 id="kg-pt">一時停止中</h2><button class="btn pri big" data-act="karuta-resume">再開する</button><button class="btn big" data-act="karuta-quit">やめる</button></div>`;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur().name==='karuta')kgPause()});
+document.addEventListener('keydown',e=>{if(!KG.paused||cur().name!=='karuta')return;
+  if(e.key==='Escape'){e.preventDefault();kgResume()}
+  else if(e.key==='Tab'){const b=[...document.querySelectorAll('#kg .kg-pause button')];if(!b.length)return;e.preventDefault();b[(b.indexOf(document.activeElement)+(e.shiftKey?b.length-1:1))%b.length].focus()}});
 
 /* ふりかえり */
 function kgReview(g){const L=g.log;let list;
@@ -3812,7 +3886,9 @@ Object.assign(ACT,{
   'karuta-start':()=>{kgNew();go('karuta')},
   'karuta-again':()=>{kgNew();render(true)},
   'karuta-quit':()=>{kgStopAll();if(KG.g)KG.g.state='idle';back()},
-  'karuta-next':()=>kgNext()
+  'karuta-next':()=>kgNext(),
+  'karuta-pause':()=>kgPause(),
+  'karuta-resume':()=>kgResume()
 });
 HOOKS.leave.push(()=>{if(KG.g&&!KG.g.finished){const g=KG.g;kgStopAll();if(g.state!=='shown')g.state='idle';else{g.state='idle';kgRefill(g.cur);if(g.done>=g.num)g.finished=true}}else kgStopAll()});
 HOOKS.after.karuta=()=>{const g=KG.g,root=document.getElementById('kg');if(!g||g.finished||!root)return;
